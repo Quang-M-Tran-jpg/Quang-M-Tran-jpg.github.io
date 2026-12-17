@@ -102,7 +102,7 @@ window.APP_CONFIG = {
   // Dán 2 giá trị từ Firebase vào đây (xem HUONG-DAN.md, bước 4).
   // Nếu để trống, trang màn chiếu sẽ hiện ô để dán đoạn firebaseConfig.
   firebase: {
-    apiKey: "",
-    databaseURL: ""
+    apiKey: "AIzaSyD_•••••••••••••••••••••••••••••••",
+    databaseURL: "https://the-ten-nhom-workshop02-default-rtdb.asia-southeast1.firebasedatabase.app"
   }
 };
