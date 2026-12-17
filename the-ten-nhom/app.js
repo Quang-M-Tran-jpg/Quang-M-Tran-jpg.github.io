@@ -127,7 +127,7 @@
     return wrap.firstElementChild;
   }
 
-  function dialog(title, body, buttons) {
+  function dialog(title, body, buttons, cls) {
     const prev = document.activeElement;
     const close = () => { scrim.remove(); document.removeEventListener("keydown", onKey); prev && prev.focus && prev.focus(); };
     const onKey = (e) => { if (e.key === "Escape") close(); };
@@ -138,7 +138,7 @@
         close();
       } }, b.label));
     }
-    const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", "aria-label": title }, h("h3", {}, title), body, row);
+    const dlg = h("div", { class: "dlg" + (cls ? " " + cls : ""), role: "dialog", "aria-modal": "true", "aria-label": title }, h("h3", {}, title), body, row);
     const scrim = h("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } }, dlg);
     document.body.append(scrim);
     document.addEventListener("keydown", onKey);
@@ -562,7 +562,7 @@
     function showQr() {
       if (!opts.phoneUrl) return;
       const svg = qrSvg(opts.phoneUrl);
-      dialog("Quét mã để gửi thẻ", h("div", { class: "qrbig" }, svg || "", h("p", {}, opts.phoneLabel || opts.phoneUrl)), [{ label: "Đóng", cls: "pri" }]);
+      dialog("Quét mã để gửi thẻ", h("div", { class: "qrbig" }, svg || "", h("p", {}, opts.phoneLabel || opts.phoneUrl)), [{ label: "Đóng", cls: "pri" }], "qr");
     }
 
     function rename() {

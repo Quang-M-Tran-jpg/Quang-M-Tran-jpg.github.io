@@ -219,3 +219,10 @@ button{cursor:pointer}
 .tedit-body .tdel{border:0;background:none;color:var(--bad);font-weight:600;min-height:36px;cursor:pointer}
 .tedit-body .tadd{margin-top:10px;min-height:44px;width:100%;border:1px dashed var(--line);border-radius:10px;background:none;font-weight:600;cursor:pointer}
 .dlg:has(.tedit-body){width:min(680px,100%)}
+
+/* Mã QR phóng to (không phụ thuộc :has): khung ôm theo mã, mã vừa chiều cao màn hình */
+.dlg.qr{width:auto;max-width:96vw;max-height:96vh;overflow:hidden;padding:2vh}
+.dlg.qr .qrbig{width:min(calc(96vh - 220px),88vw);max-width:100%;margin:0 auto}
+.dlg.qr .qrbig svg{width:100%!important;height:auto!important;max-width:100%;display:block}
+.dlg.qr .qrbig p{font-size:min(2.2vh,20px);overflow-wrap:anywhere;word-break:normal;margin:1vh 0 0}
+.dlg.qr .row{margin-top:1vh}
