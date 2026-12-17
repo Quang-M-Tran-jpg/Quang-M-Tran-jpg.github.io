@@ -203,3 +203,19 @@ button{cursor:pointer}
 /* số ô lẻ: ô cuối trải hết chiều ngang */
 .mapv .box:not(.wide) .tile:nth-child(odd):nth-last-child(2):has(+ .other[hidden]){grid-column:1 / -1}
 .mapv .tile .card{white-space:nowrap}
+
+/* Mã QR phóng to: vừa khung, không thanh cuộn */
+.dlg:has(.qrbig){width:auto;max-width:96vw;overflow:hidden}
+.qrbig{width:min(72vh,calc(92vh - 290px),86vw);margin:0 auto}
+.qrbig svg{width:100%;height:auto;max-width:100%}
+.qrbig p{font-size:min(2.4vh,20px);overflow-wrap:anywhere;word-break:normal}
+
+/* Nút sửa chủ đề cạnh tên nhóm: chỉ hiện trên máy chủ trì */
+.tedit{display:none;flex:0 0 auto;align-self:center;font-family:inherit;font-weight:600;font-size:1.8vh;line-height:1;color:#0f2a5c;background:#fff;border:1px solid rgba(15,42,92,.25);border-radius:999px;padding:.45vh .7vh;cursor:pointer;white-space:nowrap}
+.dp.host .tedit{display:inline-block}
+.tedit:hover{background:#eef3ff}
+.tedit-body .trow{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.tedit-body .trh{display:flex;justify-content:space-between;align-items:center}
+.tedit-body .tdel{border:0;background:none;color:var(--bad);font-weight:600;min-height:36px;cursor:pointer}
+.tedit-body .tadd{margin-top:10px;min-height:44px;width:100%;border:1px dashed var(--line);border-radius:10px;background:none;font-weight:600;cursor:pointer}
+.dlg:has(.tedit-body){width:min(680px,100%)}

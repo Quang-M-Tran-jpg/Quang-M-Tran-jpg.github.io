@@ -81,6 +81,26 @@
     return out;
   }
 
+  // Chủ đề của một nhóm: { need, items: [{ s: tên ngắn trên màn chiếu, t: tên đầy đủ, c: cần gì }] }.
+  // Người chủ trì sửa trên màn chiếu thì lưu ở meta.plan[i] (chuỗi JSON); chưa sửa thì lấy từ config.js.
+  function planOf(cfg, meta, i) {
+    const raw = meta && meta.plan && typeof meta.plan === "object" ? meta.plan[i] : null;
+    if (typeof raw === "string" && raw) {
+      try {
+        const o = JSON.parse(raw);
+        const items = (Array.isArray(o.items) ? o.items : []).map((it) => {
+          const t = clean(it && (it.t || it.s), 120);
+          return { t, s: clean(it && (it.s || it.t), 40) || t, c: clean(it && it.c, 160) };
+        }).filter((it) => it.t).slice(0, 12);
+        return { need: clean(o.need, 160), items };
+      } catch (e) { /* hỏng thì dùng mặc định */ }
+    }
+    const det = Array.isArray(cfg.details) ? cfg.details[i] : "";
+    const p = parseTopic(det || "");
+    const short = Array.isArray(cfg.tiles) && Array.isArray(cfg.tiles[i]) ? cfg.tiles[i] : [];
+    return { need: p.need, items: p.items.map((it, j) => ({ t: it.t, s: clean(short[j] || it.t, 40), c: it.c })) };
+  }
+
   function fillTopic(el, text) {
     const p = parseTopic(text);
     el.replaceChildren();
@@ -130,7 +150,7 @@
   async function phone(root, tr, cfg) {
     let meta = null;
     try { meta = await tr.loadMeta(); } catch (e) { /* dùng mặc định */ }
-    const groups = groupsOf(cfg, meta);
+    let groups = groupsOf(cfg, meta);
     const topics = topicsOf(cfg, meta);
     const title = clean(meta && meta.title, 60) || cfg.title;
     document.title = title;
@@ -143,12 +163,11 @@
       const pick = h("div", { class: "gpick", role: "group", "aria-label": "Chọn nhóm" });
       // Chủ đề nghiên cứu của nhóm đang chọn hiện ngay dưới các nút
       // Chọn nhóm xong thì hiện danh sách chủ đề nghiên cứu của nhóm để đánh dấu (một hoặc nhiều)
-      const details = Array.isArray(cfg.details) ? cfg.details : [];
       const info = h("div", { class: "ginfo", hidden: true });
       let chosen = new Set();
       function showInfo() {
-        const txt = picked ? (details[picked - 1] || topics[picked - 1] || "") : "";
-        const p = parseTopic(txt);
+        let p = picked ? planOf(cfg, meta, picked - 1) : { items: [] };
+        if (picked && !p.items.length) { const q = parseTopic(topics[picked - 1] || ""); p = { need: q.need, items: q.items }; }
         chosen = new Set();
         if (!picked || !p.items.length) { info.hidden = true; info.replaceChildren(); return; }
         info.hidden = false;
@@ -164,9 +183,23 @@
       }
       groups.forEach((g, i) => {
         pick.append(h("button", { type: "button", style: "--c:" + cfg.colors[i], "aria-pressed": String(picked === i + 1),
-          onclick: () => { picked = i + 1; pick.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i))); msg.textContent = ""; showInfo(); } }, h("span", { class: "gn" }, h("i", {}, String(i + 1)), h("span", {}, g))));
+          onclick: () => { picked = i + 1; pick.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i))); msg.textContent = ""; showInfo(); refreshMeta(); } }, h("span", { class: "gn" }, h("i", {}, String(i + 1)), h("span", {}, g))));
       });
       showInfo();
+      // Lấy lại chủ đề mới nhất mỗi lần chọn nhóm, phòng khi người chủ trì vừa sửa
+      let metaAt = Date.now();
+      async function refreshMeta() {
+        if (Date.now() - metaAt < 3000) return;
+        metaAt = Date.now();
+        try {
+          const m = await tr.loadMeta();
+          if (JSON.stringify(m) === JSON.stringify(meta)) return;
+          meta = m;
+          const before = new Set(chosen);
+          showInfo();
+          info.querySelectorAll("input[type=checkbox]").forEach((cb) => { if (before.has(cb.value)) { cb.checked = true; chosen.add(cb.value); } });
+        } catch (e) { /* giữ bản đang có */ }
+      }
       const name = h("input", { id: "f-name", name: "name", maxlength: "40", autocomplete: "name", required: true, enterkeyhint: "send" });
       const note = f.note ? h("input", { id: "f-note", name: "note", maxlength: "40" }) : null;
       const tel = f.phone ? h("input", { id: "f-tel", name: "tel", type: "tel", maxlength: "15", autocomplete: "tel", inputmode: "tel" }) : null;
@@ -254,13 +287,21 @@
     const tools = h("div", { class: "tools" });
     const qrBtn = h("button", { class: "qrmini", type: "button", onclick: showQr, "aria-label": "Phóng to mã QR" });
     const board = h("div", { class: "board" + (LAYOUT ? " map" : "") });
-    // Ô chủ đề trên màn chiếu: lấy danh sách chủ đề trong cfg.details, tên ngắn trong cfg.tiles
-    const DETAILS = Array.isArray(cfg.details) ? cfg.details : [];
-    const SHORT = Array.isArray(cfg.tiles) ? cfg.tiles : [];
-    function tilesOf(i) {
-      const items = parseTopic(DETAILS[i] || "").items;
-      const short = Array.isArray(SHORT[i]) ? SHORT[i] : [];
-      return items.map((it, j) => ({ t: it.t, s: clean(short[j] || it.t, 60) }));
+    // Ô chủ đề trên màn chiếu: lấy từ planOf (bản người chủ trì sửa, hoặc config.js)
+    function tilesOf(i) { return planOf(cfg, meta, i).items; }
+    function buildTiles(list, defs) {
+      list.replaceChildren();
+      const tiles = defs.map((d) => {
+        const tc = h("div", { class: "tc" });
+        const el = h("div", { class: "tile" }, h("p", { class: "tl" }, d.s), tc);
+        list.append(el);
+        return { t: d.t, el, tc };
+      });
+      const otc = h("div", { class: "tc" });
+      const other = { el: h("div", { class: "tile other", hidden: true }, h("p", { class: "tl" }, "Chưa chọn chủ đề"), otc), tc: otc };
+      list.append(other.el);
+      list.style.setProperty("--tn", String(defs.length));
+      return { tiles, other };
     }
     function makeBox(i, wide) {
       const count = h("b", {}, "0");
@@ -268,21 +309,11 @@
       const defs = LAYOUT ? tilesOf(i) : [];
       const list = h("div", { class: "cards" + (defs.length ? " tiled" : ""), "data-g": String(i + 1) });
       let tiles = null, other = null;
-      if (defs.length) {
-        tiles = defs.map((d) => {
-          const tc = h("div", { class: "tc" });
-          const el = h("div", { class: "tile" }, h("p", { class: "tl" }, d.s), tc);
-          list.append(el);
-          return { t: d.t, el, tc };
-        });
-        const otc = h("div", { class: "tc" });
-        other = { el: h("div", { class: "tile other", hidden: true }, h("p", { class: "tl" }, "Chưa chọn chủ đề"), otc), tc: otc };
-        list.append(other.el);
-        list.style.setProperty("--tn", String(defs.length));
-      }
+      if (defs.length) ({ tiles, other } = buildTiles(list, defs));
       const topic = h("div", { class: "tps" });
       fillTopic(topic, defs.length ? "" : topics[i]);
-      const head = h("div", { class: "head" }, h("span", { class: "num", "aria-hidden": "true" }, String(i + 1)), h("div", { class: "ht" }, h("h2", {}, name, count), topic));
+      const edit = LAYOUT && defs.length ? h("button", { type: "button", class: "tedit", title: "Sửa chủ đề nhóm " + (i + 1), "aria-label": "Sửa chủ đề nhóm " + (i + 1), onclick: (e) => { e.stopPropagation(); editTopics(i); } }, "✎") : null;
+      const head = h("div", { class: "head" }, h("span", { class: "num", "aria-hidden": "true" }, String(i + 1)), h("div", { class: "ht" }, h("h2", {}, name, edit, count), topic));
       const box = h("section", { class: "box" + (wide ? " wide" : ""), style: "--c:" + cfg.colors[i], "aria-label": "Nhóm " + (i + 1) }, head, list);
       return { box, list, count, name, topic, tiles, other };
     }
@@ -548,6 +579,7 @@
         { label: "Huỷ" },
         { label: "Lưu", cls: "pri", run: async () => {
           const m = { title: clean(ti.value, 60) || cfg.title, groups: ins.map((x, i) => clean(x.value, 40) || cfg.groups[i]), topics: tps.map((x) => cleanML(x.value, 400)) };
+          if (meta && meta.plan) m.plan = meta.plan;
           setCols(lay.value === "3" ? 3 : 2);
           try { localStorage.setItem(LKEY, String(cols)); } catch (e) { /* bỏ qua */ }
           for (let g = 1; g <= N; g++) fitLater(g);
@@ -558,6 +590,80 @@
           for (let g = 1; g <= N; g++) fitLater(g);
         } }
       ]);
+    }
+
+    // Sửa chủ đề của một nhóm ngay trên màn chiếu (chỉ người chủ trì)
+    function editTopics(i) {
+      if (!isHost) { notice("Chỉ máy chiếu đã nhận phòng mới sửa được chủ đề."); return; }
+      const cur = planOf(cfg, meta, i);
+      const st = "width:100%;min-height:40px;font-size:15px;border:1px solid #ccc;border-radius:8px;padding:6px 8px;margin-top:4px";
+      const need = h("input", { maxlength: "160", value: cur.need || "", style: st, "aria-label": "Cả nhóm cần" });
+      const rowsEl = h("div", {});
+      const rows = [];
+      function addRow(it) {
+        const r = { o: it ? it.t : null };
+        r.s = h("input", { maxlength: "40", value: it ? it.s : "", placeholder: "Tên ngắn trên màn chiếu", style: st });
+        r.t = h("input", { maxlength: "120", value: it ? it.t : "", placeholder: "Tên đầy đủ trên điện thoại (bỏ trống = giống tên ngắn)", style: st });
+        r.c = h("input", { maxlength: "160", value: it ? it.c : "", placeholder: "Cần thành viên có khả năng: …", style: st });
+        r.el = h("div", { class: "trow" }, h("div", { class: "trh" }, h("b", {}, "Chủ đề"), h("button", { type: "button", class: "tdel", onclick: () => { r.gone = true; r.el.remove(); } }, "Xoá chủ đề")), r.s, r.t, r.c);
+        rows.push(r);
+        rowsEl.append(r.el);
+      }
+      cur.items.forEach(addRow);
+      const body = h("div", { class: "tedit-body" },
+        h("label", { class: "fld" }, h("span", {}, "Cả nhóm cần thành viên có khả năng"), need),
+        rowsEl,
+        h("button", { type: "button", class: "tadd", onclick: () => { addRow(null); rows[rows.length - 1].s.focus(); } }, "+ Thêm chủ đề"),
+        h("p", { class: "priv" }, "Thẻ đang nằm ở chủ đề bị xoá sẽ chuyển sang chủ đề đầu tiên của nhóm. Đổi tên chủ đề thì thẻ đi theo tên mới."));
+      dialog("Chủ đề Nhóm " + (i + 1) + " · " + groups[i], body, [
+        { label: "Huỷ" },
+        { label: "Lưu", cls: "pri", run: async () => {
+          const live = rows.filter((r) => !r.gone);
+          const items = [];
+          const rename = new Map();
+          for (const r of live) {
+            const s = clean(r.s.value, 40), t = clean(r.t.value, 120) || s, c = clean(r.c.value, 160);
+            if (!t) continue;
+            if (items.some((x) => x.t === t)) { notice("Hai chủ đề trùng tên: " + t); return true; }
+            items.push({ s: s || t, t, c });
+            if (r.o) rename.set(r.o, t);
+          }
+          if (!items.length) { notice("Nhóm cần ít nhất một chủ đề."); return true; }
+          const plan = {};
+          const old = meta && meta.plan && typeof meta.plan === "object" ? meta.plan : {};
+          for (let g = 0; g < N; g++) if (typeof old[g] === "string") plan[g] = old[g];
+          plan[i] = JSON.stringify({ need: clean(need.value, 160), items });
+          if (plan[i].length > 2000) { notice("Nội dung nhóm này dài quá, anh rút gọn bớt."); return true; }
+          const m = { title, groups: groups.slice(), topics: topics.slice(), plan };
+          try { await tr.saveMeta(m); } catch (err) { notice("Chưa lưu được chủ đề. Nếu vừa cập nhật trang, cần dán lại Rules mới trong Firebase."); return true; }
+          meta = m;
+          rebuildTiles(i);
+          // Cập nhật chủ đề trên các thẻ của nhóm để không thẻ nào bị lạc
+          const names = new Set(items.map((x) => x.t));
+          const jobs = [];
+          for (const id in cards) {
+            const c = cards[id];
+            if (c.g !== i + 1) continue;
+            const ks = (c.k || "").split(" · ").map((x) => x.trim()).filter(Boolean);
+            let next = [];
+            for (const k of ks) { const nk = rename.has(k) ? rename.get(k) : k; if (names.has(nk) && !next.includes(nk)) next.push(nk); }
+            if (!next.length) next = [items[0].t];
+            const nk = clean(next.join(" · "), 300);
+            if (nk !== c.k && tr.setTopics) jobs.push(tr.setTopics(id, nk).catch(() => null));
+          }
+          const res = await Promise.all(jobs);
+          if (res.some((x) => x === null)) notice("Có thẻ chưa cập nhật được chủ đề, thẻ vẫn ở trong nhóm.");
+        } }
+      ]);
+    }
+    function rebuildTiles(i) {
+      const b = boxes[i];
+      if (!b.tiles) return;
+      const defs = tilesOf(i);
+      if (!defs.length) return;
+      ({ tiles: b.tiles, other: b.other } = buildTiles(b.list, defs));
+      for (const id in cards) if (cards[id].g === i + 1 && els[id]) place(id, cards[id]);
+      fitLater(i + 1);
     }
 
     async function exportList() {
@@ -619,6 +725,7 @@
     });
     try {
       isHost = await tr.claimHost();
+      dp.classList.toggle("host", !!isHost);
     } catch (err) {
       isHost = false;
       notice("Chưa nhận quyền chủ trì (chưa bật đăng nhập ẩn danh trên Firebase?). Màn hình vẫn nhận thẻ bình thường.");

@@ -134,6 +134,7 @@
         open();
       },
       move(id, g) { return req("cards/" + id + "/g", "PUT", g, true); },
+      setTopics(id, k) { return req("cards/" + id + "/k", "PUT", k, true); },
       async remove(id) {
         await req("cards/" + id, "DELETE", undefined, true);
         await req("contacts/" + id, "DELETE", undefined, true).catch(() => {});

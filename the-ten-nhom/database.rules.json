@@ -24,6 +24,11 @@
               ".validate": "$i.matches(/^[0-7]$/) && newData.isString() && newData.val().length <= 400"
             }
           },
+          "plan": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-7]$/) && newData.isString() && newData.val().length <= 2000"
+            }
+          },
           "$other": {
             ".validate": false
           }
