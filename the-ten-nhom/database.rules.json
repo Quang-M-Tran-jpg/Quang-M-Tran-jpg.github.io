@@ -1,0 +1,79 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".validate": "$room.matches(/^[a-z0-9]{4,12}(-[a-z0-9]{4,12})?$/)",
+        "owner": {
+          ".read": true,
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "meta": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === data.parent().child('owner').val()",
+          ".validate": "newData.hasChildren(['title', 'groups'])",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "groups": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-7]$/) && newData.isString() && newData.val().length <= 40"
+            }
+          },
+          "topics": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-7]$/) && newData.isString() && newData.val().length <= 400"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "cards": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === data.parent().child('owner').val()",
+          "$id": {
+            ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.uid === root.child('rooms').child($room).child('owner').val())",
+            ".validate": "$id.matches(/^[a-z0-9]{8,20}$/) && newData.hasChildren(['n', 'g', 't'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+            },
+            "r": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "g": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 8"
+            },
+            "k": {
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "contacts": {
+          ".read": "auth != null && auth.uid === data.parent().child('owner').val()",
+          ".write": "auth != null && auth.uid === data.parent().child('owner').val()",
+          "$id": {
+            ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.uid === root.child('rooms').child($room).child('owner').val())",
+            "p": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "e": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,567 @@
+// Giao diện dùng chung: trang điện thoại và trang màn chiếu.
+// Không phụ thuộc vào nơi lưu dữ liệu: nhận một "transport" (Firebase hoặc bản thử).
+(function () {
+  "use strict";
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const k in attrs || {}) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "style") el.style.cssText = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid);
+    return el;
+  }
+
+  function newId() {
+    const a = new Uint8Array(12);
+    crypto.getRandomValues(a);
+    return Array.from(a, (b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+  }
+
+  const MAXG = 8;
+
+  // Giữ xuống dòng (cho phần tóm tắt nhóm), gọn các khoảng trắng khác
+  function cleanML(s, max) {
+    return String(s == null ? "" : s).replace(/\r/g, "").split("\n").map((l) => clean(l, max)).filter(Boolean).join("\n").slice(0, max);
+  }
+
+  function clean(s, max) {
+    return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+  }
+
+  // Kiểm tra một thẻ nhận được (dữ liệu từ người khác, không tin tưởng)
+  function validCard(c, maxG) {
+    if (!c || typeof c !== "object") return null;
+    const n = clean(c.n, 40);
+    const g = Math.round(Number(c.g));
+    if (!n || !(g >= 1 && g <= (maxG || MAXG))) return null;
+    return { n, g, r: clean(c.r, 40), k: clean(c.k, 300), t: Number(c.t) || 0 };
+  }
+
+  function countOf(cfg) {
+    return Math.max(2, Math.min(MAXG, (cfg.groups || []).length || 6));
+  }
+
+  function groupsOf(cfg, meta) {
+    const N = countOf(cfg);
+    const base = (cfg.groups || []).slice(0, N);
+    while (base.length < N) base.push("Nhóm " + (base.length + 1));
+    const m = meta && Array.isArray(meta.groups) ? meta.groups : [];
+    return base.map((g, i) => clean(m[i], 40) || g);
+  }
+
+  function topicsOf(cfg, meta) {
+    const N = countOf(cfg);
+    const base = (cfg.topics || []).slice(0, N);
+    const m = meta && meta.topics && typeof meta.topics === "object" ? meta.topics : null;
+    const out = [];
+    for (let i = 0; i < N; i++) out.push(cleanML(m ? m[i] : base[i], 400));
+    return out;
+  }
+
+  // Tóm tắt nhóm: mỗi dòng một chủ đề, "Chủ đề | cần gì".
+  // Dòng bắt đầu bằng "Cần:" là nhu cầu chung của cả nhóm; dòng bắt đầu bằng "~" là dòng phụ dưới tên nhóm.
+  function parseTopic(text) {
+    const out = { sub: "", items: [], need: "" };
+    String(text || "").split("\n").forEach((line) => {
+      const l = line.trim();
+      if (!l) return;
+      if (l[0] === "~") { out.sub = l.slice(1).trim(); return; }
+      const m = /^cần( chung)?\s*:\s*(.*)$/i.exec(l);
+      if (m) { out.need = m[2]; return; }
+      const k = l.indexOf("|");
+      out.items.push(k >= 0 ? { t: l.slice(0, k).trim(), c: l.slice(k + 1).trim() } : { t: l, c: "" });
+    });
+    return out;
+  }
+
+  function fillTopic(el, text) {
+    const p = parseTopic(text);
+    el.replaceChildren();
+    if (p.sub) el.append(h("p", { class: "sub2" }, p.sub));
+    if (p.items.length) el.append(h("ul", {}, p.items.map((it) => h("li", {}, h("span", { class: "tp" }, it.t), it.c ? h("span", { class: "nd" }, it.c) : null))));
+    if (p.need) el.append(h("p", { class: "need" }, h("b", {}, "Cần: "), p.need));
+    el.hidden = !(p.sub || p.items.length || p.need);
+  }
+
+  function cardEl(c, color) {
+    const el = h("div", { class: "card", style: "--c:" + color });
+    el.append(h("span", { class: "nm" }, c.n));
+    if (c.r) el.append(h("span", { class: "nt" }, c.r));
+    return el;
+  }
+
+  function qrSvg(text) {
+    if (typeof window.qrcode !== "function") return null;
+    const q = window.qrcode(0, "M");
+    q.addData(text);
+    q.make();
+    const wrap = document.createElement("div");
+    wrap.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    return wrap.firstElementChild;
+  }
+
+  function dialog(title, body, buttons) {
+    const prev = document.activeElement;
+    const close = () => { scrim.remove(); document.removeEventListener("keydown", onKey); prev && prev.focus && prev.focus(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const row = h("div", { class: "row" });
+    for (const b of buttons) {
+      row.append(h("button", { type: "button", class: b.cls || "", onclick: async () => {
+        if (b.run) { const keep = await b.run(); if (keep === true) return; }
+        close();
+      } }, b.label));
+    }
+    const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", "aria-label": title }, h("h3", {}, title), body, row);
+    const scrim = h("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } }, dlg);
+    document.body.append(scrim);
+    document.addEventListener("keydown", onKey);
+    (dlg.querySelector("input,textarea,button.pri") || dlg.querySelector("button")).focus();
+    return { close, dlg };
+  }
+
+  // ======================= ĐIỆN THOẠI =======================
+  async function phone(root, tr, cfg) {
+    let meta = null;
+    try { meta = await tr.loadMeta(); } catch (e) { /* dùng mặc định */ }
+    const groups = groupsOf(cfg, meta);
+    const topics = topicsOf(cfg, meta);
+    const title = clean(meta && meta.title, 60) || cfg.title;
+    document.title = title;
+    const f = cfg.fields || {};
+    let picked = 0;
+
+    function form(prefill) {
+      root.replaceChildren();
+      const msg = h("p", { class: "msg", role: "status" });
+      const pick = h("div", { class: "gpick", role: "group", "aria-label": "Chọn nhóm" });
+      // Chủ đề nghiên cứu của nhóm đang chọn hiện ngay dưới các nút
+      // Chọn nhóm xong thì hiện danh sách chủ đề nghiên cứu của nhóm để đánh dấu (một hoặc nhiều)
+      const details = Array.isArray(cfg.details) ? cfg.details : [];
+      const info = h("div", { class: "ginfo", hidden: true });
+      let chosen = new Set();
+      function showInfo() {
+        const txt = picked ? (details[picked - 1] || topics[picked - 1] || "") : "";
+        const p = parseTopic(txt);
+        chosen = new Set();
+        if (!picked || !p.items.length) { info.hidden = true; info.replaceChildren(); return; }
+        info.hidden = false;
+        info.style.setProperty("--c", cfg.colors[picked - 1]);
+        info.replaceChildren(
+          h("p", { class: "gi-h" }, "Nhóm " + picked + " · " + groups[picked - 1]),
+          p.need ? h("p", { class: "gi-need" }, h("b", {}, "Nhóm đang cần: "), p.need) : null,
+          h("p", { class: "gi-q" }, "Bạn quan tâm chủ đề nào? Chọn một hoặc nhiều."),
+          h("div", { class: "tlist" }, p.items.map((it, j) => {
+            const cb = h("input", { type: "checkbox", value: it.t, onchange: () => { cb.checked ? chosen.add(it.t) : chosen.delete(it.t); } });
+            return h("label", { class: "titem" }, cb, h("span", {}, h("span", { class: "tt" }, it.t), it.c ? h("span", { class: "tn" }, h("b", {}, "Đang cần: "), it.c) : null));
+          })));
+      }
+      groups.forEach((g, i) => {
+        pick.append(h("button", { type: "button", style: "--c:" + cfg.colors[i], "aria-pressed": String(picked === i + 1),
+          onclick: () => { picked = i + 1; pick.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i))); msg.textContent = ""; showInfo(); } }, h("span", { class: "gn" }, h("i", {}, String(i + 1)), h("span", {}, g))));
+      });
+      showInfo();
+      const name = h("input", { id: "f-name", name: "name", maxlength: "40", autocomplete: "name", required: true, enterkeyhint: "send" });
+      const note = f.note ? h("input", { id: "f-note", name: "note", maxlength: "40" }) : null;
+      const tel = f.phone ? h("input", { id: "f-tel", name: "tel", type: "tel", maxlength: "15", autocomplete: "tel", inputmode: "tel" }) : null;
+      const mail = f.email ? h("input", { id: "f-mail", name: "email", type: "email", maxlength: "80", autocomplete: "email" }) : null;
+      if (prefill) { name.value = prefill.n || ""; if (note) note.value = prefill.r || ""; if (tel) tel.value = prefill.p || ""; if (mail) mail.value = prefill.e || ""; }
+      const btn = h("button", { class: "send", type: "submit" }, "Gửi lên màn hình");
+
+      const fm = h("form", { novalidate: true, onsubmit: async (e) => {
+        e.preventDefault();
+        msg.className = "msg bad";
+        const n = clean(name.value, 40);
+        if (!picked) { msg.textContent = "Bạn chọn nhóm trước nhé."; pick.querySelector("button").focus(); return; }
+        if (!n) { msg.textContent = "Bạn nhập tên nhé."; name.focus(); return; }
+        const p = tel ? clean(tel.value, 15) : "";
+        const em = mail ? clean(mail.value, 80) : "";
+        if (p && !/^[0-9+ ().-]{6,15}$/.test(p)) { msg.textContent = "Số điện thoại chưa đúng."; tel.focus(); return; }
+        if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { msg.textContent = "Email chưa đúng."; mail.focus(); return; }
+        const card = { id: newId(), n, g: picked, r: note ? clean(note.value, 40) : "", k: clean([...chosen].join(" · "), 300) };
+        const contact = p || em ? { p, e: em } : null;
+        btn.disabled = true; btn.textContent = "Đang gửi…"; msg.className = "msg"; msg.textContent = "";
+        try {
+          await tr.send(card, contact);
+          done(card);
+        } catch (err) {
+          btn.disabled = false; btn.textContent = "Gửi lại";
+          msg.className = "msg bad";
+          msg.textContent = (err && err.userMessage) || "Chưa gửi được. Bạn kiểm tra mạng rồi bấm Gửi lại.";
+        }
+      } },
+        h("h2", {}, "1. Chọn nhóm của bạn"), pick, info,
+        h("h2", {}, "2. Thông tin của bạn"),
+        h("label", { class: "fld" }, h("span", {}, "Tên hiện trên thẻ"), name),
+        note && h("label", { class: "fld" }, h("span", {}, f.noteLabel || "Ghi chú", " ", h("small", {}, "(tuỳ chọn, hiện dưới tên)")), note),
+        tel && h("label", { class: "fld" }, h("span", {}, "Số điện thoại ", h("small", {}, "(tuỳ chọn)")), tel),
+        mail && h("label", { class: "fld" }, h("span", {}, "Email ", h("small", {}, "(tuỳ chọn)")), mail),
+        (tel || mail) && h("p", { class: "priv" }, "Màn chiếu chỉ hiện tên. Số điện thoại và email chỉ người chủ trì xem được."),
+        btn, msg);
+      root.append(h("main", { class: "ph" }, h("h1", {}, title), h("p", { class: "sub" }, "Chọn nhóm, đánh dấu chủ đề bạn quan tâm, nhập tên. Thẻ của bạn sẽ bay lên màn chiếu."), fm));
+    }
+
+    function done(card) {
+      const c = cfg.colors[card.g - 1];
+      root.replaceChildren(h("main", { class: "ph done", style: "--c:" + c },
+        h("div", { class: "big", "aria-hidden": "true" }, "✓"),
+        h("h1", {}, "Thẻ của bạn đã lên Nhóm " + card.g + " · " + groups[card.g - 1]),
+        cardEl(card, c),
+        h("p", { class: "sub" }, "Nhìn lên màn chiếu nhé."),
+        h("button", { class: "ghost", type: "button", onclick: () => { picked = 0; form(); } }, "Gửi thêm một thẻ khác")));
+    }
+
+    form();
+  }
+
+  // ======================= MÀN CHIẾU =======================
+  async function display(root, tr, cfg, opts) {
+    opts = opts || {};
+    let meta = null;
+    try { meta = await tr.loadMeta(); } catch (e) { /* dùng mặc định */ }
+    let groups = groupsOf(cfg, meta);
+    let topics = topicsOf(cfg, meta);
+    let title = clean(meta && meta.title, 60) || cfg.title;
+    let isHost = false;
+    const LKEY = "ttn-cols";
+    let cols = 2;
+    try { cols = Number(localStorage.getItem(LKEY)) === 3 ? 3 : 2; } catch (e) { /* mặc định 2 */ }
+    let cards = {};
+    const els = {};
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const N = groups.length;
+    const LAYOUT = Array.isArray(cfg.layout) && cfg.layout.length ? cfg.layout : null;
+
+    const h1 = h("h1", {});
+    function setTitle(t) {
+      const acc = cfg.titleAccent && t.indexOf(cfg.titleAccent) >= 0 ? cfg.titleAccent : "";
+      if (!acc) { h1.replaceChildren(t); return; }
+      const k = t.indexOf(acc);
+      h1.replaceChildren(t.slice(0, k), h("span", { class: "acc" }, acc), t.slice(k + acc.length));
+    }
+    setTitle(title);
+    const dot = h("span", { class: "dot", title: "Kết nối" });
+    const total = h("span", { class: "total" }, dot, h("span", { class: "tn" }, "0 thẻ"));
+    const tools = h("div", { class: "tools" });
+    const qrBtn = h("button", { class: "qrmini", type: "button", onclick: showQr, "aria-label": "Phóng to mã QR" });
+    const board = h("div", { class: "board" + (LAYOUT ? " map" : "") });
+    function makeBox(i, wide) {
+      const count = h("b", {}, "0");
+      const name = h("span", { class: "gname" }, groups[i]);
+      const list = h("div", { class: "cards", "data-g": String(i + 1) });
+      const topic = h("div", { class: "tps" });
+      fillTopic(topic, topics[i]);
+      const head = h("div", { class: "head" }, h("span", { class: "num", "aria-hidden": "true" }, String(i + 1)), h("div", { class: "ht" }, h("h2", {}, name, count), topic));
+      const box = h("section", { class: "box" + (wide ? " wide" : ""), style: "--c:" + cfg.colors[i], "aria-label": "Nhóm " + (i + 1) }, head, list);
+      return { box, list, count, name, topic };
+    }
+    const boxes = new Array(N);
+    if (LAYOUT) {
+      const used = new Set();
+      const colsEl = LAYOUT.map((col) => {
+        const labels = (col.labels || [col.label || ""]).map((l) => h("span", {}, l));
+        const el = h("div", { class: "col" + (col.wide ? " wide" : ""), style: "flex:" + (col.wide ? 1.7 : 1) + " 1 0" }, h("div", { class: "lane" }, labels));
+        if (col.banner) el.append(h("div", { class: "lead" }, col.banner));
+        (col.groups || []).forEach((g) => {
+          const i = Number(g) - 1;
+          if (i >= 0 && i < N && !used.has(i)) { used.add(i); boxes[i] = makeBox(i, !!col.wide); el.append(boxes[i].box); }
+        });
+        return el;
+      });
+      // nhóm nào chưa có chỗ trong sơ đồ thì xếp vào cột cuối
+      for (let i = 0; i < N; i++) if (!used.has(i)) { boxes[i] = makeBox(i, false); colsEl[colsEl.length - 1].append(boxes[i].box); }
+      board.append(...colsEl);
+    } else {
+      for (let i = 0; i < N; i++) { boxes[i] = makeBox(i, false); board.append(boxes[i].box); }
+    }
+    function setCols(n) {
+      if (LAYOUT) return;
+      cols = n;
+      board.style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`;
+      board.style.gridTemplateRows = `repeat(${Math.ceil(N / n)},minmax(0,1fr))`;
+    }
+    setCols(cols);
+    const ttl = h("div", { class: "ttl" }, cfg.tag ? h("p", { class: "tag" }, cfg.tag) : null, h1);
+    const dp = h("div", { class: "dp" + (LAYOUT ? " mapv" : "") }, h("header", { class: "top" }, ttl, total, tools, qrBtn), board);
+    root.replaceChildren(dp);
+    document.title = title + " · màn chiếu";
+
+    function drawQr() {
+      qrBtn.replaceChildren();
+      const svg = opts.phoneUrl ? qrSvg(opts.phoneUrl) : null;
+      if (svg) qrBtn.append(h("span", {}, "Quét để", h("br"), "gửi thẻ"), svg);
+    }
+    drawQr();
+
+    function tool(label, fn, cls) { tools.append(h("button", { type: "button", class: cls || "", onclick: fn }, label)); }
+    function setTools() {
+      tools.replaceChildren();
+      tool("Mã QR", showQr);
+      if (opts.demo) tool("Thêm thẻ mẫu", addSample);
+      if (isHost) {
+        tool("Đổi tên nhóm", rename);
+        tool("Danh sách", exportList);
+        tool("Xoá hết", clearAll, "danger");
+      }
+      tool("Toàn màn hình", () => {
+        const d = document;
+        if (d.fullscreenElement) d.exitFullscreen && d.exitFullscreen().catch(() => {});
+        else d.documentElement.requestFullscreen && d.documentElement.requestFullscreen().catch(() => {});
+      });
+    }
+    setTools();
+
+    // Ẩn thanh nút khi không đụng chuột 4 giây
+    let idleT;
+    function wake() { dp.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => { if (!$(".scrim")) dp.classList.add("idle"); }, 4000); }
+    ["mousemove", "pointerdown", "keydown"].forEach((ev) => addEventListener(ev, wake, { passive: true }));
+    wake();
+
+    // ----- vẽ và khớp cỡ chữ -----
+    const LEVELS = [3, 2.6, 2.25, 1.95, 1.7, 1.5, 1.3, 1.15];
+    const dirty = new Set();
+    let fitQueued = false;
+    function fitLater(g) {
+      dirty.add(g);
+      if (fitQueued) return;
+      fitQueued = true;
+      requestAnimationFrame(() => {
+        fitQueued = false;
+        for (const gi of dirty) fit(gi);
+        dirty.clear();
+      });
+    }
+    function fit(g) {
+      const b = boxes[g - 1];
+      const n = b.list.querySelectorAll(".card").length;
+      b.count.textContent = String(n);
+      let lv = 0;
+      b.list.style.setProperty("--k", LEVELS[0]);
+      const tooWide = () => [...b.list.querySelectorAll(".card")].some((el) => el.scrollWidth > el.clientWidth + 1);
+      while (lv < LEVELS.length - 1 && (b.list.scrollHeight > b.list.clientHeight + 1 || tooWide())) {
+        lv++;
+        b.list.style.setProperty("--k", LEVELS[lv]);
+      }
+      const empty = b.list.querySelector(".empty");
+      if (n === 0 && !empty) b.list.append(h("div", { class: "empty" }, "Chưa có ai"));
+      if (n > 0 && empty) empty.remove();
+    }
+    function countAll() {
+      const n = Object.keys(cards).length;
+      $(".tn", total).textContent = n + " thẻ";
+    }
+
+    function place(id, c) {
+      const list = boxes[c.g - 1].list;
+      const el = els[id];
+      el.dataset.t = String(c.t);
+      let before = null;
+      for (const other of list.querySelectorAll(".card")) {
+        if (other !== el && Number(other.dataset.t) > c.t) { before = other; break; }
+      }
+      list.insertBefore(el, before);
+    }
+
+    let flyAt = 0;
+    function fly(el, from, color) {
+      if (reduce) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); return; }
+      const to = el.getBoundingClientRect();
+      if (!to.width) return;
+      const clone = el.cloneNode(true);
+      clone.classList.add("fly");
+      clone.style.cssText += `;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;font-size:${getComputedStyle(el).fontSize}`;
+      document.body.append(clone);
+      el.style.visibility = "hidden";
+      const now = performance.now();
+      const delay = Math.max(0, flyAt - now);
+      flyAt = Math.max(flyAt, now) + 350;
+      let frames;
+      if (from) {
+        frames = [
+          { transform: `translate(${from.left - to.left}px,${from.top - to.top}px)` },
+          { transform: "none" }
+        ];
+      } else {
+        const s = Math.min(3, Math.max(1.6, (innerWidth * 0.3) / to.width));
+        const sx = innerWidth / 2 - (to.left + to.width / 2);
+        const sy = innerHeight * 0.72 - (to.top + to.height / 2);
+        frames = [
+          { transform: `translate(${sx}px,${sy + 60}px) scale(${s})`, opacity: 0, offset: 0 },
+          { transform: `translate(${sx}px,${sy}px) scale(${s})`, opacity: 1, offset: 0.12 },
+          { transform: `translate(${sx}px,${sy}px) scale(${s})`, opacity: 1, offset: 0.42 },
+          { transform: "none", opacity: 1, offset: 1 }
+        ];
+      }
+      const a = clone.animate(frames, { duration: from ? 700 : 2100, delay, easing: "cubic-bezier(.3,.7,.25,1)", fill: "both" });
+      const box = el.closest(".box");
+      a.onfinish = a.oncancel = () => {
+        clone.remove();
+        el.style.visibility = "";
+        if (box) { box.classList.add("pulse"); setTimeout(() => box.classList.remove("pulse"), 600); }
+      };
+    }
+
+    function render(next, animate) {
+      const valid = {};
+      for (const id in next || {}) { const c = validCard(next[id], N); if (c && /^[A-Za-z0-9_-]{1,40}$/.test(id)) valid[id] = c; }
+      for (const id in cards) {
+        if (!valid[id] && els[id]) { const g = cards[id].g; els[id].remove(); delete els[id]; fitLater(g); }
+      }
+      const added = [];
+      const moved = [];
+      for (const id in valid) {
+        const c = valid[id];
+        const old = cards[id];
+        if (!old) {
+          els[id] = cardEl(c, cfg.colors[c.g - 1]);
+          els[id].dataset.id = id;
+          place(id, c);
+          fitLater(c.g);
+          added.push(id);
+        } else if (old.g !== c.g || old.n !== c.n || old.r !== c.r || old.k !== c.k) {
+          const from = els[id].getBoundingClientRect();
+          const fresh = cardEl(c, cfg.colors[c.g - 1]);
+          fresh.dataset.id = id;
+          els[id].replaceWith(fresh);
+          els[id] = fresh;
+          place(id, c);
+          fitLater(old.g); fitLater(c.g);
+          if (old.g !== c.g) moved.push([id, from]);
+        }
+      }
+      cards = valid;
+      countAll();
+      for (let g = 1; g <= N; g++) fitLater(g);
+      if (animate) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          added.sort((a, b) => cards[a].t - cards[b].t).forEach((id) => els[id] && fly(els[id], null));
+          moved.forEach(([id, from]) => els[id] && fly(els[id], from));
+        }));
+      }
+    }
+
+    // ----- thao tác của người chủ trì -----
+    board.addEventListener("click", (e) => {
+      const el = e.target.closest(".card");
+      if (!el || !isHost) return;
+      const id = el.dataset.id;
+      const c = cards[id];
+      if (!c) return;
+      const moves = h("div", { class: "moves" });
+      let dlg;
+      groups.forEach((g, i) => moves.append(h("button", { type: "button", style: "--c:" + cfg.colors[i], disabled: c.g === i + 1,
+        onclick: async () => { dlg.close(); try { await tr.move(id, i + 1); } catch (err) { notice("Chưa chuyển được thẻ."); } } }, "→ " + g)));
+      dlg = dialog(c.n, h("div", {}, c.k ? h("p", {}, h("b", {}, "Chủ đề quan tâm: "), c.k) : null, h("p", {}, "Đang ở Nhóm " + c.g + " · " + groups[c.g - 1] + ". Chuyển sang:"), moves), [
+        { label: "Xoá thẻ này", cls: "del", run: async () => { try { await tr.remove(id); } catch (err) { notice("Chưa xoá được thẻ."); } } },
+        { label: "Đóng", cls: "pri" }
+      ]);
+    });
+
+    function showQr() {
+      if (!opts.phoneUrl) return;
+      const svg = qrSvg(opts.phoneUrl);
+      dialog("Quét mã để gửi thẻ", h("div", { class: "qrbig" }, svg || "", h("p", {}, opts.phoneLabel || opts.phoneUrl)), [{ label: "Đóng", cls: "pri" }]);
+    }
+
+    function rename() {
+      const ti = h("input", { id: "rn-title", maxlength: "60", value: title });
+      const ins = groups.map((g, i) => h("input", { id: "rn-g" + i, maxlength: "40", value: g, "aria-label": "Tên nhóm " + (i + 1) }));
+      const tps = topics.map((t, i) => { const ta = h("textarea", { id: "rn-t" + i, maxlength: "400", rows: "2", placeholder: "Dòng nhỏ dưới tên nhóm, bắt đầu bằng ~ (có thể để trống)", "aria-label": "Tóm tắt nhóm " + (i + 1), style: "width:100%;font:15px/1.35 inherit;border:1px solid #ccc;border-radius:10px;padding:8px" }); ta.value = t; return ta; });
+      const lay = h("select", { id: "rn-cols", style: "min-height:44px;font-size:16px;border-radius:10px;padding:0 10px" },
+        h("option", { value: "2" }, "2 cột × 3 hàng"), h("option", { value: "3" }, "3 cột × 2 hàng"));
+      lay.value = String(cols);
+      const body = h("div", {}, h("label", { class: "fld" }, h("span", {}, "Tiêu đề"), ti),
+        ins.map((inp, i) => h("div", { class: "fld" }, h("span", { style: "color:" + cfg.colors[i] }, "Nhóm " + (i + 1)), inp, h("div", { style: "height:6px" }), tps[i])),
+        LAYOUT ? null : h("label", { class: "fld" }, h("span", {}, "Bố cục màn chiếu"), lay));
+      dialog("Đổi tên nhóm", body, [
+        { label: "Huỷ" },
+        { label: "Lưu", cls: "pri", run: async () => {
+          const m = { title: clean(ti.value, 60) || cfg.title, groups: ins.map((x, i) => clean(x.value, 40) || cfg.groups[i]), topics: tps.map((x) => cleanML(x.value, 400)) };
+          setCols(lay.value === "3" ? 3 : 2);
+          try { localStorage.setItem(LKEY, String(cols)); } catch (e) { /* bỏ qua */ }
+          for (let g = 1; g <= N; g++) fitLater(g);
+          try { await tr.saveMeta(m); } catch (err) { notice("Chưa lưu được tên mới lên máy chủ."); return true; }
+          meta = m; groups = groupsOf(cfg, m); topics = topicsOf(cfg, m); title = m.title;
+          setTitle(title); document.title = title + " · màn chiếu";
+          boxes.forEach((b, i) => { b.name.textContent = groups[i]; fillTopic(b.topic, topics[i]); });
+          for (let g = 1; g <= N; g++) fitLater(g);
+        } }
+      ]);
+    }
+
+    async function exportList() {
+      let contacts = {};
+      try { contacts = (await tr.contacts()) || {}; } catch (err) { notice("Chưa đọc được số điện thoại, email."); }
+      const q = (s) => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
+      const rows = [["Nhóm", "Tên", "Chủ đề quan tâm", "Ghi chú", "Số điện thoại", "Email", "Giờ gửi"]];
+      Object.keys(cards).sort((a, b) => cards[a].g - cards[b].g || cards[a].t - cards[b].t).forEach((id) => {
+        const c = cards[id];
+        const k = contacts[id] || {};
+        rows.push(["Nhóm " + c.g + " · " + groups[c.g - 1], c.n, c.k || "", c.r, clean(k.p, 20), clean(k.e, 80), c.t ? new Date(c.t).toLocaleString("vi-VN") : ""]);
+      });
+      // Thêm dấu ' trước ô bắt đầu bằng = + - @ để Excel không chạy như công thức
+      const csv = rows.map((r) => r.map((x) => q(/^[=+\-@]/.test(String(x)) ? "'" + x : x)).join(",")).join("\r\n");
+      const ta = h("textarea", { readonly: true, "aria-label": "Danh sách dạng CSV" });
+      ta.value = csv;
+      const btns = [{ label: "Chép", run: async () => { try { await navigator.clipboard.writeText(csv); notice("Đã chép danh sách."); } catch (err) { ta.select(); } return true; } }];
+      if (!opts.demo) btns.push({ label: "Tải file CSV", run: () => {
+        const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+        const a = h("a", { href: url, download: "danh-sach-nhom.csv" });
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        return true;
+      } });
+      btns.push({ label: "Đóng", cls: "pri" });
+      dialog("Danh sách " + (rows.length - 1) + " người", h("div", {}, h("p", { class: "priv" }, "Mở bằng Excel hoặc Google Sheets. Có số điện thoại và email nên đừng chiếu lên màn hình."), ta), btns);
+    }
+
+    function clearAll() {
+      dialog("Xoá hết thẻ?", h("p", {}, "Tất cả " + Object.keys(cards).length + " thẻ và số điện thoại, email đi kèm sẽ bị xoá, không lấy lại được. Bạn có thể bấm Danh sách để lưu lại trước."), [
+        { label: "Huỷ", cls: "pri" },
+        { label: "Xoá hết", cls: "del", run: async () => { try { await tr.clear(); } catch (err) { notice("Chưa xoá được."); } } }
+      ]);
+    }
+
+    let noteEl;
+    function notice(text) {
+      if (!noteEl) { noteEl = h("div", { class: "banner", role: "status" }); dp.insertBefore(noteEl, board); }
+      noteEl.textContent = text;
+      clearTimeout(notice.t);
+      notice.t = setTimeout(() => { noteEl && noteEl.remove(); noteEl = null; }, 5000);
+    }
+
+    const SAMPLES = ["Minh Anh", "Quốc Bảo", "Thu Hà", "Gia Huy", "Ngọc Lan", "Đức Long", "Khánh Linh", "Hoàng Nam", "Thanh Tâm", "Bảo Trâm", "Tuấn Kiệt", "Mai Phương"];
+    let si = 0;
+    function addSample() {
+      const n = SAMPLES[si++ % SAMPLES.length];
+      tr.addLocal && tr.addLocal({ id: newId(), n, g: 1 + Math.floor(Math.random() * N), r: "" });
+    }
+
+    // ----- kết nối -----
+    for (let g = 1; g <= N; g++) fitLater(g);
+    addEventListener("resize", () => { for (let g = 1; g <= N; g++) fitLater(g); });
+    let first = true;
+    tr.watch((next) => { render(next, !first); first = false; }, (st) => {
+      dot.className = "dot" + (st === "live" ? " live" : st === "error" ? " err" : "");
+      dot.title = st === "live" ? "Đang nhận thẻ" : st === "error" ? "Mất kết nối" : "Đang kết nối lại";
+      if (st === "error") notice("Không nhận được thẻ mới. Kiểm tra mạng hoặc cài đặt Firebase.");
+    });
+    try {
+      isHost = await tr.claimHost();
+    } catch (err) {
+      isHost = false;
+      notice("Chưa nhận quyền chủ trì (chưa bật đăng nhập ẩn danh trên Firebase?). Màn hình vẫn nhận thẻ bình thường.");
+    }
+    dp.classList.toggle("host", isHost);
+    setTools();
+  }
+
+  window.TTN = { phone, display, newId, validCard, qrSvg, h, parseTopic };
+})();

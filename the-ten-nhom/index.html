@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gửi thẻ tên</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"><main class="ph"><p class="sub">Đang mở…</p></main></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="firebase.js"></script>
+<script>
+{
+  const cfg = window.APP_CONFIG;
+  const root = document.getElementById("app");
+  const params = new URLSearchParams(location.search);
+  const room = (params.get("phong") || "").toLowerCase();
+  const HOST_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/;
+  let db = cfg.firebase.databaseURL;
+  const dbParam = (params.get("db") || "").toLowerCase();
+  if (!db && HOST_RE.test(dbParam)) db = "https://" + dbParam;
+  const say = (t) => { root.replaceChildren(TTN.h("main", { class: "ph" }, TTN.h("h1", {}, cfg.title), TTN.h("p", { class: "sub" }, t))); };
+  if (!db) say("Trang này chưa được cài đặt xong. Bạn quét lại mã QR trên màn chiếu nhé.");
+  else if (!/^[a-z0-9]{4,12}(-[a-z0-9]{4,12})?$/.test(room)) say("Bạn quét mã QR trên màn chiếu để vào đúng phòng nhé.");
+  else TTN.phone(root, FirebaseTransport({ apiKey: cfg.firebase.apiKey, databaseURL: db }, room), cfg);
+}
+</script>
+</body>
+</html>

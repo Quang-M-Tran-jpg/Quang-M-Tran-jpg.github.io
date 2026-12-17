@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Màn chiếu chia nhóm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+<script src="firebase.js"></script>
+<script>
+{
+  const cfg = window.APP_CONFIG;
+  const root = document.getElementById("app");
+  const HOST_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/;
+  const SKEY = "ttn-fb";
+  let fb = cfg.firebase;
+  let fromSetup = false;
+  if (!fb.databaseURL || !fb.apiKey) {
+    fromSetup = true;
+    try { fb = JSON.parse(localStorage.getItem(SKEY) || "null") || {}; } catch (e) { fb = {}; }
+  }
+  let host = "";
+  try { host = new URL(fb.databaseURL).host; } catch (e) { host = ""; }
+
+  if (!fb.apiKey || !HOST_RE.test(host)) {
+    // Chưa có cài đặt: cho dán đoạn firebaseConfig ngay tại đây
+    const h = TTN.h;
+    const ta = h("textarea", { id: "setup-cfg", rows: "8", style: "width:100%;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid #ccc;border-radius:10px;padding:10px", placeholder: "const firebaseConfig = {\n  apiKey: \"...\",\n  databaseURL: \"...\",\n  ...\n};" });
+    const msg = h("p", { class: "msg bad", role: "status" });
+    root.append(h("div", { class: "setup" },
+      h("h2", {}, "Cài đặt một lần"),
+      h("p", {}, "Dán nguyên đoạn firebaseConfig lấy ở Firebase (Project settings → Your apps), rồi bấm Lưu. Trình duyệt này sẽ nhớ cài đặt."),
+      ta,
+      h("p", {}, h("button", { class: "send", type: "button", onclick: () => {
+        const t = ta.value;
+        const key = (t.match(/apiKey\s*["']?\s*:\s*["']([^"']+)["']/) || [])[1];
+        const url = (t.match(/databaseURL\s*["']?\s*:\s*["']([^"']+)["']/) || [])[1];
+        let hst = "";
+        try { hst = new URL(url).host; } catch (e) { hst = ""; }
+        if (!key) { msg.textContent = "Không thấy apiKey trong đoạn đã dán."; return; }
+        if (!HOST_RE.test(hst)) { msg.textContent = "Không thấy databaseURL. Anh tạo Realtime Database trước (bước 2) rồi chép lại đoạn firebaseConfig."; return; }
+        try { localStorage.setItem(SKEY, JSON.stringify({ apiKey: key, databaseURL: "https://" + hst })); } catch (e) { msg.textContent = "Trình duyệt không cho lưu. Dán vào config.js thay vì ở đây."; return; }
+        location.reload();
+      } }, "Lưu")),
+      msg));
+  } else {
+    const params = new URLSearchParams(location.search);
+    let room = (params.get("phong") || "").toLowerCase();
+    if (!/^[a-z0-9]{4,12}(-[a-z0-9]{4,12})?$/.test(room)) {
+      const id = TTN.newId();
+      room = id.slice(0, 4) + "-" + id.slice(4, 8);
+      params.set("phong", room);
+      history.replaceState(null, "", location.pathname + "?" + params.toString());
+    }
+    let phoneUrl = new URL("./?phong=" + room, location.href).href;
+    if (fromSetup) phoneUrl += "&db=" + encodeURIComponent(host);
+    TTN.display(root, FirebaseTransport({ apiKey: fb.apiKey, databaseURL: "https://" + host }, room), cfg,
+      { phoneUrl, phoneLabel: phoneUrl.replace(/^https?:\/\//, "").replace(/&db=.*$/, "") });
+  }
+}
+</script>
+</body>
+</html>
