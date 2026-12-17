@@ -170,3 +170,10 @@ button{cursor:pointer}
 .setup code{background:#eef0ec;padding:1px 5px;border-radius:5px}
 
 @media (prefers-reduced-motion:reduce){.box{transition:none}.tools{transition:none}}
+
+/* 4 ô giữa: tên nhóm nằm một hàng trên cùng như ô hai bên, thẻ xếp ngay bên dưới */
+.mapv .box.wide{flex-direction:column}
+.mapv .box.wide .head{flex:0 0 auto;padding:1.2vh 1.6vh .4vh;align-items:center}
+.mapv .box.wide h2{font-size:2.8vh}
+.mapv .box.wide .tps{font-size:1.7vh}
+.mapv .box.wide .cards{flex:1 1 auto;min-height:0;padding:.6vh 1.6vh 1.2vh}
