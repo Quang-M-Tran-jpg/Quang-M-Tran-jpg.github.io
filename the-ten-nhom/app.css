@@ -226,3 +226,12 @@ button{cursor:pointer}
 .dlg.qr .qrbig svg{width:100%!important;height:auto!important;max-width:100%;display:block}
 .dlg.qr .qrbig p{font-size:min(2.2vh,20px);overflow-wrap:anywhere;word-break:normal;margin:1vh 0 0}
 .dlg.qr .row{margin-top:1vh}
+
+/* điện thoại: tiêu chí cần, mỗi dòng một ý */
+.ginfo .gi-need ul,.titem .tn ul{margin:4px 0 0;padding-left:18px}
+.ginfo .gi-need li,.titem .tn li{margin:2px 0;line-height:1.35}
+.titem .tn b{display:block}
+.titem .td{display:block;font-size:14px;color:#334;margin-top:4px;line-height:1.35}
+.tedit-body textarea{display:block}
+.ginfo .gi-need ul,.ginfo .titem .tn ul{display:block;list-style:disc;margin:4px 0 0;padding-left:20px}
+.ginfo .gi-need li,.ginfo .titem .tn li{display:list-item;flex:none;min-width:0;min-height:0;text-align:left;padding:0;border:0;border-radius:0;background:none;margin:2px 0;line-height:1.35;font-size:14px;color:#334}
