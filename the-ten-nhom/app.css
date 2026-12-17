@@ -239,3 +239,9 @@ button{cursor:pointer}
 /* ô rộng: số cột theo --tc (quá 5 chủ đề thì 2 hàng) */
 .mapv .box.wide .cards.tiled{grid-template-columns:repeat(var(--tc,3),minmax(0,1fr))}
 .mapv .box.wide .cards.tiled:has(.other:not([hidden])){grid-template-columns:repeat(var(--tco,4),minmax(0,1fr))}
+
+/* ô "Đang chờ ghép đôi" */
+.mapv .tile.wait{border-style:dashed;border-top-style:dashed;background:color-mix(in srgb,var(--c) 6%,#f8fafc)}
+.mapv .tile.wait .tl{opacity:.75;font-style:italic}
+.mapv .tile[hidden]{display:none}
+.mapv .box:not(.wide) .cards.tiled,.mapv .box:not(.wide) .cards.tiled:has(.other:not([hidden])){grid-template-columns:repeat(var(--nc,2),minmax(0,1fr))}

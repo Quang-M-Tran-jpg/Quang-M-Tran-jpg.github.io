@@ -295,6 +295,10 @@
     let isHost = false;
     const LKEY = "ttn-cols";
     let cols = 2;
+    // Chế độ ghép đôi: chỉ hiện ô chủ đề có từ 2 người chọn
+    const PKEY = "ttn-pair";
+    let pairMode = true;
+    try { pairMode = localStorage.getItem(PKEY) !== "all"; } catch (e) { /* mặc định ghép đôi */ }
     try { cols = Number(localStorage.getItem(LKEY)) === 3 ? 3 : 2; } catch (e) { /* mặc định 2 */ }
     let cards = {};
     const els = {};
@@ -330,6 +334,11 @@
       const otc = h("div", { class: "tc" });
       const other = { el: h("div", { class: "tile other", hidden: true }, h("p", { class: "tl" }, "Chưa chọn chủ đề"), otc), tc: otc };
       list.append(other.el);
+      const wtc = h("div", { class: "tc" });
+      const wait = { el: h("div", { class: "tile wait", hidden: true }, h("p", { class: "tl" }, "Đang chờ ghép đôi"), wtc), tc: wtc };
+      list.append(wait.el);
+      list._wait = wait;
+      list._shown = null;
       list.style.setProperty("--tn", String(defs.length));
       // Ô rộng: quá 5 chủ đề thì xếp 2 hàng
       const tc = defs.length > 5 ? Math.ceil(defs.length / 2) : defs.length;
@@ -393,6 +402,12 @@
     }
     drawQr();
 
+    function togglePair() {
+      pairMode = !pairMode;
+      try { localStorage.setItem(PKEY, pairMode ? "pair" : "all"); } catch (e) { /* bỏ qua */ }
+      setTools();
+      for (let g = 1; g <= boxes.length; g++) fitLater(g);
+    }
     function tool(label, fn, cls) { tools.append(h("button", { type: "button", class: cls || "", onclick: fn }, label)); }
     function setTools() {
       tools.replaceChildren();
@@ -402,6 +417,7 @@
         tool("Đổi tên nhóm", rename);
         tool("Danh sách", exportList);
         tool("Xoá hết", clearAll, "danger");
+        if (LAYOUT) tool(pairMode ? "Đang hiện: chủ đề từ 2 người" : "Đang hiện: tất cả chủ đề", togglePair);
       }
       tool("Toàn màn hình", () => {
         const d = document;
@@ -432,6 +448,74 @@
         dirty.clear();
       });
     }
+    // Ô chủ đề chỉ hiện khi có từ 2 người chọn; xếp theo lúc có người thứ hai.
+    // Người chưa có ô nào hiện thì nằm ở ô "Đang chờ ghép đôi".
+    function applyPairs(b) {
+      const wait = b.list._wait;
+      if (!wait) return;
+      wait.tc.replaceChildren();
+      const prev = b.list._shown;
+      const shown = new Set();
+      const info = b.tiles.map((tl, i) => {
+        const ts = {};
+        for (const el of tl.tc.querySelectorAll(".card")) ts[el.dataset.id] = Number(el.dataset.t) || 0;
+        const arr = Object.values(ts).sort((x, y) => x - y);
+        return { tl, i, n: arr.length, at: arr.length >= 2 ? arr[1] : Infinity };
+      });
+      if (!pairMode) {
+        info.forEach(({ tl, i }) => { tl.el.hidden = false; tl.el.style.order = String(i); });
+        wait.el.hidden = true;
+        b.list._shown = null;
+        tileCols(b, b.tiles.length + (b.other.el.hidden ? 0 : 1));
+        return;
+      }
+      const on = info.filter((x) => x.n >= 2).sort((x, y) => x.at - y.at || x.i - y.i);
+      info.forEach(({ tl }) => { tl.el.hidden = true; tl.el.style.order = ""; });
+      on.forEach(({ tl }, r) => { tl.el.hidden = false; tl.el.style.order = String(r); shown.add(tl.t); });
+      // người chưa nằm trong ô nào đang hiện
+      const seen = {};
+      for (const x of on) for (const el of x.tl.tc.querySelectorAll(".card")) seen[el.dataset.id] = true;
+      for (const el of b.other.tc.querySelectorAll(".card")) seen[el.dataset.id] = true;
+      const waiting = [];
+      for (const x of info) {
+        if (x.n >= 2) continue;
+        for (const el of x.tl.tc.querySelectorAll(".card")) {
+          const id = el.dataset.id;
+          if (seen[id]) continue;
+          seen[id] = true;
+          waiting.push({ id, t: Number(el.dataset.t) || 0 });
+        }
+      }
+      waiting.sort((x, y) => x.t - y.t);
+      for (const w of waiting) {
+        const c = cards[w.id];
+        if (!c) continue;
+        const cp = cardEl(c, cfg.colors[c.g - 1]);
+        cp.dataset.id = w.id;
+        cp.dataset.t = String(c.t);
+        wait.tc.append(cp);
+      }
+      wait.el.hidden = waiting.length === 0 && on.length > 0;
+      wait.el.style.order = "998";
+      b.other.el.style.order = "999";
+      tileCols(b, on.length + (wait.el.hidden ? 0 : 1) + (b.other.el.hidden ? 0 : 1));
+      // ô vừa đủ đôi thì "nhảy" vào
+      if (prev && !reduce) {
+        for (const { tl } of on) {
+          if (!prev.has(tl.t)) tl.el.animate([{ transform: "scale(.4) translateY(-4vh)", opacity: 0 }, { transform: "scale(1.06)", opacity: 1, offset: 0.7 }, { transform: "none", opacity: 1 }], { duration: 650, easing: "cubic-bezier(.2,.8,.3,1)" });
+        }
+      }
+      b.list._shown = shown;
+    }
+    function tileCols(b, v) {
+      const box = b.box || b.list.closest(".box");
+      if (!box) return;
+      if (!box.classList.contains("wide")) { b.list.style.setProperty("--nc", v <= 1 ? "1" : "2"); return; }
+      v = Math.max(v, 1);
+      const tc = v > 5 ? Math.ceil(v / 2) : v;
+      b.list.style.setProperty("--tc", String(tc));
+      b.list.style.setProperty("--tco", String(tc));
+    }
     function fit(g) {
       const b = boxes[g - 1];
       const n = new Set([...b.list.querySelectorAll(".card")].map((el) => el.dataset.id)).size;
@@ -439,6 +523,7 @@
       let lv = 0;
       b.list.style.setProperty("--k", LEVELS[0]);
       if (b.other) b.other.el.hidden = !b.other.tc.querySelector(".card");
+      if (b.tiles) applyPairs(b);
       const tooWide = () => [...b.list.querySelectorAll(".card")].some((el) => el.scrollWidth > el.clientWidth + 1);
       const tileOver = () => b.tiles ? [...b.list.querySelectorAll(".tc")].some((el) => el.scrollHeight > el.clientHeight + 1) : false;
       if (b.tiles) {
