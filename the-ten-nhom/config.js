@@ -27,7 +27,7 @@ window.APP_CONFIG = {
           "Đau – gây mê hồi sức"
       ],
       [
-          "Ung thư CTC – sinh sản",
+          "Sản – ung thư CTC",
           "Giải phẫu – nhân trắc",
           "Ung thư – thần kinh",
           "CĐHA – YH hạt nhân",
@@ -102,7 +102,7 @@ window.APP_CONFIG = {
   // Dán 2 giá trị từ Firebase vào đây (xem HUONG-DAN.md, bước 4).
   // Nếu để trống, trang màn chiếu sẽ hiện ô để dán đoạn firebaseConfig.
   firebase: {
-    apiKey: "AIzaSyD_•••••••••••••••••••••••••••••••",
-    databaseURL: "https://the-ten-nhom-workshop02-default-rtdb.asia-southeast1.firebasedatabase.app"
+    apiKey: "",
+    databaseURL: ""
   }
 };

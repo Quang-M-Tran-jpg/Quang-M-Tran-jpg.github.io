@@ -94,8 +94,6 @@
     const el = h("div", { class: "card", style: "--c:" + color });
     el.append(h("span", { class: "nm" }, c.n));
     if (c.r) el.append(h("span", { class: "nt" }, c.r));
-    const nk = c.k ? c.k.split(" · ").filter(Boolean).length : 0;
-    if (nk > 1) el.append(h("span", { class: "more", title: c.k }, "+" + (nk - 1)));
     return el;
   }
 
@@ -237,6 +235,7 @@
     try { cols = Number(localStorage.getItem(LKEY)) === 3 ? 3 : 2; } catch (e) { /* mặc định 2 */ }
     let cards = {};
     const els = {};
+    const copies = {};
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const N = groups.length;
@@ -350,7 +349,8 @@
     wake();
 
     // ----- vẽ và khớp cỡ chữ -----
-    const LEVELS = [3, 2.6, 2.25, 1.95, 1.7, 1.5, 1.3, 1.15, 1.02, 0.92];
+    const LEVELS = [3, 2.6, 2.25, 1.95, 1.7, 1.5, 1.3, 1.15, 1.02, 0.92, 0.84, 0.77, 0.7];
+    const TILE_START = LEVELS.indexOf(1.5); // chữ trong ô chủ đề không to quá, các ô trông đều nhau
     const dirty = new Set();
     let fitQueued = false;
     function fitLater(g) {
@@ -365,16 +365,26 @@
     }
     function fit(g) {
       const b = boxes[g - 1];
-      const n = b.list.querySelectorAll(".card").length;
+      const n = new Set([...b.list.querySelectorAll(".card")].map((el) => el.dataset.id)).size;
       b.count.textContent = String(n);
       let lv = 0;
       b.list.style.setProperty("--k", LEVELS[0]);
       if (b.other) b.other.el.hidden = !b.other.tc.querySelector(".card");
       const tooWide = () => [...b.list.querySelectorAll(".card")].some((el) => el.scrollWidth > el.clientWidth + 1);
       const tileOver = () => b.tiles ? [...b.list.querySelectorAll(".tc")].some((el) => el.scrollHeight > el.clientHeight + 1) : false;
-      while (lv < LEVELS.length - 1 && (b.list.scrollHeight > b.list.clientHeight + 1 || tileOver() || tooWide())) {
-        lv++;
-        b.list.style.setProperty("--k", LEVELS[lv]);
+      if (b.tiles) {
+        // Mỗi ô chủ đề tự thu nhỏ chữ riêng, ô ít người giữ chữ to.
+        for (const tc of b.list.querySelectorAll(".tc")) {
+          let tl = TILE_START;
+          const over = () => tc.scrollHeight > tc.clientHeight + 1 || [...tc.querySelectorAll(".card")].some((el) => el.scrollWidth > el.clientWidth + 1);
+          tc.style.fontSize = (LEVELS[tl] * 0.8) + "vh";
+          while (tl < LEVELS.length - 1 && over()) { tl++; tc.style.fontSize = (LEVELS[tl] * 0.8) + "vh"; }
+        }
+      } else {
+        while (lv < LEVELS.length - 1 && (b.list.scrollHeight > b.list.clientHeight + 1 || tileOver() || tooWide())) {
+          lv++;
+          b.list.style.setProperty("--k", LEVELS[lv]);
+        }
       }
       const empty = b.list.querySelector(".empty");
       if (n === 0 && !empty && !b.tiles) b.list.append(h("div", { class: "empty" }, "Chưa có ai"));
@@ -385,24 +395,41 @@
       $(".tn", total).textContent = n + " thẻ";
     }
 
-    function slotOf(c) {
+    // Người chọn nhiều chủ đề: thẻ hiện ở mọi ô chủ đề đã chọn.
+    function slotsOf(c) {
       const b = boxes[c.g - 1];
-      if (!b.tiles) return b.list;
+      if (!b.tiles) return [b.list];
+      const out = [];
       for (const k of (c.k || "").split(" · ")) {
         const hit = b.tiles.find((tl) => tl.t === k.trim());
-        if (hit) return hit.tc;
+        if (hit && !out.includes(hit.tc)) out.push(hit.tc);
       }
-      return b.other.tc;
+      return out.length ? out : [b.other.tc];
     }
-    function place(id, c) {
-      const list = slotOf(c);
-      const el = els[id];
-      el.dataset.t = String(c.t);
+    function dropCopies(id) {
+      (copies[id] || []).forEach((el) => el.remove());
+      delete copies[id];
+    }
+    function insertSorted(list, el, t) {
       let before = null;
       for (const other of list.querySelectorAll(".card")) {
-        if (other !== el && Number(other.dataset.t) > c.t) { before = other; break; }
+        if (other !== el && Number(other.dataset.t) > t) { before = other; break; }
       }
       list.insertBefore(el, before);
+    }
+    function place(id, c) {
+      const slots = slotsOf(c);
+      const el = els[id];
+      el.dataset.t = String(c.t);
+      insertSorted(slots[0], el, c.t);
+      dropCopies(id);
+      copies[id] = slots.slice(1).map((list) => {
+        const cp = cardEl(c, cfg.colors[c.g - 1]);
+        cp.dataset.id = id;
+        cp.dataset.t = String(c.t);
+        insertSorted(list, cp, c.t);
+        return cp;
+      });
     }
 
     let flyAt = 0;
@@ -448,7 +475,7 @@
       const valid = {};
       for (const id in next || {}) { const c = validCard(next[id], N); if (c && /^[A-Za-z0-9_-]{1,40}$/.test(id)) valid[id] = c; }
       for (const id in cards) {
-        if (!valid[id] && els[id]) { const g = cards[id].g; els[id].remove(); delete els[id]; fitLater(g); }
+        if (!valid[id] && els[id]) { const g = cards[id].g; els[id].remove(); delete els[id]; dropCopies(id); fitLater(g); }
       }
       const added = [];
       const moved = [];
@@ -479,6 +506,7 @@
         requestAnimationFrame(() => requestAnimationFrame(() => {
           added.sort((a, b) => cards[a].t - cards[b].t).forEach((id) => els[id] && fly(els[id], null));
           moved.forEach(([id, from]) => els[id] && fly(els[id], from));
+          for (const id of [...added, ...moved.map((m) => m[0])]) (copies[id] || []).forEach((cp) => cp.animate([{ opacity: 0 }, { opacity: 0 , offset: 0.6 }, { opacity: 1 }], { duration: reduce ? 400 : 2100 }));
         }));
       }
     }
