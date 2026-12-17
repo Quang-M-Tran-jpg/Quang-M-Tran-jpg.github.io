@@ -94,6 +94,8 @@
     const el = h("div", { class: "card", style: "--c:" + color });
     el.append(h("span", { class: "nm" }, c.n));
     if (c.r) el.append(h("span", { class: "nt" }, c.r));
+    const nk = c.k ? c.k.split(" · ").filter(Boolean).length : 0;
+    if (nk > 1) el.append(h("span", { class: "more", title: c.k }, "+" + (nk - 1)));
     return el;
   }
 
@@ -156,7 +158,7 @@
         info.replaceChildren(
           h("p", { class: "gi-h" }, "Nhóm " + picked + " · " + groups[picked - 1]),
           p.need ? h("p", { class: "gi-need" }, h("b", {}, "Cả nhóm cần thành viên có khả năng: "), p.need) : null,
-          h("p", { class: "gi-q" }, "Bạn quan tâm chủ đề nào? Chọn một hoặc nhiều."),
+          h("p", { class: "gi-q" }, "Bạn quan tâm chủ đề nào? Chọn ít nhất một, có thể chọn nhiều."),
           h("div", { class: "tlist" }, p.items.map((it, j) => {
             const cb = h("input", { type: "checkbox", value: it.t, onchange: () => { cb.checked ? chosen.add(it.t) : chosen.delete(it.t); } });
             return h("label", { class: "titem" }, cb, h("span", {}, h("span", { class: "tt" }, it.t), it.c ? h("span", { class: "tn" }, h("b", {}, "Cần thành viên có khả năng: "), it.c) : null));
@@ -179,6 +181,7 @@
         msg.className = "msg bad";
         const n = clean(name.value, 40);
         if (!picked) { msg.textContent = "Bạn chọn nhóm trước nhé."; pick.querySelector("button").focus(); return; }
+        if (!info.hidden && chosen.size === 0) { msg.textContent = "Bạn đánh dấu ít nhất một chủ đề nhé."; const cb = info.querySelector("input"); if (cb) cb.focus(); return; }
         if (!n) { msg.textContent = "Bạn nhập tên nhé."; name.focus(); return; }
         const p = tel ? clean(tel.value, 15) : "";
         const em = mail ? clean(mail.value, 80) : "";
@@ -252,15 +255,37 @@
     const tools = h("div", { class: "tools" });
     const qrBtn = h("button", { class: "qrmini", type: "button", onclick: showQr, "aria-label": "Phóng to mã QR" });
     const board = h("div", { class: "board" + (LAYOUT ? " map" : "") });
+    // Ô chủ đề trên màn chiếu: lấy danh sách chủ đề trong cfg.details, tên ngắn trong cfg.tiles
+    const DETAILS = Array.isArray(cfg.details) ? cfg.details : [];
+    const SHORT = Array.isArray(cfg.tiles) ? cfg.tiles : [];
+    function tilesOf(i) {
+      const items = parseTopic(DETAILS[i] || "").items;
+      const short = Array.isArray(SHORT[i]) ? SHORT[i] : [];
+      return items.map((it, j) => ({ t: it.t, s: clean(short[j] || it.t, 60) }));
+    }
     function makeBox(i, wide) {
       const count = h("b", {}, "0");
       const name = h("span", { class: "gname" }, groups[i]);
-      const list = h("div", { class: "cards", "data-g": String(i + 1) });
+      const defs = LAYOUT ? tilesOf(i) : [];
+      const list = h("div", { class: "cards" + (defs.length ? " tiled" : ""), "data-g": String(i + 1) });
+      let tiles = null, other = null;
+      if (defs.length) {
+        tiles = defs.map((d) => {
+          const tc = h("div", { class: "tc" });
+          const el = h("div", { class: "tile" }, h("p", { class: "tl" }, d.s), tc);
+          list.append(el);
+          return { t: d.t, el, tc };
+        });
+        const otc = h("div", { class: "tc" });
+        other = { el: h("div", { class: "tile other", hidden: true }, h("p", { class: "tl" }, "Chưa chọn chủ đề"), otc), tc: otc };
+        list.append(other.el);
+        list.style.setProperty("--tn", String(defs.length));
+      }
       const topic = h("div", { class: "tps" });
-      fillTopic(topic, topics[i]);
+      fillTopic(topic, defs.length ? "" : topics[i]);
       const head = h("div", { class: "head" }, h("span", { class: "num", "aria-hidden": "true" }, String(i + 1)), h("div", { class: "ht" }, h("h2", {}, name, count), topic));
       const box = h("section", { class: "box" + (wide ? " wide" : ""), style: "--c:" + cfg.colors[i], "aria-label": "Nhóm " + (i + 1) }, head, list);
-      return { box, list, count, name, topic };
+      return { box, list, count, name, topic, tiles, other };
     }
     const boxes = new Array(N);
     if (LAYOUT) {
@@ -325,7 +350,7 @@
     wake();
 
     // ----- vẽ và khớp cỡ chữ -----
-    const LEVELS = [3, 2.6, 2.25, 1.95, 1.7, 1.5, 1.3, 1.15];
+    const LEVELS = [3, 2.6, 2.25, 1.95, 1.7, 1.5, 1.3, 1.15, 1.02, 0.92];
     const dirty = new Set();
     let fitQueued = false;
     function fitLater(g) {
@@ -344,13 +369,15 @@
       b.count.textContent = String(n);
       let lv = 0;
       b.list.style.setProperty("--k", LEVELS[0]);
+      if (b.other) b.other.el.hidden = !b.other.tc.querySelector(".card");
       const tooWide = () => [...b.list.querySelectorAll(".card")].some((el) => el.scrollWidth > el.clientWidth + 1);
-      while (lv < LEVELS.length - 1 && (b.list.scrollHeight > b.list.clientHeight + 1 || tooWide())) {
+      const tileOver = () => b.tiles ? [...b.list.querySelectorAll(".tc")].some((el) => el.scrollHeight > el.clientHeight + 1) : false;
+      while (lv < LEVELS.length - 1 && (b.list.scrollHeight > b.list.clientHeight + 1 || tileOver() || tooWide())) {
         lv++;
         b.list.style.setProperty("--k", LEVELS[lv]);
       }
       const empty = b.list.querySelector(".empty");
-      if (n === 0 && !empty) b.list.append(h("div", { class: "empty" }, "Chưa có ai"));
+      if (n === 0 && !empty && !b.tiles) b.list.append(h("div", { class: "empty" }, "Chưa có ai"));
       if (n > 0 && empty) empty.remove();
     }
     function countAll() {
@@ -358,8 +385,17 @@
       $(".tn", total).textContent = n + " thẻ";
     }
 
+    function slotOf(c) {
+      const b = boxes[c.g - 1];
+      if (!b.tiles) return b.list;
+      for (const k of (c.k || "").split(" · ")) {
+        const hit = b.tiles.find((tl) => tl.t === k.trim());
+        if (hit) return hit.tc;
+      }
+      return b.other.tc;
+    }
     function place(id, c) {
-      const list = boxes[c.g - 1].list;
+      const list = slotOf(c);
       const el = els[id];
       el.dataset.t = String(c.t);
       let before = null;
@@ -490,7 +526,7 @@
           try { await tr.saveMeta(m); } catch (err) { notice("Chưa lưu được tên mới lên máy chủ."); return true; }
           meta = m; groups = groupsOf(cfg, m); topics = topicsOf(cfg, m); title = m.title;
           setTitle(title); document.title = title + " · màn chiếu";
-          boxes.forEach((b, i) => { b.name.textContent = groups[i]; fillTopic(b.topic, topics[i]); });
+          boxes.forEach((b, i) => { b.name.textContent = groups[i]; fillTopic(b.topic, b.tiles ? "" : topics[i]); });
           for (let g = 1; g <= N; g++) fitLater(g);
         } }
       ]);

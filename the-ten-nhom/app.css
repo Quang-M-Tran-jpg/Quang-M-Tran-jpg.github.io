@@ -177,3 +177,29 @@ button{cursor:pointer}
 .mapv .box.wide h2{font-size:2.8vh}
 .mapv .box.wide .tps{font-size:1.7vh}
 .mapv .box.wide .cards{flex:1 1 auto;min-height:0;padding:.6vh 1.6vh 1.2vh}
+
+/* Ô chủ đề trong từng cụm nhóm; thẻ tên nằm trong ô chủ đề đầu tiên người đó chọn */
+.mapv .box .cards.tiled{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1vh;padding:.4vh 1.4vh 1.4vh;align-content:stretch}
+.mapv .box.wide .cards.tiled{grid-template-columns:repeat(var(--tn,3),minmax(0,1fr));padding:.4vh 1.6vh 1.2vh}
+.mapv .box .cards.tiled:has(.other:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+.mapv .box.wide .cards.tiled:has(.other:not([hidden])){grid-template-columns:repeat(calc(var(--tn,3) + 1),minmax(0,1fr))}
+.mapv .tile{min-height:0;min-width:0;display:flex;flex-direction:column;background:#fff;border:2px solid color-mix(in srgb,var(--c) 35%,#dbe3ec);border-top:.7vh solid var(--c);border-radius:1.1vh;padding:.7vh .9vh;overflow:hidden}
+.mapv .tile.other{border-style:dashed;border-top-style:dashed;background:#f8fafc}
+.mapv .tile[hidden]{display:none}
+.mapv .tile .tl{margin:0 0 .5vh;font-size:1.9vh;font-weight:800;line-height:1.15;color:#0f2a5c;overflow-wrap:anywhere}
+.mapv .tile .tc{flex:1 1 auto;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.5vh;overflow:hidden;font-size:.62em}
+.mapv .tile .card{padding:.2em .5em .25em;border-width:1.5px}
+.mapv .card .more{display:inline-block;margin-left:.35em;font-size:.7em;font-weight:700;color:var(--soft)}
+.mapv .tile .tc{font-size:.8em}
+.mapv .box.wide .head{padding:.8vh 1.6vh .2vh}
+.mapv .box.wide h2{font-size:2.5vh}
+.mapv .box.wide .num{width:4vh;height:4vh;font-size:2.2vh}
+.mapv .box.wide .cards.tiled{gap:.8vh;padding:.3vh 1.4vh 1vh}
+.mapv .box.wide .tile{padding:.5vh .8vh;border-top-width:.5vh}
+.mapv .box.wide .tile .tl{font-size:1.6vh;margin-bottom:.4vh}
+.mapv .box:not(.wide) .tile .tl{font-size:1.65vh}
+.mapv .box:not(.wide) .tile{padding:.5vh .8vh;border-top-width:.5vh}
+.mapv .box:not(.wide) .cards.tiled{gap:.8vh}
+/* số ô lẻ: ô cuối trải hết chiều ngang */
+.mapv .box:not(.wide) .tile:nth-child(odd):nth-last-child(2):has(+ .other[hidden]){grid-column:1 / -1}
+.mapv .tile .card{white-space:nowrap}

@@ -17,6 +17,55 @@ window.APP_CONFIG = {
   // Người tham gia đánh dấu một hoặc nhiều chủ đề.
   //   "Chủ đề | đang cần gì" : mỗi dòng một chủ đề
   //   "Cần: ..."             : nhu cầu chung của cả nhóm
+  // Tên ngắn của từng ô chủ đề trên màn chiếu, cùng thứ tự với các chủ đề trong details
+  tiles: [
+      [
+          "Tiêu hoá – nội tiết",
+          "Tim mạch – hô hấp",
+          "Nhi khoa – dinh dưỡng",
+          "Thần kinh – lão khoa",
+          "Đau – gây mê hồi sức"
+      ],
+      [
+          "Ung thư CTC – sinh sản",
+          "Giải phẫu – nhân trắc",
+          "Ung thư – thần kinh",
+          "CĐHA – YH hạt nhân",
+          "Hệ thống y tế – giáo dục"
+      ],
+      [
+          "Y tế dự phòng",
+          "Tâm thần – quản lý y tế",
+          "Nhi khoa – dinh dưỡng",
+          "Tim mạch – giáo dục y khoa"
+      ],
+      [
+          "Di truyền – hệ gen",
+          "Sinh học phân tử",
+          "Ung thư – thần kinh – miễn dịch"
+      ],
+      [
+          "Ung thư – tiêu hoá",
+          "Tâm thần – y tế công cộng",
+          "YHCT – giáo dục – AI"
+      ],
+      [
+          "Thần kinh – tâm thần",
+          "Di truyền – AI",
+          "Nhãn khoa – di truyền"
+      ],
+      [
+          "Ung thư – tiêu hoá – thuốc",
+          "Sinh học phân tử – miễn dịch",
+          "Hô hấp – nội tiết – nhiễm"
+      ],
+      [
+          "Sốt xuất huyết",
+          "Truyền nhiễm nhi",
+          "Dự phòng – giáo dục y khoa"
+      ]
+  ],
+
   details: [
     "Cần: viết bài, hiệu đính tiếng Anh\nTiêu hoá, nội tiết – chuyển hoá: tổng quan hệ thống, phân tích gộp\nTim mạch, hô hấp, AI trong y tế | kết nối cơ sở nghiên cứu, xử lý dữ liệu\nNhi khoa, dinh dưỡng | thiết kế nghiên cứu\nThần kinh, lão khoa, dùng nhiều thuốc | thu thập dữ liệu, làm xét nghiệm\nĐau cấp – mạn, đau ung thư, gây mê hồi sức | phân tích số liệu",
     "Ung thư cổ tử cung, hỗ trợ sinh sản | xây công cụ thu thập, phân tích số liệu\nGiải phẫu, nhân trắc, mạch máu – thần kinh | hiệu đính tiếng Anh\nUng thư, thần kinh | hỗ trợ trọn quy trình nghiên cứu\nChẩn đoán hình ảnh, y học hạt nhân, AI trong y tế\nHệ thống y tế, giáo dục y khoa | thiết kế nghiên cứu",
