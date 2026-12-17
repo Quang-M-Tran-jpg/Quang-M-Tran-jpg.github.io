@@ -331,9 +331,13 @@
       const other = { el: h("div", { class: "tile other", hidden: true }, h("p", { class: "tl" }, "Chưa chọn chủ đề"), otc), tc: otc };
       list.append(other.el);
       list.style.setProperty("--tn", String(defs.length));
+      // Ô rộng: quá 5 chủ đề thì xếp 2 hàng
+      const tc = defs.length > 5 ? Math.ceil(defs.length / 2) : defs.length;
+      list.style.setProperty("--tc", String(tc));
+      list.style.setProperty("--tco", String(defs.length > 5 ? tc : tc + 1));
       // Ô hẹp xếp 2 cột: nhóm nhiều chủ đề được cao hơn
       const box = list.closest(".box");
-      if (box && !box.classList.contains("wide")) box.style.flex = (Math.ceil(defs.length / 2) + 1) + " 1 0";
+      if (box) box.style.flex = (box.classList.contains("wide") ? Math.ceil(defs.length / tc) + 1 : Math.ceil(defs.length / 2) + 1) + " 1 0";
       return { tiles, other };
     }
     function makeBox(i, wide) {
@@ -348,7 +352,7 @@
       const edit = LAYOUT && defs.length ? h("button", { type: "button", class: "tedit", title: "Sửa chủ đề nhóm " + (i + 1), "aria-label": "Sửa chủ đề nhóm " + (i + 1), onclick: (e) => { e.stopPropagation(); editTopics(i); } }, "✎") : null;
       const head = h("div", { class: "head" }, h("span", { class: "num", "aria-hidden": "true" }, String(i + 1)), h("div", { class: "ht" }, h("h2", {}, name, edit, count), topic));
       const box = h("section", { class: "box" + (wide ? " wide" : ""), style: "--c:" + cfg.colors[i], "aria-label": "Nhóm " + (i + 1) }, head, list);
-      if (defs.length && !wide) box.style.flex = (Math.ceil(defs.length / 2) + 1) + " 1 0";
+      if (defs.length) box.style.flex = (wide ? (defs.length > 5 ? 2 : 1) + 1 : Math.ceil(defs.length / 2) + 1) + " 1 0";
       return { box, list, count, name, topic, tiles, other };
     }
     const boxes = new Array(N);

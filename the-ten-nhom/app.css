@@ -235,3 +235,7 @@ button{cursor:pointer}
 .tedit-body textarea{display:block}
 .ginfo .gi-need ul,.ginfo .titem .tn ul{display:block;list-style:disc;margin:4px 0 0;padding-left:20px}
 .ginfo .gi-need li,.ginfo .titem .tn li{display:list-item;flex:none;min-width:0;min-height:0;text-align:left;padding:0;border:0;border-radius:0;background:none;margin:2px 0;line-height:1.35;font-size:14px;color:#334}
+
+/* ô rộng: số cột theo --tc (quá 5 chủ đề thì 2 hàng) */
+.mapv .box.wide .cards.tiled{grid-template-columns:repeat(var(--tc,3),minmax(0,1fr))}
+.mapv .box.wide .cards.tiled:has(.other:not([hidden])){grid-template-columns:repeat(var(--tco,4),minmax(0,1fr))}
