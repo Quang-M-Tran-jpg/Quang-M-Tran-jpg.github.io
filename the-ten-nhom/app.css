@@ -245,3 +245,5 @@ button{cursor:pointer}
 .mapv .tile.wait .tl{opacity:.75;font-style:italic}
 .mapv .tile[hidden]{display:none}
 .mapv .box:not(.wide) .cards.tiled,.mapv .box:not(.wide) .cards.tiled:has(.other:not([hidden])){grid-template-columns:repeat(var(--nc,2),minmax(0,1fr))}
+
+.ginfo .gi-hint{font-size:13px;font-weight:400;opacity:.7;margin:-4px 0 10px}
