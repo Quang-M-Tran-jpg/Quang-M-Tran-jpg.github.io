@@ -18,14 +18,14 @@ window.APP_CONFIG = {
   //   "Chủ đề | đang cần gì" : mỗi dòng một chủ đề
   //   "Cần: ..."             : nhu cầu chung của cả nhóm
   details: [
-    "Cần: Viết bài, hiệu đính tiếng Anh\nTiêu hoá, nội tiết – chuyển hoá: tổng quan hệ thống, phân tích gộp\nTim mạch, hô hấp, AI trong y tế | Kết nối cơ sở, xử lý dữ liệu\nNhi khoa, dinh dưỡng | Thiết kế nghiên cứu\nThần kinh, lão khoa, dùng nhiều thuốc | Thu thập dữ liệu, xét nghiệm\nĐau cấp – mạn, đau ung thư, gây mê hồi sức | Phân tích số liệu",
-    "Ung thư cổ tử cung, hỗ trợ sinh sản | Công cụ thu thập, phân tích số liệu\nGiải phẫu, nhân trắc, mạch máu – thần kinh | Hiệu đính tiếng Anh\nUng thư, thần kinh | Hỗ trợ trọn quy trình\nChẩn đoán hình ảnh, y học hạt nhân, AI trong y tế\nHệ thống y tế, giáo dục y khoa | Thiết kế nghiên cứu",
-    "Y tế công cộng, dự phòng, năng lực sức khoẻ | Phân tích số liệu, viết bài\nSức khoẻ tâm thần, quản lý y tế, AI trong y tế\nNhi khoa, dinh dưỡng | Thiết kế nghiên cứu, kết nối cơ sở\nTim mạch, giáo dục y khoa",
-    "Cần: Ý tưởng đề tài để cùng làm; nhóm góp được xét nghiệm, thiết kế nghiên cứu\nDi truyền, hệ gen\nSinh học tế bào – phân tử\nUng thư, thần kinh, miễn dịch",
-    "Cần: Tìm tài liệu, thiết kế nghiên cứu, phân tích số liệu\nUng thư, tiêu hoá, dinh dưỡng\nSức khoẻ tâm thần, y tế công cộng\nY học cổ truyền, giáo dục y khoa, AI trong y tế",
-    "Khoa học thần kinh, sức khoẻ tâm thần, AI trong tâm thần\nDi truyền, hệ gen, AI trong y tế | Thiết kế nghiên cứu, xét nghiệm, xử lý dữ liệu\nNhãn khoa – di truyền: đang thu thập dữ liệu",
-    "Ung thư, tiêu hoá, thuốc và sử dụng thuốc: đã có bản thảo\nSinh học tế bào – phân tử, di truyền, miễn dịch\nHô hấp, nội tiết, truyền nhiễm, thiết bị y tế | Phân tích số liệu, viết bài",
-    "Sốt xuất huyết: suy hô hấp, sốc | Phân tích số liệu, bài tiếng Anh\nTruyền nhiễm nhi, thiết bị y tế, AI trong y tế\nY học dự phòng, giáo dục y khoa | Kết nối cơ sở, xét nghiệm"
+    "Cần: viết bài, hiệu đính tiếng Anh\nTiêu hoá, nội tiết – chuyển hoá: tổng quan hệ thống, phân tích gộp\nTim mạch, hô hấp, AI trong y tế | kết nối cơ sở nghiên cứu, xử lý dữ liệu\nNhi khoa, dinh dưỡng | thiết kế nghiên cứu\nThần kinh, lão khoa, dùng nhiều thuốc | thu thập dữ liệu, làm xét nghiệm\nĐau cấp – mạn, đau ung thư, gây mê hồi sức | phân tích số liệu",
+    "Ung thư cổ tử cung, hỗ trợ sinh sản | xây công cụ thu thập, phân tích số liệu\nGiải phẫu, nhân trắc, mạch máu – thần kinh | hiệu đính tiếng Anh\nUng thư, thần kinh | hỗ trợ trọn quy trình nghiên cứu\nChẩn đoán hình ảnh, y học hạt nhân, AI trong y tế\nHệ thống y tế, giáo dục y khoa | thiết kế nghiên cứu",
+    "Y tế công cộng, dự phòng, năng lực sức khoẻ | phân tích số liệu, viết bài\nSức khoẻ tâm thần, quản lý y tế, AI trong y tế\nNhi khoa, dinh dưỡng | thiết kế nghiên cứu, kết nối cơ sở nghiên cứu\nTim mạch, giáo dục y khoa",
+    "Cần: đưa ý tưởng đề tài để cùng làm (nhóm góp được xét nghiệm, thiết kế nghiên cứu)\nDi truyền, hệ gen\nSinh học tế bào – phân tử\nUng thư, thần kinh, miễn dịch",
+    "Cần: tìm tài liệu, thiết kế nghiên cứu, phân tích số liệu\nUng thư, tiêu hoá, dinh dưỡng\nSức khoẻ tâm thần, y tế công cộng\nY học cổ truyền, giáo dục y khoa, AI trong y tế",
+    "Khoa học thần kinh, sức khoẻ tâm thần, AI trong tâm thần\nDi truyền, hệ gen, AI trong y tế | thiết kế nghiên cứu, làm xét nghiệm, xử lý dữ liệu\nNhãn khoa – di truyền: đang thu thập dữ liệu",
+    "Ung thư, tiêu hoá, thuốc và sử dụng thuốc: đã có bản thảo\nSinh học tế bào – phân tử, di truyền, miễn dịch\nHô hấp, nội tiết, truyền nhiễm, thiết bị y tế | phân tích số liệu, viết bài",
+    "Sốt xuất huyết: suy hô hấp, sốc | phân tích số liệu, viết bài tiếng Anh\nTruyền nhiễm nhi, thiết bị y tế, AI trong y tế\nY học dự phòng, giáo dục y khoa | kết nối cơ sở nghiên cứu, làm xét nghiệm"
   ],
 
   // Sơ đồ chỗ ngồi theo dãy (giống sơ đồ BTC). Mỗi cột ghi số nhóm từ trên xuống.

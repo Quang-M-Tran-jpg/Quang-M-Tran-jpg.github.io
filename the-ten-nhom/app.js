@@ -155,11 +155,11 @@
         info.style.setProperty("--c", cfg.colors[picked - 1]);
         info.replaceChildren(
           h("p", { class: "gi-h" }, "Nhóm " + picked + " · " + groups[picked - 1]),
-          p.need ? h("p", { class: "gi-need" }, h("b", {}, "Nhóm đang cần: "), p.need) : null,
+          p.need ? h("p", { class: "gi-need" }, h("b", {}, "Cả nhóm cần thành viên có khả năng: "), p.need) : null,
           h("p", { class: "gi-q" }, "Bạn quan tâm chủ đề nào? Chọn một hoặc nhiều."),
           h("div", { class: "tlist" }, p.items.map((it, j) => {
             const cb = h("input", { type: "checkbox", value: it.t, onchange: () => { cb.checked ? chosen.add(it.t) : chosen.delete(it.t); } });
-            return h("label", { class: "titem" }, cb, h("span", {}, h("span", { class: "tt" }, it.t), it.c ? h("span", { class: "tn" }, h("b", {}, "Đang cần: "), it.c) : null));
+            return h("label", { class: "titem" }, cb, h("span", {}, h("span", { class: "tt" }, it.t), it.c ? h("span", { class: "tn" }, h("b", {}, "Cần thành viên có khả năng: "), it.c) : null));
           })));
       }
       groups.forEach((g, i) => {
