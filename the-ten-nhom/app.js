@@ -418,8 +418,9 @@
         tool("Đổi tên nhóm", rename);
         tool("Danh sách", exportList);
         tool("Xoá hết", clearAll, "danger");
-        if (LAYOUT) tool(pairMode ? "Đang hiện: chủ đề từ 2 người" : "Đang hiện: tất cả chủ đề", togglePair);
       }
+      // Chỉ đổi cách hiện trên máy này, nên máy chỉ chiếu cũng bấm được.
+      if (LAYOUT) tool(pairMode ? "Đang hiện: chủ đề từ 2 người" : "Đang hiện: tất cả chủ đề", togglePair);
       tool("Toàn màn hình", () => {
         const d = document;
         if (d.fullscreenElement) d.exitFullscreen && d.exitFullscreen().catch(() => {});
