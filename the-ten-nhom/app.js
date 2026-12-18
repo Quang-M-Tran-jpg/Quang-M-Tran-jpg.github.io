@@ -242,9 +242,9 @@
         e.preventDefault();
         msg.className = "msg bad";
         const n = clean(name.value, 40);
-        if (!picked) { msg.textContent = "Bạn chọn nhóm trước nhé."; pick.querySelector("button").focus(); return; }
-        if (!info.hidden && chosen.size === 0) { msg.textContent = "Bạn đánh dấu ít nhất một chủ đề nhé."; const cb = info.querySelector("input"); if (cb) cb.focus(); return; }
-        if (!n) { msg.textContent = "Bạn nhập tên nhé."; name.focus(); return; }
+        if (!picked) { msg.textContent = "Quý Thầy/Cô vui lòng chọn nhóm trước."; pick.querySelector("button").focus(); return; }
+        if (!info.hidden && chosen.size === 0) { msg.textContent = "Quý Thầy/Cô vui lòng đánh dấu ít nhất một lĩnh vực."; const cb = info.querySelector("input"); if (cb) cb.focus(); return; }
+        if (!n) { msg.textContent = "Quý Thầy/Cô vui lòng nhập tên."; name.focus(); return; }
         const p = tel ? clean(tel.value, 15) : "";
         const em = mail ? clean(mail.value, 80) : "";
         if (p && !/^[0-9+ ().-]{6,15}$/.test(p)) { msg.textContent = "Số điện thoại chưa đúng."; tel.focus(); return; }
@@ -258,27 +258,27 @@
         } catch (err) {
           btn.disabled = false; btn.textContent = "Gửi lại";
           msg.className = "msg bad";
-          msg.textContent = (err && err.userMessage) || "Chưa gửi được. Bạn kiểm tra mạng rồi bấm Gửi lại.";
+          msg.textContent = (err && err.userMessage) || "Chưa gửi được. Quý Thầy/Cô vui lòng kiểm tra mạng rồi bấm Gửi lại.";
         }
       } },
-        h("h2", {}, "1. Chọn nhóm của bạn"), pick, info,
-        h("h2", {}, "2. Thông tin của bạn"),
+        h("h2", {}, "1. Chọn nhóm của quý Thầy/Cô"), pick, info,
+        h("h2", {}, "2. Thông tin của quý Thầy/Cô"),
         h("label", { class: "fld" }, h("span", {}, "Tên hiện trên thẻ"), name),
         note && h("label", { class: "fld" }, h("span", {}, f.noteLabel || "Ghi chú", " ", h("small", {}, "(tuỳ chọn, hiện dưới tên)")), note),
         tel && h("label", { class: "fld" }, h("span", {}, "Số điện thoại ", h("small", {}, "(tuỳ chọn)")), tel),
         mail && h("label", { class: "fld" }, h("span", {}, "Email ", h("small", {}, "(tuỳ chọn)")), mail),
         (tel || mail) && h("p", { class: "priv" }, "Màn chiếu chỉ hiện tên. Số điện thoại và email chỉ người chủ trì xem được."),
         btn, msg);
-      root.append(h("main", { class: "ph" }, h("h1", {}, title), h("p", { class: "sub" }, "Chọn nhóm, đánh dấu chủ đề bạn quan tâm, nhập tên. Thẻ của bạn sẽ bay lên màn chiếu."), fm));
+      root.append(h("main", { class: "ph" }, h("h1", {}, title), h("p", { class: "sub" }, "Quý Thầy/Cô chọn nhóm, đánh dấu lĩnh vực quan tâm và nhập tên. Thẻ tên sẽ hiện lên màn chiếu."), fm));
     }
 
     function done(card) {
       const c = cfg.colors[card.g - 1];
       root.replaceChildren(h("main", { class: "ph done", style: "--c:" + c },
         h("div", { class: "big", "aria-hidden": "true" }, "✓"),
-        h("h1", {}, "Thẻ của bạn đã lên Nhóm " + card.g + " · " + groups[card.g - 1]),
+        h("h1", {}, "Thẻ của quý Thầy/Cô đã lên Nhóm " + card.g + " · " + groups[card.g - 1]),
         cardEl(card, c),
-        h("p", { class: "sub" }, "Nhìn lên màn chiếu nhé."),
+        h("p", { class: "sub" }, "Mời quý Thầy/Cô nhìn lên màn chiếu."),
         h("button", { class: "ghost", type: "button", onclick: () => { picked = 0; form(); } }, "Gửi thêm một thẻ khác")));
     }
 

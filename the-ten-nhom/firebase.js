@@ -52,7 +52,7 @@
       if (!r.ok) {
         const e = new Error("db " + r.status);
         e.status = r.status;
-        if (r.status === 401 || r.status === 403) e.userMessage = "Máy chủ từ chối thẻ này. Bạn thử tải lại trang.";
+        if (r.status === 401 || r.status === 403) e.userMessage = "Máy chủ chưa nhận thẻ này. Quý Thầy/Cô vui lòng tải lại trang và gửi lại.";
         throw e;
       }
       return r.json();

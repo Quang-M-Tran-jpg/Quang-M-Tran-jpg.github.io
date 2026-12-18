@@ -6,14 +6,14 @@
 <title>Gửi thẻ tên</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=20261218i">
+<link rel="stylesheet" href="app.css?v=20261218j">
 </head>
 <body>
 <div id="app"><main class="ph"><p class="sub">Đang mở…</p></main></div>
-<script src="config.js?v=20261218i"></script>
-<script src="noi-dung.js?v=20261218i"></script>
-<script src="app.js?v=20261218i"></script>
-<script src="firebase.js?v=20261218i"></script>
+<script src="config.js?v=20261218j"></script>
+<script src="noi-dung.js?v=20261218j"></script>
+<script src="app.js?v=20261218j"></script>
+<script src="firebase.js?v=20261218j"></script>
 <script>
 {
   const cfg = window.APP_CONFIG;
@@ -25,8 +25,8 @@
   const dbParam = (params.get("db") || "").toLowerCase();
   if (!db && HOST_RE.test(dbParam)) db = "https://" + dbParam;
   const say = (t) => { root.replaceChildren(TTN.h("main", { class: "ph" }, TTN.h("h1", {}, cfg.title), TTN.h("p", { class: "sub" }, t))); };
-  if (!db) say("Trang này chưa được cài đặt xong. Bạn quét lại mã QR trên màn chiếu nhé.");
-  else if (!/^[a-z0-9]{4,12}(-[a-z0-9]{4,12})?$/.test(room)) say("Bạn quét mã QR trên màn chiếu để vào đúng phòng nhé.");
+  if (!db) say("Trang này chưa được cài đặt xong. Quý Thầy/Cô vui lòng quét lại mã QR trên màn chiếu.");
+  else if (!/^[a-z0-9]{4,12}(-[a-z0-9]{4,12})?$/.test(room)) say("Quý Thầy/Cô vui lòng quét mã QR trên màn chiếu để vào đúng phòng.");
   else TTN.phone(root, FirebaseTransport({ apiKey: cfg.firebase.apiKey, databaseURL: db }, room), cfg);
 }
 </script>
