@@ -49,26 +49,35 @@ R={
    (["Bệnh truyền nhiễm",YTCC,GD,AI],"",[F,H])],
 }
 plans=[]
-# Mỗi ô = một dòng của bảng BTC, ghi đúng như ảnh anh Quang gửi
 for g in range(1,9):
-    items=[]
+    order=[]
     for row in R[g]:
-        fields=", ".join(row[0]); sp=row[1]
-        if sp and sp!=PAIN and not (g==1 and sp.startswith("neuroscience")):
-            t=sp; d="Lĩnh vực: "+fields+"."
-        elif sp and g==1 and sp.startswith("neuroscience"):
-            t=fields+", "+sp; d=""
-        else:
-            t=fields; d=("Chủ đề cụ thể: "+sp+".") if sp else ""
-        c=list(row[2])
+        for x in row[0]:
+            if x not in order: order.append(x)
+    items=[]
+    for name in order:
+        rows=[r for r in R[g] if name in r[0]]
+        c=[]
+        for r in rows:
+            for x in r[2]:
+                if x not in c: c.append(x)
         if ALL in c: c=[ALL]
-        assert len(t)<=200 and len(d)<=400,(g,t)
-        items.append({"t":t,"c":c,"d":d})
+        c=[x for x in CRIT if x in c]+[x for x in c if x not in CRIT]
+        sp=[]
+        for r in rows:
+            if r[1]==PAIN: x=PAIN if name=="Y học đau và Gây mê hồi sức" else ", ".join(r[0])
+            elif r[1] and r[1].startswith("neuroscience"): x=", ".join(r[0])+", "+r[1]
+            elif r[1]: x=r[1]
+            else: x=", ".join(r[0])
+            if x not in sp: sp.append(x)
+        d="Chủ đề đăng ký: "+" | ".join(sp)+"."
+        if len(d)>400: d=d[:397].rsplit(" ",1)[0]+"…"
+        items.append({"t":name,"c":c,"d":d})
     plans.append({"need":"","items":items})
 js="""// Nội dung chủ đề nghiên cứu mặc định của 8 nhóm, lấy từ bảng chia nhóm của BTC.
-// t: một dòng của bảng chia nhóm (hiện trên ô vuông màn chiếu)
+// t: tên lĩnh vực đúng như mẫu khảo sát (hiện trên ô vuông màn chiếu)
 // d: chủ đề cụ thể người đăng ký ghi trong khảo sát (chỉ hiện trên điện thoại)
-// c: "Cần thành viên có khả năng" của dòng đó, mỗi dòng một tiêu chí.
+// c: "Cần thành viên có khả năng", mỗi dòng một tiêu chí (gộp các dòng trong bảng thuộc chủ đề này).
 // Người chủ trì sửa bằng nút ✎ trên màn chiếu thì bản sửa được ưu tiên hơn file này.
 window.APP_CONFIG = window.APP_CONFIG || {};
 window.APP_CONFIG.title = "Sơ đồ khu vực";
