@@ -197,6 +197,37 @@
       const extra = h("input", { id: "f-extra", name: "extra", maxlength: "120", placeholder: "Ví dụ: Y học thể thao" });
       const extraBox = h("div", { class: "gi-extra" }, h("label", { for: "f-extra" }, "Lĩnh vực khác (nếu có)"), extra,
         h("p", { class: "gi-hint" }, "Nhiều lĩnh vực thì cách nhau bằng dấu phẩy."));
+      // Lĩnh vực người khác cùng nhóm vừa tự ghi: hiện thành ô chọn, cập nhật theo thời gian thực
+      const nzT = (x) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
+      let liveCards = {};
+      const addedBox = h("div", { class: "gi-added", hidden: true });
+      function drawAdded() {
+        const items = picked ? (planOf(cfg, meta, picked - 1).items || []) : [];
+        const known = new Set(items.map((x) => nzT(x.t)));
+        const cnt = new Map();
+        for (const id in liveCards) {
+          const c = liveCards[id];
+          if (!c || Number(c.g) !== picked) continue;
+          const seen = new Set();
+          for (const k of String(c.k || "").split(" · ")) {
+            const key = nzT(k);
+            if (!key || known.has(key) || items.some((x) => sameTopic(k, x.t)) || seen.has(key)) continue;
+            seen.add(key);
+            const o = cnt.get(key) || { t: clean(k, 60), n: 0 };
+            o.n++; cnt.set(key, o);
+          }
+        }
+        const list = [...cnt.values()];
+        if (!list.length) { addedBox.hidden = true; addedBox.replaceChildren(); return; }
+        addedBox.hidden = false;
+        addedBox.replaceChildren(h("p", { class: "gi-q2" }, "Lĩnh vực quý Thầy/Cô khác vừa bổ sung:"),
+          h("div", { class: "tlist" }, list.map((it) => {
+            const cb = h("input", { type: "checkbox", value: it.t, onchange: () => { cb.checked ? chosen.add(it.t) : chosen.delete(it.t); } });
+            if ([...chosen].some((y) => nzT(y) === nzT(it.t))) cb.checked = true;
+            return h("label", { class: "titem" }, cb, h("span", {}, h("span", { class: "tt" }, it.t), h("span", { class: "td" }, it.n + " người đã chọn")));
+          })));
+      }
+      if (tr.watch) { try { tr.watch((cs) => { liveCards = cs || {}; drawAdded(); }, () => {}); } catch (e) { /* không đọc được thì thôi */ } }
       function extraNames() {
         const out = [];
         for (const x of String(extra.value || "").split(/[,;\n]+/)) {
@@ -221,7 +252,8 @@
             const cb = h("input", { type: "checkbox", value: it.t, onchange: () => { cb.checked ? chosen.add(it.t) : chosen.delete(it.t); } });
             return h("label", { class: "titem" }, cb, h("span", {}, h("span", { class: "tt" }, it.t), it.d ? h("span", { class: "td" }, it.d) : null,
               it.c.length ? h("span", { class: "tn" }, h("b", {}, "Cần thành viên có khả năng:"), h("ul", {}, it.c.map((x) => h("li", {}, x)))) : null));
-          })), extraBox);
+          })), addedBox, extraBox);
+        drawAdded();
       }
       groups.forEach((g, i) => {
         pick.append(h("button", { type: "button", style: "--c:" + cfg.colors[i], "aria-pressed": String(picked === i + 1),

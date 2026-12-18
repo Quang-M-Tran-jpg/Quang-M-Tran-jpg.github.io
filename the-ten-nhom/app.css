@@ -252,3 +252,6 @@ button{cursor:pointer}
 .ginfo .gi-extra label{display:block;font-weight:600;margin-bottom:6px}
 .ginfo .gi-extra input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid #d8cfc4;border-radius:10px;background:#fff}
 .ginfo .gi-extra .gi-hint{margin:6px 0 0}
+
+.ginfo .gi-added{margin-top:12px}
+.ginfo .gi-q2{font-weight:600;margin:0 0 8px}
