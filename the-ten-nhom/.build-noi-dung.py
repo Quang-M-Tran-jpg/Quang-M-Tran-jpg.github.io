@@ -65,6 +65,8 @@ for g in range(1,9):
         c=[x for x in CRIT if x in c]+[x for x in c if x not in CRIT]
         sp=[]
         for r in rows:
+            # chủ đề về đau chỉ ghi ở ô Y học đau, khỏi lặp ở mọi ô của dòng đó
+            if r[1]==PAIN and name!="Y học đau và Gây mê hồi sức": continue
             if r[1] and r[1] not in sp: sp.append(r[1])
         d=("Chủ đề cụ thể: "+"; ".join(sp)+".") if sp else ""
         assert len(d)<=400,(g,name,len(d))

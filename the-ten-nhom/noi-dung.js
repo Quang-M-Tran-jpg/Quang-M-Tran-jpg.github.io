@@ -53,7 +53,7 @@ window.APP_CONFIG.plans = [
           "Viết và chỉnh sửa nội dung khoa học của bản thảo",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
         ],
-        "d": "Chủ đề cụ thể: đau cấp, đau mạn và quá trình chuyển từ đau cấp sang đau mạn; đau ung thư; đau hỗn hợp, đau thần kinh; đau trong bệnh khớp viêm; sử dụng thuốc giảm đau an toàn; rối loạn sử dụng chất ở nhân viên gây mê hồi sức; trí tuệ nhân tạo (AI) trong nghiên cứu y học."
+        "d": ""
       },
       {
         "t": "Nhi khoa",
@@ -82,7 +82,7 @@ window.APP_CONFIG.plans = [
           "Viết và chỉnh sửa nội dung khoa học của bản thảo",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
         ],
-        "d": "Chủ đề cụ thể: neuroscience, polypharmacy, pain science; đau cấp, đau mạn và quá trình chuyển từ đau cấp sang đau mạn; đau ung thư; đau hỗn hợp, đau thần kinh; đau trong bệnh khớp viêm; sử dụng thuốc giảm đau an toàn; rối loạn sử dụng chất ở nhân viên gây mê hồi sức; trí tuệ nhân tạo (AI) trong nghiên cứu y học."
+        "d": "Chủ đề cụ thể: neuroscience, polypharmacy, pain science."
       },
       {
         "t": "Lão khoa",
@@ -145,7 +145,7 @@ window.APP_CONFIG.plans = [
           "Viết và chỉnh sửa nội dung khoa học của bản thảo",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
         ],
-        "d": "Chủ đề cụ thể: đau cấp, đau mạn và quá trình chuyển từ đau cấp sang đau mạn; đau ung thư; đau hỗn hợp, đau thần kinh; đau trong bệnh khớp viêm; sử dụng thuốc giảm đau an toàn; rối loạn sử dụng chất ở nhân viên gây mê hồi sức; trí tuệ nhân tạo (AI) trong nghiên cứu y học."
+        "d": ""
       },
       {
         "t": "Ung thư",
@@ -157,7 +157,7 @@ window.APP_CONFIG.plans = [
           "Viết và chỉnh sửa nội dung khoa học của bản thảo",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
         ],
-        "d": "Chủ đề cụ thể: đau cấp, đau mạn và quá trình chuyển từ đau cấp sang đau mạn; đau ung thư; đau hỗn hợp, đau thần kinh; đau trong bệnh khớp viêm; sử dụng thuốc giảm đau an toàn; rối loạn sử dụng chất ở nhân viên gây mê hồi sức; trí tuệ nhân tạo (AI) trong nghiên cứu y học."
+        "d": ""
       },
       {
         "t": "Giáo dục khối ngành sức khoẻ",
@@ -169,7 +169,7 @@ window.APP_CONFIG.plans = [
           "Viết và chỉnh sửa nội dung khoa học của bản thảo",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
         ],
-        "d": "Chủ đề cụ thể: đau cấp, đau mạn và quá trình chuyển từ đau cấp sang đau mạn; đau ung thư; đau hỗn hợp, đau thần kinh; đau trong bệnh khớp viêm; sử dụng thuốc giảm đau an toàn; rối loạn sử dụng chất ở nhân viên gây mê hồi sức; trí tuệ nhân tạo (AI) trong nghiên cứu y học."
+        "d": ""
       },
       {
         "t": "Thuốc và sử dụng thuốc",
@@ -181,7 +181,7 @@ window.APP_CONFIG.plans = [
           "Viết và chỉnh sửa nội dung khoa học của bản thảo",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
         ],
-        "d": "Chủ đề cụ thể: đau cấp, đau mạn và quá trình chuyển từ đau cấp sang đau mạn; đau ung thư; đau hỗn hợp, đau thần kinh; đau trong bệnh khớp viêm; sử dụng thuốc giảm đau an toàn; rối loạn sử dụng chất ở nhân viên gây mê hồi sức; trí tuệ nhân tạo (AI) trong nghiên cứu y học."
+        "d": ""
       },
       {
         "t": "Y học đau và Gây mê hồi sức",
