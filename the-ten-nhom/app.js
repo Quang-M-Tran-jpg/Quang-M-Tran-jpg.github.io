@@ -102,7 +102,7 @@
     const items = (Array.isArray(o && o.items) ? o.items : []).map((it) => {
       const t = clean(it && (it.t || it.s), 200);
       return { t, s: clean(it && it.s, 200) || t, c: critList(cfg, it && it.c), d: clean(it && it.d, 400) };
-    }).filter((it) => it.t).slice(0, 12);
+    }).filter((it) => it.t).slice(0, 24);
     return { need: critList(cfg, o && o.need), items };
   }
   function defaultPlan(cfg, i) {
