@@ -194,6 +194,17 @@
       // Chọn nhóm xong thì hiện danh sách chủ đề nghiên cứu của nhóm để đánh dấu (một hoặc nhiều)
       const info = h("div", { class: "ginfo", hidden: true });
       let chosen = new Set();
+      const extra = h("input", { id: "f-extra", name: "extra", maxlength: "120", placeholder: "Ví dụ: Y học thể thao" });
+      const extraBox = h("div", { class: "gi-extra" }, h("label", { for: "f-extra" }, "Lĩnh vực khác (nếu có)"), extra,
+        h("p", { class: "gi-hint" }, "Nhiều lĩnh vực thì cách nhau bằng dấu phẩy."));
+      function extraNames() {
+        const out = [];
+        for (const x of String(extra.value || "").split(/[,;\n]+/)) {
+          const t = clean(x.replace(/·/g, " "), 60);
+          if (t && !out.some((y) => y.toLowerCase() === t.toLowerCase())) out.push(t);
+        }
+        return out.slice(0, 3);
+      }
       function showInfo() {
         let p = picked ? planOf(cfg, meta, picked - 1) : { items: [] };
         if (picked && !p.items.length) { const q = parseTopic(topics[picked - 1] || ""); p = { need: q.need ? [q.need] : [], items: q.items.map((x) => ({ t: x.t, c: x.c ? [x.c] : [], d: "" })) }; }
@@ -210,7 +221,7 @@
             const cb = h("input", { type: "checkbox", value: it.t, onchange: () => { cb.checked ? chosen.add(it.t) : chosen.delete(it.t); } });
             return h("label", { class: "titem" }, cb, h("span", {}, h("span", { class: "tt" }, it.t), it.d ? h("span", { class: "td" }, it.d) : null,
               it.c.length ? h("span", { class: "tn" }, h("b", {}, "Cần thành viên có khả năng:"), h("ul", {}, it.c.map((x) => h("li", {}, x)))) : null));
-          })));
+          })), extraBox);
       }
       groups.forEach((g, i) => {
         pick.append(h("button", { type: "button", style: "--c:" + cfg.colors[i], "aria-pressed": String(picked === i + 1),
@@ -243,13 +254,13 @@
         msg.className = "msg bad";
         const n = clean(name.value, 40);
         if (!picked) { msg.textContent = "Quý Thầy/Cô vui lòng chọn nhóm trước."; pick.querySelector("button").focus(); return; }
-        if (!info.hidden && chosen.size === 0) { msg.textContent = "Quý Thầy/Cô vui lòng đánh dấu ít nhất một lĩnh vực."; const cb = info.querySelector("input"); if (cb) cb.focus(); return; }
+        if (!info.hidden && chosen.size === 0 && !extraNames().length) { msg.textContent = "Quý Thầy/Cô vui lòng đánh dấu ít nhất một lĩnh vực."; const cb = info.querySelector("input"); if (cb) cb.focus(); return; }
         if (!n) { msg.textContent = "Quý Thầy/Cô vui lòng nhập tên."; name.focus(); return; }
         const p = tel ? clean(tel.value, 15) : "";
         const em = mail ? clean(mail.value, 80) : "";
         if (p && !/^[0-9+ ().-]{6,15}$/.test(p)) { msg.textContent = "Số điện thoại chưa đúng."; tel.focus(); return; }
         if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { msg.textContent = "Email chưa đúng."; mail.focus(); return; }
-        const card = { id: newId(), n, g: picked, r: note ? clean(note.value, 40) : "", k: topicKey([...chosen]) };
+        const card = { id: newId(), n, g: picked, r: note ? clean(note.value, 40) : "", k: topicKey([...chosen, ...extraNames().filter((x) => ![...chosen].some((y) => y.toLowerCase() === x.toLowerCase()))]) };
         const contact = p || em ? { p, e: em } : null;
         btn.disabled = true; btn.textContent = "Đang gửi…"; msg.className = "msg"; msg.textContent = "";
         try {
@@ -465,10 +476,10 @@
         return { tl, i, n: arr.length, at: arr.length >= 2 ? arr[1] : Infinity };
       });
       if (!pairMode) {
-        info.forEach(({ tl, i }) => { tl.el.hidden = false; tl.el.style.order = String(i); });
+        info.forEach(({ tl, i, n }) => { tl.el.hidden = !!tl.custom && n === 0; tl.el.style.order = String(i); });
         wait.el.hidden = true;
         b.list._shown = null;
-        tileCols(b, b.tiles.length + (b.other.el.hidden ? 0 : 1));
+        tileCols(b, b.tiles.filter((tl) => !tl.el.hidden).length + (b.other.el.hidden ? 0 : 1));
         return;
       }
       const on = info.filter((x) => x.n >= 2).sort((x, y) => x.at - y.at || x.i - y.i);
@@ -565,9 +576,18 @@
       const b = boxes[c.g - 1];
       if (!b.tiles) return [b.list];
       const out = [];
+      const nz = (x) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
       for (const k of (c.k || "").split(" · ")) {
-        const hit = b.tiles.find((tl) => sameTopic(k, tl.t));
-        if (hit && !out.includes(hit.tc)) out.push(hit.tc);
+        if (!nz(k)) continue;
+        let hit = b.tiles.find((tl) => sameTopic(k, tl.t) || nz(k) === nz(tl.t));
+        if (!hit) {
+          const tc = h("div", { class: "tc" });
+          const el = h("div", { class: "tile custom" }, h("p", { class: "tl" }, clean(k, 60)), tc);
+          b.other.el.before(el);
+          hit = { t: k, el, tc, custom: true };
+          b.tiles.push(hit);
+        }
+        if (!out.includes(hit.tc)) out.push(hit.tc);
       }
       return out.length ? out : [b.other.tc];
     }

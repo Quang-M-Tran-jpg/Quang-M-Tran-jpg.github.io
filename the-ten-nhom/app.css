@@ -247,3 +247,8 @@ button{cursor:pointer}
 .mapv .box:not(.wide) .cards.tiled,.mapv .box:not(.wide) .cards.tiled:has(.other:not([hidden])){grid-template-columns:repeat(var(--nc,2),minmax(0,1fr))}
 
 .ginfo .gi-hint{font-size:13px;font-weight:400;opacity:.7;margin:-4px 0 10px}
+
+.ginfo .gi-extra{margin-top:12px}
+.ginfo .gi-extra label{display:block;font-weight:600;margin-bottom:6px}
+.ginfo .gi-extra input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid #d8cfc4;border-radius:10px;background:#fff}
+.ginfo .gi-extra .gi-hint{margin:6px 0 0}
