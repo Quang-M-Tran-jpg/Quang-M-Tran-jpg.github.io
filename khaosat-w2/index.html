@@ -105,6 +105,8 @@ textarea{width:100%; min-height:120px; padding:12px 14px; font:inherit; font-siz
 /* submit + thanks */
 .submit-card{margin-top:22px; padding:22px 20px; border-radius:26px; background:rgba(6,20,88,.62); border:1px solid rgba(255,255,255,.22); color:#fff; text-align:center}
 .submit-card p{margin:0 0 14px; font-size:15px; line-height:1.5; color:#D6EAFB}
+.submit-card p.privacy{margin:0 0 16px; padding:11px 14px; border-radius:14px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); font-size:13.5px; line-height:1.55; text-align:left; color:#D6EAFB}
+.submit-card p.privacy b{color:#fff}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:10px; min-width:240px; padding:15px 30px; border:0; border-radius:40px; cursor:pointer; font:800 17px 'Be Vietnam Pro',sans-serif; color:var(--navy); background:var(--gold);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 5px 0 var(--gold-edge),0 14px 24px rgba(4,16,79,.40); transition:transform .1s, box-shadow .1s}
 .btn:active{transform:translateY(3px); box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 2px 0 var(--gold-edge),0 8px 14px rgba(4,16,79,.40)}
@@ -166,7 +168,7 @@ footer b{color:#fff}
     <p class="topic">Chủ đề: <b>Hướng dẫn các năng lực cần thiết cho xuất bản quốc tế</b> · 18/12/2026</p>
     <div class="intro">
       Cảm ơn Thầy/Cô và Anh/Chị đã tham dự chương trình. Khảo sát chỉ mất <b>2 phút</b> và là cơ sở trực tiếp để Ban Tổ chức thiết kế các hoạt động hỗ trợ công bố quốc tế sát với nhu cầu thực tế nhất.
-      <div class="chips"><span class="chip">⏱ 2 phút</span><span class="chip">8 câu hỏi</span><span class="chip">Không ghi tên</span></div>
+      <div class="chips"><span class="chip">⏱ 2 phút</span><span class="chip">8 câu hỏi</span><span class="chip">🔒 Ẩn danh</span></div>
     </div>
     <svg class="staff" viewBox="0 0 800 70" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 22 C160 2 320 52 480 30 S720 8 800 26" fill="none" stroke="#3FE0C0" stroke-width="2.5" stroke-opacity=".85"/>
@@ -289,12 +291,13 @@ var QUESTIONS = [
       });
       html += '</div><div class="scale-ends"><span>1 = Rất không hài lòng</span><span>5 = Rất hài lòng</span></div>';
     } else {
-      html += '<textarea name="' + q.id + '" maxlength="' + q.maxLen + '" placeholder="Nhập góp ý của Anh/Chị…" aria-labelledby="t-' + q.id + '"></textarea><div class="charc"><span id="n-' + q.id + '">0</span>/' + q.maxLen + '</div>';
+      html += '<textarea name="' + q.id + '" maxlength="' + q.maxLen + '" placeholder="Nhập góp ý của Anh/Chị… (không cần ghi thông tin cá nhân)" aria-labelledby="t-' + q.id + '"></textarea><div class="charc"><span id="n-' + q.id + '">0</span>/' + q.maxLen + '</div>';
     }
     html += '<div class="err" id="e-' + q.id + '" role="alert"></div></div>';
   });
   html += '</section>';
-  html += '<div class="submit-card"><p>Cảm ơn Thầy/Cô và Anh/Chị đã dành thời gian góp ý cho chương trình!</p>' +
+  html += '<div class="submit-card"><p class="privacy">🔒 <b>Khảo sát ẩn danh.</b> Không thu thập họ tên, email hay số điện thoại. Câu trả lời chỉ được lưu vào bảng tính Google của Ban Tổ chức chương trình. Trang được đặt trên GitHub Pages (Microsoft) và không lưu câu trả lời.</p>' +
+          '<p>Cảm ơn Thầy/Cô và Anh/Chị đã dành thời gian góp ý cho chương trình!</p>' +
           '<button type="submit" class="btn" id="send"><span class="spin"></span><span id="sendTxt">Gửi phản hồi</span></button>' +
           '<div class="send-err" id="sendErr"></div></div>';
   form.innerHTML = html;
