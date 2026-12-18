@@ -1,7 +1,7 @@
 // Nội dung chủ đề nghiên cứu mặc định của 8 nhóm, lấy từ bảng chia nhóm của BTC.
-// t: tên lĩnh vực đúng như mẫu khảo sát (hiện trên ô vuông màn chiếu)
+// t: một dòng của bảng chia nhóm (hiện trên ô vuông màn chiếu)
 // d: chủ đề cụ thể người đăng ký ghi trong khảo sát (chỉ hiện trên điện thoại)
-// c: "Cần thành viên có khả năng", mỗi dòng một tiêu chí (gộp các dòng trong bảng thuộc chủ đề này).
+// c: "Cần thành viên có khả năng" của dòng đó, mỗi dòng một tiêu chí.
 // Người chủ trì sửa bằng nút ✎ trên màn chiếu thì bản sửa được ưu tiên hơn file này.
 window.APP_CONFIG = window.APP_CONFIG || {};
 window.APP_CONFIG.criteria = [
@@ -23,7 +23,7 @@ window.APP_CONFIG.plans = [
     "need": "",
     "items": [
       {
-        "t": "Hô hấp",
+        "t": "Hô hấp, Di truyền và hệ gen, Miễn dịch học",
         "c": [
           "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
           "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
@@ -33,59 +33,15 @@ window.APP_CONFIG.plans = [
         "d": ""
       },
       {
-        "t": "Di truyền và hệ gen",
+        "t": "Nhi khoa, Dinh dưỡng",
         "c": [
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
           "Viết và chỉnh sửa nội dung khoa học của bản thảo",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
         ],
         "d": ""
       },
       {
-        "t": "Miễn dịch học",
-        "c": [
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Nhi khoa",
-        "c": [
-          "Hỗ trợ ở tất cả các khâu nghiên cứu"
-        ],
-        "d": "Chủ đề cụ thể: Nhi khoa tổng quát."
-      },
-      {
-        "t": "Dinh dưỡng",
-        "c": [
-          "Hỗ trợ ở tất cả các khâu nghiên cứu"
-        ],
-        "d": "Chủ đề cụ thể: Nhi khoa tổng quát."
-      },
-      {
-        "t": "Thần kinh",
-        "c": [
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": "Chủ đề cụ thể: neuroscience, polypharmacy, pain science."
-      },
-      {
-        "t": "Lão khoa",
+        "t": "Thần kinh, Lão khoa, Gây mê hồi sức, neuroscience, polypharmacy, pain science",
         "c": [
           "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
           "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
@@ -94,29 +50,10 @@ window.APP_CONFIG.plans = [
           "Viết và chỉnh sửa nội dung khoa học của bản thảo",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
         ],
-        "d": "Chủ đề cụ thể: neuroscience, polypharmacy, pain science."
+        "d": ""
       },
       {
-        "t": "Gây mê hồi sức",
-        "c": [
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": "Chủ đề cụ thể: neuroscience, polypharmacy, pain science."
-      },
-      {
-        "t": "Tiêu hoá",
-        "c": [
-          "Hỗ trợ ở tất cả các khâu nghiên cứu"
-        ],
-        "d": "Chủ đề cụ thể: Nhi khoa tổng quát."
-      },
-      {
-        "t": "Nội tiết – chuyển hoá",
+        "t": "Tiêu hoá, Nội tiết – chuyển hoá",
         "c": [
           "Viết và chỉnh sửa nội dung khoa học của bản thảo",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
@@ -124,7 +61,7 @@ window.APP_CONFIG.plans = [
         "d": ""
       },
       {
-        "t": "Tim mạch",
+        "t": "Tim mạch, Y tế số và AI trong y tế",
         "c": [
           "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
           "Quản lý và làm sạch dữ liệu nghiên cứu",
@@ -134,57 +71,7 @@ window.APP_CONFIG.plans = [
         "d": ""
       },
       {
-        "t": "Y tế số và AI trong y tế",
-        "c": [
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Ung thư",
-        "c": [
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Giáo dục khối ngành sức khoẻ",
-        "c": [
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Thuốc và sử dụng thuốc",
-        "c": [
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Y học đau và Gây mê hồi sức",
+        "t": "Ung thư, Thần kinh, Giáo dục khối ngành sức khoẻ, Miễn dịch học, Thuốc và sử dụng thuốc, Y tế số và AI trong y tế, Y học đau và Gây mê hồi sức",
         "c": [
           "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
           "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
@@ -196,23 +83,16 @@ window.APP_CONFIG.plans = [
         "d": "Chủ đề cụ thể: đau cấp, đau mạn và quá trình chuyển từ đau cấp sang đau mạn; đau ung thư; đau hỗn hợp, đau thần kinh; đau trong bệnh khớp viêm; sử dụng thuốc giảm đau an toàn; rối loạn sử dụng chất ở nhân viên gây mê hồi sức; trí tuệ nhân tạo (AI) trong nghiên cứu y học."
       },
       {
-        "t": "Sinh học tế bào và phân tử",
+        "t": "Nội tiết – chuyển hoá, Nhi khoa, Dinh dưỡng, Sinh học tế bào và phân tử, Miễn dịch học, Y tế số và AI trong y tế",
         "c": [],
         "d": ""
       },
       {
-        "t": "Bệnh truyền nhiễm",
+        "t": "Nhi khoa tổng quát",
         "c": [
           "Hỗ trợ ở tất cả các khâu nghiên cứu"
         ],
-        "d": "Chủ đề cụ thể: Nhi khoa tổng quát."
-      },
-      {
-        "t": "Hệ thống và dịch vụ y tế",
-        "c": [
-          "Hỗ trợ ở tất cả các khâu nghiên cứu"
-        ],
-        "d": "Chủ đề cụ thể: Nhi khoa tổng quát."
+        "d": "Lĩnh vực: Tiêu hoá, Bệnh truyền nhiễm, Nhi khoa, Dinh dưỡng, Hệ thống và dịch vụ y tế."
       }
     ]
   },
@@ -220,49 +100,15 @@ window.APP_CONFIG.plans = [
     "need": "",
     "items": [
       {
-        "t": "Ung thư",
-        "c": [
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Tuyển người tham gia và thu thập dữ liệu theo quy trình",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": "Chủ đề cụ thể: Ung thư cổ tử cung, di truyền và hỗ trợ sinh sản; Nghiên cứu mạch máu, thần kinh, nhân trắc."
-      },
-      {
-        "t": "Sức khoẻ sinh sản",
+        "t": "Ung thư cổ tử cung, di truyền và hỗ trợ sinh sản",
         "c": [
           "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
           "Phân tích dữ liệu"
         ],
-        "d": "Chủ đề cụ thể: Ung thư cổ tử cung, di truyền và hỗ trợ sinh sản."
+        "d": "Lĩnh vực: Ung thư, Sức khoẻ sinh sản, Y tế số và AI trong y tế."
       },
       {
-        "t": "Y tế số và AI trong y tế",
-        "c": [
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Phân tích dữ liệu"
-        ],
-        "d": "Chủ đề cụ thể: Ung thư cổ tử cung, di truyền và hỗ trợ sinh sản."
-      },
-      {
-        "t": "Tiêu hoá",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": "Chủ đề cụ thể: Nghiên cứu mạch máu, thần kinh, nhân trắc."
-      },
-      {
-        "t": "Giáo dục khối ngành sức khoẻ",
+        "t": "Tiêu hoá, Giáo dục khối ngành sức khoẻ, Giải phẫu",
         "c": [
           "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
           "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương"
@@ -270,16 +116,7 @@ window.APP_CONFIG.plans = [
         "d": ""
       },
       {
-        "t": "Giải phẫu",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": "Chủ đề cụ thể: Nghiên cứu mạch máu, thần kinh, nhân trắc."
-      },
-      {
-        "t": "Thần kinh",
+        "t": "Ung thư, Thần kinh",
         "c": [
           "Tìm kiếm và quản lý tài liệu khoa học",
           "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
@@ -296,40 +133,19 @@ window.APP_CONFIG.plans = [
         "d": ""
       },
       {
-        "t": "Hệ thống và dịch vụ y tế",
+        "t": "Hệ thống và dịch vụ y tế, Y tế số và AI trong y tế",
         "c": [],
         "d": ""
       },
       {
-        "t": "Tim mạch",
+        "t": "Nghiên cứu mạch máu, thần kinh, nhân trắc",
         "c": [
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
         ],
-        "d": "Chủ đề cụ thể: Nghiên cứu mạch máu, thần kinh, nhân trắc."
+        "d": "Lĩnh vực: Ung thư, Tim mạch, Hô hấp, Tiêu hoá, Giải phẫu, Tạo hình, Chẩn đoán hình ảnh."
       },
       {
-        "t": "Hô hấp",
-        "c": [
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": "Chủ đề cụ thể: Nghiên cứu mạch máu, thần kinh, nhân trắc."
-      },
-      {
-        "t": "Tạo hình",
-        "c": [
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": "Chủ đề cụ thể: Nghiên cứu mạch máu, thần kinh, nhân trắc."
-      },
-      {
-        "t": "Chẩn đoán hình ảnh",
-        "c": [
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": "Chủ đề cụ thể: Nghiên cứu mạch máu, thần kinh, nhân trắc."
-      },
-      {
-        "t": "Y học hạt nhân",
+        "t": "Y tế số và AI trong y tế, Y học hạt nhân",
         "c": [],
         "d": ""
       }
@@ -339,7 +155,7 @@ window.APP_CONFIG.plans = [
     "need": "",
     "items": [
       {
-        "t": "Tim mạch",
+        "t": "Tim mạch, Sức khoẻ tâm thần, Y tế công cộng / Y học dự phòng, Giáo dục khối ngành sức khoẻ, Y tế số và AI trong y tế, Năng lực sức khoẻ",
         "c": [
           "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
           "Tìm kiếm và quản lý tài liệu khoa học",
@@ -356,105 +172,12 @@ window.APP_CONFIG.plans = [
         "d": ""
       },
       {
-        "t": "Sức khoẻ tâm thần",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Y tế công cộng / Y học dự phòng",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Giáo dục khối ngành sức khoẻ",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Y tế số và AI trong y tế",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Năng lực sức khoẻ",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Nhi khoa",
-        "c": [
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Quản lý y tế",
+        "t": "Sức khoẻ tâm thần, Nhi khoa, Y tế số và AI trong y tế, Quản lý y tế",
         "c": [],
         "d": ""
       },
       {
-        "t": "Dinh dưỡng",
+        "t": "Nhi khoa, Dinh dưỡng",
         "c": [
           "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
           "Kết nối với cơ sở hoặc đầu mối nghiên cứu"
@@ -467,27 +190,12 @@ window.APP_CONFIG.plans = [
     "need": "",
     "items": [
       {
-        "t": "Sinh học tế bào và phân tử",
+        "t": "Sinh học tế bào và phân tử, Di truyền và hệ gen",
         "c": [],
         "d": ""
       },
       {
-        "t": "Di truyền và hệ gen",
-        "c": [],
-        "d": ""
-      },
-      {
-        "t": "Ung thư",
-        "c": [],
-        "d": ""
-      },
-      {
-        "t": "Thần kinh",
-        "c": [],
-        "d": ""
-      },
-      {
-        "t": "Miễn dịch học",
+        "t": "Ung thư, Thần kinh, Sinh học tế bào và phân tử, Di truyền và hệ gen, Miễn dịch học",
         "c": [],
         "d": ""
       }
@@ -497,70 +205,7 @@ window.APP_CONFIG.plans = [
     "need": "",
     "items": [
       {
-        "t": "Ung thư",
-        "c": [
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Phân tích dữ liệu"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Tiêu hoá",
-        "c": [
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Phân tích dữ liệu"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Sức khoẻ tâm thần",
-        "c": [
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Phân tích dữ liệu"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Dinh dưỡng",
-        "c": [
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Phân tích dữ liệu"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Y tế công cộng / Y học dự phòng",
-        "c": [
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Phân tích dữ liệu"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Giáo dục khối ngành sức khoẻ",
-        "c": [
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Phân tích dữ liệu"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Y học cổ truyền",
-        "c": [
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Phân tích dữ liệu"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Y tế số và AI trong y tế",
+        "t": "Ung thư, Tiêu hoá, Sức khoẻ tâm thần, Dinh dưỡng, Y tế công cộng / Y học dự phòng, Giáo dục khối ngành sức khoẻ, Y học cổ truyền, Y tế số và AI trong y tế",
         "c": [
           "Tìm kiếm và quản lý tài liệu khoa học",
           "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
@@ -574,33 +219,12 @@ window.APP_CONFIG.plans = [
     "need": "",
     "items": [
       {
-        "t": "Thần kinh",
+        "t": "Khoa học thần kinh, sức khoẻ tâm thần, AI trong tâm thần",
         "c": [],
-        "d": "Chủ đề cụ thể: Khoa học thần kinh, sức khoẻ tâm thần, AI trong tâm thần."
+        "d": "Lĩnh vực: Thần kinh, Sức khoẻ tâm thần, Sinh học tế bào và phân tử, Y tế số và AI trong y tế."
       },
       {
-        "t": "Sức khoẻ tâm thần",
-        "c": [],
-        "d": "Chủ đề cụ thể: Khoa học thần kinh, sức khoẻ tâm thần, AI trong tâm thần."
-      },
-      {
-        "t": "Sinh học tế bào và phân tử",
-        "c": [],
-        "d": "Chủ đề cụ thể: Khoa học thần kinh, sức khoẻ tâm thần, AI trong tâm thần."
-      },
-      {
-        "t": "Y tế số và AI trong y tế",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu"
-        ],
-        "d": "Chủ đề cụ thể: Khoa học thần kinh, sức khoẻ tâm thần, AI trong tâm thần."
-      },
-      {
-        "t": "Di truyền và hệ gen",
+        "t": "Di truyền và hệ gen, Y tế số và AI trong y tế",
         "c": [
           "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
           "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
@@ -611,7 +235,7 @@ window.APP_CONFIG.plans = [
         "d": ""
       },
       {
-        "t": "Nhãn khoa",
+        "t": "Di truyền và hệ gen, Nhãn khoa",
         "c": [],
         "d": ""
       }
@@ -621,168 +245,12 @@ window.APP_CONFIG.plans = [
     "need": "",
     "items": [
       {
-        "t": "Ung thư",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Tiêu hoá",
+        "t": "Ung thư, Tiêu hoá, Y tế công cộng / Y học dự phòng, Giáo dục khối ngành sức khoẻ, Sinh học tế bào và phân tử, Di truyền và hệ gen, Miễn dịch học, Thuốc và sử dụng thuốc, Y tế số và AI trong y tế",
         "c": [],
         "d": ""
       },
       {
-        "t": "Y tế công cộng / Y học dự phòng",
-        "c": [],
-        "d": ""
-      },
-      {
-        "t": "Giáo dục khối ngành sức khoẻ",
-        "c": [],
-        "d": ""
-      },
-      {
-        "t": "Sinh học tế bào và phân tử",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Di truyền và hệ gen",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Miễn dịch học",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Thuốc và sử dụng thuốc",
-        "c": [],
-        "d": ""
-      },
-      {
-        "t": "Y tế số và AI trong y tế",
-        "c": [],
-        "d": ""
-      },
-      {
-        "t": "Hô hấp",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Nội tiết – chuyển hoá",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Bệnh truyền nhiễm",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Hệ thống và dịch vụ y tế",
-        "c": [
-          "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
-          "Tìm kiếm và quản lý tài liệu khoa học",
-          "Trích xuất và tóm tắt thông tin từ tài liệu khoa học",
-          "Thiết kế nghiên cứu và xây dựng phương pháp cho đề cương",
-          "Xây dựng công cụ và hướng dẫn thu thập dữ liệu",
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Quản lý và làm sạch dữ liệu nghiên cứu",
-          "Phân tích dữ liệu",
-          "Viết và chỉnh sửa nội dung khoa học của bản thảo",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Thiết bị y tế",
+        "t": "Ung thư, Hô hấp, Nội tiết – chuyển hoá, Bệnh truyền nhiễm, Hệ thống và dịch vụ y tế, Sinh học tế bào và phân tử, Di truyền và hệ gen, Miễn dịch học, Thiết bị y tế",
         "c": [
           "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
           "Tìm kiếm và quản lý tài liệu khoa học",
@@ -804,65 +272,21 @@ window.APP_CONFIG.plans = [
     "need": "",
     "items": [
       {
-        "t": "Bệnh truyền nhiễm",
-        "c": [
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Phân tích dữ liệu",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo",
-          "Viết bài báo tiếng Anh và nộp bài"
-        ],
-        "d": "Chủ đề cụ thể: Suy hô hấp, sốc sốt xuất huyết."
-      },
-      {
-        "t": "Y học dự phòng",
+        "t": "Suy hô hấp, sốc sốt xuất huyết",
         "c": [
           "Phân tích dữ liệu",
           "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo",
           "Viết bài báo tiếng Anh và nộp bài"
         ],
-        "d": "Chủ đề cụ thể: Suy hô hấp, sốc sốt xuất huyết."
+        "d": "Lĩnh vực: Bệnh truyền nhiễm, Y học dự phòng, Hệ thống và dịch vụ y tế, Y tế số và AI trong y tế."
       },
       {
-        "t": "Hệ thống và dịch vụ y tế",
-        "c": [
-          "Phân tích dữ liệu",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo",
-          "Viết bài báo tiếng Anh và nộp bài"
-        ],
-        "d": "Chủ đề cụ thể: Suy hô hấp, sốc sốt xuất huyết."
-      },
-      {
-        "t": "Y tế số và AI trong y tế",
-        "c": [
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu",
-          "Phân tích dữ liệu",
-          "Hiệu đính và biên tập tiếng Anh học thuật của bản thảo",
-          "Viết bài báo tiếng Anh và nộp bài"
-        ],
-        "d": "Chủ đề cụ thể: Suy hô hấp, sốc sốt xuất huyết."
-      },
-      {
-        "t": "Nhi khoa",
+        "t": "Bệnh truyền nhiễm, Nhi khoa, Y tế số và AI trong y tế, Thiết bị y tế",
         "c": [],
         "d": ""
       },
       {
-        "t": "Thiết bị y tế",
-        "c": [],
-        "d": ""
-      },
-      {
-        "t": "Y tế công cộng / Y học dự phòng",
-        "c": [
-          "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
-          "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu"
-        ],
-        "d": ""
-      },
-      {
-        "t": "Giáo dục khối ngành sức khoẻ",
+        "t": "Bệnh truyền nhiễm, Y tế công cộng / Y học dự phòng, Giáo dục khối ngành sức khoẻ, Y tế số và AI trong y tế",
         "c": [
           "Kết nối với cơ sở hoặc đầu mối nghiên cứu",
           "Thực hiện xét nghiệm hoặc thí nghiệm nghiên cứu"

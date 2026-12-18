@@ -49,33 +49,26 @@ R={
    (["Bệnh truyền nhiễm",YTCC,GD,AI],"",[F,H])],
 }
 plans=[]
+# Mỗi ô = một dòng của bảng BTC, ghi đúng như ảnh anh Quang gửi
 for g in range(1,9):
-    order=[]
-    for row in R[g]:
-        for x in row[0]:
-            if x not in order: order.append(x)
     items=[]
-    for name in order:
-        rows=[r for r in R[g] if name in r[0]]
-        c=[]
-        for r in rows:
-            for x in r[2]:
-                if x not in c: c.append(x)
+    for row in R[g]:
+        fields=", ".join(row[0]); sp=row[1]
+        if sp and sp!=PAIN and not (g==1 and sp.startswith("neuroscience")):
+            t=sp; d="Lĩnh vực: "+fields+"."
+        elif sp and g==1 and sp.startswith("neuroscience"):
+            t=fields+", "+sp; d=""
+        else:
+            t=fields; d=("Chủ đề cụ thể: "+sp+".") if sp else ""
+        c=list(row[2])
         if ALL in c: c=[ALL]
-        c=[x for x in CRIT if x in c]+[x for x in c if x not in CRIT]
-        sp=[]
-        for r in rows:
-            # chủ đề về đau chỉ ghi ở ô Y học đau, khỏi lặp ở mọi ô của dòng đó
-            if r[1]==PAIN and name!="Y học đau và Gây mê hồi sức": continue
-            if r[1] and r[1] not in sp: sp.append(r[1])
-        d=("Chủ đề cụ thể: "+"; ".join(sp)+".") if sp else ""
-        assert len(d)<=400,(g,name,len(d))
-        items.append({"t":name,"c":c,"d":d})
+        assert len(t)<=200 and len(d)<=400,(g,t)
+        items.append({"t":t,"c":c,"d":d})
     plans.append({"need":"","items":items})
 js="""// Nội dung chủ đề nghiên cứu mặc định của 8 nhóm, lấy từ bảng chia nhóm của BTC.
-// t: tên lĩnh vực đúng như mẫu khảo sát (hiện trên ô vuông màn chiếu)
+// t: một dòng của bảng chia nhóm (hiện trên ô vuông màn chiếu)
 // d: chủ đề cụ thể người đăng ký ghi trong khảo sát (chỉ hiện trên điện thoại)
-// c: "Cần thành viên có khả năng", mỗi dòng một tiêu chí (gộp các dòng trong bảng thuộc chủ đề này).
+// c: "Cần thành viên có khả năng" của dòng đó, mỗi dòng một tiêu chí.
 // Người chủ trì sửa bằng nút ✎ trên màn chiếu thì bản sửa được ưu tiên hơn file này.
 window.APP_CONFIG = window.APP_CONFIG || {};
 window.APP_CONFIG.criteria = """+json.dumps(CRIT,ensure_ascii=False,indent=2)+""";
