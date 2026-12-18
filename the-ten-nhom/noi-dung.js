@@ -4,6 +4,8 @@
 // c: "Cần thành viên có khả năng" của dòng đó, mỗi dòng một tiêu chí.
 // Người chủ trì sửa bằng nút ✎ trên màn chiếu thì bản sửa được ưu tiên hơn file này.
 window.APP_CONFIG = window.APP_CONFIG || {};
+window.APP_CONFIG.title = "Sơ đồ khu vực";
+window.APP_CONFIG.titleAccent = "khu vực";
 window.APP_CONFIG.criteria = [
   "Đề xuất vấn đề và câu hỏi từ thực tiễn chuyên môn",
   "Tìm kiếm và quản lý tài liệu khoa học",

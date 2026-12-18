@@ -71,6 +71,8 @@ js="""// Nội dung chủ đề nghiên cứu mặc định của 8 nhóm, lấy
 // c: "Cần thành viên có khả năng" của dòng đó, mỗi dòng một tiêu chí.
 // Người chủ trì sửa bằng nút ✎ trên màn chiếu thì bản sửa được ưu tiên hơn file này.
 window.APP_CONFIG = window.APP_CONFIG || {};
+window.APP_CONFIG.title = "Sơ đồ khu vực";
+window.APP_CONFIG.titleAccent = "khu vực";
 window.APP_CONFIG.criteria = """+json.dumps(CRIT,ensure_ascii=False,indent=2)+""";
 window.APP_CONFIG.plans = """+json.dumps(plans,ensure_ascii=False,indent=2)+""";
 """
