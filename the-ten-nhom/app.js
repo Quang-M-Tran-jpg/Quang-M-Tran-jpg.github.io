@@ -204,7 +204,7 @@
         info.replaceChildren(
           h("p", { class: "gi-h" }, "Nhóm " + picked + " · " + groups[picked - 1]),
           p.need.length ? h("div", { class: "gi-need" }, h("b", {}, "Cả nhóm cần thành viên có khả năng:"), h("ul", {}, p.need.map((x) => h("li", {}, x)))) : "",
-          h("p", { class: "gi-q" }, "Lĩnh vực nghiên cứu bạn quan tâm là gì?"),
+          h("p", { class: "gi-q" }, "Lĩnh vực/Chủ đề nghiên cứu quý Thầy/Cô quan tâm là:"),
           h("p", { class: "gi-hint" }, "Chọn ít nhất một, có thể chọn nhiều."),
           h("div", { class: "tlist" }, p.items.map((it, j) => {
             const cb = h("input", { type: "checkbox", value: it.t, onchange: () => { cb.checked ? chosen.add(it.t) : chosen.delete(it.t); } });
