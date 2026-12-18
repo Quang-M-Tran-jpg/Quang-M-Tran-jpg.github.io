@@ -379,7 +379,7 @@
       const other = { el: h("div", { class: "tile other", hidden: true }, h("p", { class: "tl" }, "Chưa chọn chủ đề"), otc), tc: otc };
       list.append(other.el);
       const wtc = h("div", { class: "tc" });
-      const wait = { el: h("div", { class: "tile wait", hidden: true }, h("p", { class: "tl" }, "Đang chờ ghép đôi"), wtc), tc: wtc };
+      const wait = { el: h("div", { class: "tile wait", hidden: true }, h("p", { class: "tl" }, "Đang chờ ghép cặp"), wtc), tc: wtc };
       list.append(wait.el);
       list._wait = wait;
       list._shown = null;
@@ -494,7 +494,7 @@
       });
     }
     // Ô chủ đề chỉ hiện khi có từ 2 người chọn; xếp theo lúc có người thứ hai.
-    // Người chưa có ô nào hiện thì nằm ở ô "Đang chờ ghép đôi".
+    // Người chưa có ô nào hiện thì nằm ở ô "Đang chờ ghép cặp".
     function applyPairs(b) {
       const wait = b.list._wait;
       if (!wait) return;
@@ -507,6 +507,8 @@
         const arr = Object.values(ts).sort((x, y) => x - y);
         return { tl, i, n: arr.length, at: arr.length >= 2 ? arr[1] : Infinity };
       });
+      b.list.classList.toggle("pairs", pairMode);
+      info.forEach(({ tl, n }) => { const t = tl.el.querySelector(".tl"); if (pairMode) t.dataset.n = n + " người"; else delete t.dataset.n; });
       if (!pairMode) {
         info.forEach(({ tl, i, n }) => { tl.el.hidden = !!tl.custom && n === 0; tl.el.style.order = String(i); });
         wait.el.hidden = true;
@@ -587,6 +589,12 @@
           const over = () => tc.scrollHeight > tc.clientHeight + 1 || [...tc.querySelectorAll(".card")].some((el) => el.scrollWidth > el.clientWidth + 1);
           tc.style.fontSize = (LEVELS[tl] * 0.8) + "vh";
           while (tl < LEVELS.length - 1 && over()) { tl++; tc.style.fontSize = (LEVELS[tl] * 0.8) + "vh"; }
+          // tên vẫn tràn thì thu nhỏ tên chủ đề thêm để nhường chỗ cho tên người
+          const tEl = tc.parentElement && tc.parentElement.querySelector(".tl");
+          if (tEl && over()) {
+            let px = parseFloat(getComputedStyle(tEl).fontSize);
+            while (px > 1.1 * vh && over()) { px -= 0.1 * vh; tEl.style.fontSize = px + "px"; }
+          }
         }
       } else {
         while (lv < LEVELS.length - 1 && (b.list.scrollHeight > b.list.clientHeight + 1 || tileOver() || tooWide())) {
