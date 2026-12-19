@@ -90,7 +90,8 @@
     showChoices: true,     // màn chiếu hiện ai chọn gì (công khai)
     cmtNames: true,        // màn chiếu hiện tên người kèm ý kiến
     dur: 0,                // hẹn giờ mỗi câu (giây), 0 = không hẹn giờ
-    autoClose: true        // tự đóng câu khi mọi người có mặt có quyền đã gửi
+    autoClose: true,       // tự đóng câu khi mọi người có mặt có quyền đã gửi
+    projDark: true         // màn chiếu dùng nền tối (Bộ 3 Ca trực đêm)
   };
 
   function norm(s) {

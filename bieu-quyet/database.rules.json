@@ -86,6 +86,9 @@
           },
           "autoClose": {
             ".validate": "newData.isBoolean()"
+          },
+          "projDark": {
+            ".validate": "newData.isBoolean()"
           }
         },
         "items": {

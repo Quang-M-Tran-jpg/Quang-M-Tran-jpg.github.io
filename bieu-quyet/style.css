@@ -2,7 +2,7 @@
 :root {
   --bg: #F0EEE9; --sf: #FFFFFF; --ink: #16211F; --mu: #56635F;
   --p: #0F5F5C; --p2: #384E41; --ac: #E9A23B; --soft: #D6E9E5;
-  --ok: #3B8A59; --bad: #D4513A; --line: #DAD6CC;
+  --ok: #3B8A59; --bad: #D4513A; --line: #DAD6CC; --track: #ECE9E2;
   --r: 14px;
 }
 * { box-sizing: border-box; }
@@ -72,7 +72,7 @@ textarea { min-height: 120px; font-size: .9rem; }
 /* Thanh kết quả */
 .bar { margin: 10px 0; }
 .bar .lab { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
-.bar .track { position: relative; height: 26px; background: #ECE9E2; border-radius: 8px; overflow: hidden; margin-top: 4px; }
+.bar .track { position: relative; height: 26px; background: var(--track); border-radius: 8px; overflow: hidden; margin-top: 4px; }
 .bar .fill { height: 100%; background: var(--p); border-radius: 8px; transition: width .5s ease; }
 .bar.reach .fill { background: var(--ok); }
 .bar .mark { position: absolute; top: -3px; bottom: -3px; width: 3px; background: var(--ac); }
@@ -82,6 +82,15 @@ table.t th, table.t td { padding: 7px 8px; border-bottom: 1px solid var(--line);
 table.t th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--mu); }
 tr.flag td { background: #FFF4E0; }
 tr.gone td { opacity: .45; text-decoration: line-through; }
+
+/* Tên kèm màu nhà */
+.nm { display: inline-flex; align-items: center; gap: .4em; padding: .12em .6em; border-radius: 999px; background: var(--sf); border: 1px solid var(--line); margin: .15em .25em .15em 0; white-space: nowrap; }
+.nm i { width: .7em; height: .7em; border-radius: 50%; display: inline-block; flex: none; }
+
+/* Màn chiếu tối · Bộ 3 Ca trực đêm */
+#proj.dark { --bg: #0D1719; --sf: #16262A; --ink: #EAF2F0; --mu: #9AB0AC; --p: #2EC4B6; --p2: #7FE0B5; --ac: #FF4F9A; --soft: #1D3337; --line: #24393E; --ok: #55D68A; --bad: #FF6A4D; --track: #1D3337; }
+#proj.dark .pill.open, #proj.dark .pill.closed { color: #0D1719; }
+#proj .pqr { color: #16211F; }
 
 .modal { position: fixed; inset: 0; background: rgba(13,23,25,.55); display: grid; place-items: center; padding: 16px; z-index: 50; }
 .modal > .card { width: min(760px, 100%); max-height: calc(100vh - 32px); overflow: auto; }

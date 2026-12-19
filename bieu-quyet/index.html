@@ -7,7 +7,7 @@
 <title>Biểu quyết · Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
   #who { font-size: .9rem; }
@@ -50,8 +50,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=5"></script>
-<script src="common.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="common.js?v=6"></script>
 <script>
 (function () {
   "use strict";
@@ -147,6 +147,7 @@
     if (me.x) { show("vMain"); $("who").innerHTML = '<div class="banner warn" style="width:100%">Thư ký đã gỡ khai báo này. Anh/chị liên hệ bàn điểm danh.</div>'; $("ballot").innerHTML = ""; return; }
     show("vMain");
     var h = BQ.HOUSES[me.h];
+    $("who").style.borderLeft = "6px solid " + (h ? h.c : "var(--p2)");
     $("who").innerHTML =
       '<div class="grow"><b>' + esc(me.n) + '</b><div class="muted small">' +
       (h ? '<span class="house-dot" style="background:' + h.c + '"></span>' + esc(h.name) + " · " : "") +

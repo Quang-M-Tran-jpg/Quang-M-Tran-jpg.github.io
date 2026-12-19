@@ -7,7 +7,7 @@
 <title>Chủ trì · Biểu quyết Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <style>
   body { min-height: 100vh; }
   .wrap { max-width: 1400px; margin: 0 auto; padding: 14px; }
@@ -46,7 +46,7 @@
   #qrBox svg, #qrBox img { width: min(70vh, 80vw); height: auto; background: #fff; padding: 14px; border-radius: 12px; }
   .link { word-break: break-all; font-size: .78rem; color: var(--mu); }
   /* Chế độ trình chiếu */
-  #proj { position: fixed; inset: 0; background: var(--bg); z-index: 40; display: flex; flex-direction: column; padding: 3vh 4vw; }
+  #proj { position: fixed; inset: 0; background: var(--bg); color: var(--ink); z-index: 40; display: flex; flex-direction: column; padding: 3vh 4vw; }
   #proj .ph { display: flex; align-items: center; gap: 2vw; }
   #proj .ph .t { flex: 1; font-weight: 800; color: var(--p2); font-size: 2.2vh; }
   #proj .pm { flex: 1; display: grid; grid-template-columns: 1fr auto; gap: 3vw; align-items: center; min-height: 0; }
@@ -130,8 +130,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="config.js?v=5"></script>
-<script src="common.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="common.js?v=6"></script>
 <script>
 (function () {
   "use strict";
@@ -390,6 +390,15 @@
   }
 
 
+  function nameChip(u) {
+    var mb = S.members[u] || {}, hs = BQ.HOUSES[mb.h];
+    return '<span class="nm"><i style="background:' + (hs ? hs.c : "var(--mu)") + '"></i>' + esc(mb.n || "?") + "</span>";
+  }
+  function byName(a, b) { return String((S.members[a] || {}).n || "").localeCompare(String((S.members[b] || {}).n || ""), "vi"); }
+  function notVotedU(it) {
+    var v = S.votes[it.id] || {};
+    return Object.keys(S.members).filter(function (u) { var mb = S.members[u]; return mb && !mb.x && BQ.canVote(mb, it, S.meta) && v[u] == null; }).sort(byName);
+  }
   function cmtRows(id) {
     var c = S.cmt[id] || {}, hd = S.cmtHide[id] || {};
     return Object.keys(c).map(function (u) { return { u: u, t: c[u].t || "", ts: c[u].ts || 0, hid: hd[u] === true, mb: S.members[u] || {} }; })
@@ -464,6 +473,7 @@
   var lastQR = "";
   function drawProj() {
     var m = S.meta, p = pres({ el: "all" });
+    $("proj").classList.toggle("dark", m.projDark !== false);
     $("pTitle").textContent = m.title;
     var foot = "Đã quét QR: " + p.qrAll + " · Có mặt có quyền biểu quyết: " + p.present;
     if (p.total > 0) foot += " / " + p.total + " · Túc số " + fracText(m.qNum, m.qDen) + ": " + (p.quorumOk ? "đủ" : "chưa đủ (cần " + p.quorumNeed + ")");
@@ -471,7 +481,7 @@
     var url = phoneURL();
     if (url !== lastQR) { $("pQR").innerHTML = qrSVG(url) + '<div style="font-weight:700;margin-top:1vh;font-size:2.2vh">Quét để khai báo và biểu quyết</div>'; lastQR = url; }
     var it = S.cur && S.items[S.cur.id];
-    if (!it) { $("pMain").innerHTML = '<h1>Mời các thành viên quét mã QR để khai báo tham dự</h1><p class="pq">Điền họ tên, nhà, gen và vai trò. Câu hỏi biểu quyết sẽ hiện trên điện thoại khi Chủ trì mở.</p><div class="big">' + p.qrAll + '</div><div class="pq">người đã khai báo</div>'; return; }
+    if (!it) { $("pMain").innerHTML = '<h1>Mời các thành viên quét mã QR để khai báo tham dự</h1><p class="pq">Điền họ tên, nhà, gen và vai trò. Câu hỏi biểu quyết sẽ hiện trên điện thoại khi Chủ trì mở.</p><div class="big">' + p.qrAll + '</div><div class="pq">người đã khai báo</div><div style="font-size:2.6vh;font-weight:700;color:var(--p2);letter-spacing:.04em">Đón nhận – Trưởng thành – Trao lại</div>'; return; }
     it.id = S.cur.id; it.opts = it.opts || [];
     var t = result(it), open = S.cur.st === "open";
     var h = '<span class="pill ' + (open ? "open" : "closed") + '" style="font-size:2vh">' + (open ? "Đang biểu quyết" : "Đã đóng") + "</span><h1>" + esc(it.title) + '</h1><p class="pq">' + esc(it.q) + (it.max > 1 ? " (chọn tối đa " + it.max + ")" : "") + "</p>";
@@ -484,21 +494,21 @@
       h += '<div style="font-size:2.6vh">' + it.opts.map(function (o) { return "• " + esc(o); }).join("<br>") + "</div>";
     }
     if (open) {
-      var nv = BQ.notVoted(S.members, S.votes[it.id] || {}, it, m);
+      var nv = notVotedU(it);
       h += '<div style="margin-top:2vh;font-size:2.6vh;font-weight:700">Đã vote ' + t.voters + "/" + pres(it).present + (m.autoClose ? '<span style="font-weight:400;color:var(--mu)"> · câu tự đóng khi mọi người đã vote</span>' : "") + "</div>";
-      if (nv.length) h += '<div style="font-size:2.1vh;color:var(--bad, #b33)"><b>Chưa vote (' + nv.length + "):</b> " + nv.map(esc).join(", ") + "</div>";
+      if (nv.length) h += '<div style="font-size:2.1vh;margin-top:.6vh"><b style="color:var(--bad)">Chưa vote (' + nv.length + "):</b> " + nv.map(nameChip).join("") + "</div>";
     }
     if (m.showChoices) {
       var vc = S.votes[it.id] || {}, by = it.opts.map(function () { return []; });
-      Object.keys(vc).forEach(function (u) { var mb = S.members[u]; if (!mb || !BQ.canVote(mb, it, m)) return; BQ.parseVote(vc[u]).forEach(function (i) { if (by[i]) by[i].push(mb.n || "?"); }); });
-      if (by.some(function (x) { return x.length; })) h += '<div style="margin-top:2vh;font-size:2vh;color:var(--mu);display:flex;flex-direction:column;gap:.6vh">' + by.map(function (x, i) { return x.length ? "<div><b>" + esc(it.opts[i]) + " (" + x.length + "):</b> " + x.sort(function (a, b) { return a.localeCompare(b, "vi"); }).map(esc).join(", ") + "</div>" : ""; }).join("") + "</div>";
+      Object.keys(vc).forEach(function (u) { var mb = S.members[u]; if (!mb || !BQ.canVote(mb, it, m)) return; BQ.parseVote(vc[u]).forEach(function (i) { if (by[i]) by[i].push(u); }); });
+      if (by.some(function (x) { return x.length; })) h += '<div style="margin-top:2vh;font-size:2vh;display:flex;flex-direction:column;gap:.6vh">' + by.map(function (x, i) { return x.length ? '<div><b style="color:var(--mu)">' + esc(it.opts[i]) + " (" + x.length + "):</b> " + x.sort(byName).map(nameChip).join("") + "</div>" : ""; }).join("") + "</div>";
     } else if (m.showVoters) {
-      var vv = S.votes[it.id] || {}, names = Object.keys(vv).filter(function (u) { return S.members[u] && BQ.canVote(S.members[u], it, m); }).map(function (u) { return S.members[u].n || "?"; }).sort(function (a, b) { return a.localeCompare(b, "vi"); });
-      if (names.length) h += '<div style="margin-top:2vh;font-size:2.1vh;color:var(--mu)"><b>Đã gửi (' + names.length + "):</b> " + names.map(esc).join(", ") + "</div>";
+      var vv = S.votes[it.id] || {}, names = Object.keys(vv).filter(function (u) { return S.members[u] && BQ.canVote(S.members[u], it, m); }).sort(byName);
+      if (names.length) h += '<div style="margin-top:2vh;font-size:2.1vh"><b style="color:var(--mu)">Đã gửi (' + names.length + "):</b> " + names.map(nameChip).join("") + "</div>";
     }
     if (!S.cur.hc) {
       var vis = cmtRows(it.id).filter(function (r) { return !r.hid; });
-      if (vis.length) h += '<div class="pcm"><div style="font-size:2.4vh;font-weight:700;color:var(--mu)">Ý kiến thành viên (' + vis.length + ")</div>" + vis.slice(0, 5).map(function (r) { return '<div class="pc">' + (m.cmtNames ? "<b>" + esc(r.mb.n || "?") + ":</b> " : "") + esc(r.t) + "</div>"; }).join("") + (vis.length > 5 ? '<div style="font-size:2vh;color:var(--mu)">và ' + (vis.length - 5) + " ý kiến khác</div>" : "") + "</div>";
+      if (vis.length) h += '<div class="pcm"><div style="font-size:2.4vh;font-weight:700;color:var(--mu)">Ý kiến thành viên (' + vis.length + ")</div>" + vis.slice(0, 5).map(function (r) { return '<div class="pc">' + (m.cmtNames ? '<b style="color:' + ((BQ.HOUSES[r.mb.h] || {}).c || "var(--mu)") + '">' + esc(r.mb.n || "?") + ":</b> " : "") + esc(r.t) + "</div>"; }).join("") + (vis.length > 5 ? '<div style="font-size:2vh;color:var(--mu)">và ' + (vis.length - 5) + " ý kiến khác</div>" : "") + "</div>";
     }
     $("pMain").innerHTML = h;
   }
@@ -526,7 +536,7 @@
     h += '<input type="text" id="pf" placeholder="Tìm theo tên"><table class="t" id="pt"><tr><th>Họ tên</th><th>Nhà</th><th>Gen</th><th>Vai trò</th><th>Mã / ghi chú</th><th></th></tr>';
     arr.forEach(function (x) {
       var flag = rec.dup[x.u] ? "Trùng tên và gen" : (notIn[x.u] ? "Không có trong danh sách điểm danh" : "");
-      h += '<tr data-n="' + esc(BQ.norm(x.n)) + '" class="' + (x.x ? "gone" : flag ? "flag" : "") + '"><td><b>' + esc(x.n) + "</b>" + (flag ? '<div class="small" style="color:#8a5a00">' + flag + "</div>" : "") + "</td><td>" + esc((BQ.HOUSES[x.h] || {}).name || "–") + "</td><td>" + esc(x.g) + '</td><td><select data-u="' + x.u + '" class="rsel" style="padding:6px;font-size:.85rem">' +
+      h += '<tr data-n="' + esc(BQ.norm(x.n)) + '" class="' + (x.x ? "gone" : flag ? "flag" : "") + '"><td><b>' + esc(x.n) + "</b>" + (flag ? '<div class="small" style="color:#6b4300">' + flag + "</div>" : "") + "</td><td>" + esc((BQ.HOUSES[x.h] || {}).name || "–") + "</td><td>" + esc(x.g) + '</td><td><select data-u="' + x.u + '" class="rsel" style="padding:6px;font-size:.85rem">' +
         BQ.ROLE_ORDER.map(function (k) { return '<option value="' + k + '"' + (x.r === k ? " selected" : "") + ">" + BQ.ROLES[k].name + "</option>"; }).join("") + "</select></td><td class=small>" + esc(x.id || "") + (x.ex ? "<br>" + esc(x.ex) : "") + '</td><td><button class="btn sm ' + (x.x ? "alt" : "ghost") + ' xb" data-u="' + x.u + '">' + (x.x ? "Khôi phục" : "Loại") + "</button></td></tr>";
     });
     h += "</table>";
@@ -591,6 +601,7 @@
       num("sDur", m.dur, "Hẹn giờ mỗi câu (giây), không bắt buộc. 0 = không hẹn giờ") +
       '<label class="row"><input type="checkbox" id="sL"' + (m.liveResults ? " checked" : "") + '> <span>Màn chiếu hiện tỉ lệ % ngay khi đang biểu quyết</span></label>' +
       '<label class="row"><input type="checkbox" id="sV"' + (m.showVoters ? " checked" : "") + '> <span>Màn chiếu hiện tên người đã gửi</span></label>' +
+      '<label class="row"><input type="checkbox" id="sDk"' + (m.projDark !== false ? " checked" : "") + '> <span>Màn chiếu nền tối (bộ màu Ca trực đêm); bỏ chọn để dùng nền sáng Teal phòng mổ</span></label>' +
       '<label class="row"><input type="checkbox" id="sCh"' + (m.showChoices ? " checked" : "") + '> <span><b>Công khai ai chọn gì</b> trên màn chiếu (tên hiện dưới từng lựa chọn)</span></label>' +
       '<label class="row"><input type="checkbox" id="sCn"' + (m.cmtNames ? " checked" : "") + '> <span><b>Công khai tên người ghi ý kiến</b> trên màn chiếu</span></label>' +
       '<div class="row"><button class="btn" id="sSave">Lưu cài đặt</button><span id="sMsg" class="muted small"></span></div>';
@@ -613,7 +624,7 @@
         title: $("sT").value.trim().slice(0, 80) || BQ.DEFAULT_META.title,
         totalEligible: n("sTot", 0, 2000), qNum: n("sQn", 1, 100), qDen: n("sQd", 1, 100), pNum: n("sPn", 1, 100), pDen: n("sPd", 1, 100),
         basis: $("sB").value, presentSrc: $("sSrc").value, presentManual: n("sMan", 0, 2000),
-        g12: $("sG").checked, regOpen: $("sR").checked, liveResults: $("sL").checked, showVoters: $("sV").checked, showChoices: $("sCh").checked, cmtNames: $("sCn").checked, autoClose: $("sAc").checked, dur: n("sDur", 0, 1800)
+        g12: $("sG").checked, regOpen: $("sR").checked, liveResults: $("sL").checked, showVoters: $("sV").checked, showChoices: $("sCh").checked, cmtNames: $("sCn").checked, autoClose: $("sAc").checked, projDark: $("sDk").checked, dur: n("sDur", 0, 1800)
       };
       R.child("meta").set(nm).then(function () { if ($("sMsg")) $("sMsg").textContent = "Đã lưu."; }, function (e) { if ($("sMsg")) $("sMsg").textContent = "Chưa lưu được (" + (e && e.code || e) + ")."; else alert("Chưa lưu được cài đặt."); });
     };
