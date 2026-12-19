@@ -89,7 +89,8 @@
     showVoters: true,      // màn chiếu hiện tên người đã gửi
     showChoices: true,     // màn chiếu hiện ai chọn gì (công khai)
     cmtNames: true,        // màn chiếu hiện tên người kèm ý kiến
-    dur: 60                // thời gian mỗi câu (giây), 0 = không giới hạn
+    dur: 0,                // hẹn giờ mỗi câu (giây), 0 = không hẹn giờ
+    autoClose: true        // tự đóng câu khi mọi người có mặt có quyền đã gửi
   };
 
   function norm(s) {
@@ -100,6 +101,16 @@
   }
 
   // Thời gian còn lại của câu đang mở (ms), null nếu không giới hạn. off = độ lệch giờ máy chủ.
+  // Người đã khai báo, chưa bị loại, có quyền với câu này nhưng chưa gửi.
+  function notVoted(members, votes, item, m) {
+    var out = [];
+    for (var u in (members || {})) {
+      var mb = members[u];
+      if (!mb || mb.x || !canVote(mb, item, m) || (votes && votes[u] != null)) continue;
+      out.push(mb.n || "?");
+    }
+    return out.sort(function (a, b) { return a.localeCompare(b, "vi"); });
+  }
   function remain(cur, off, nowMs) {
     if (!cur || cur.st !== "open" || typeof cur.end !== "number") return null;
     return cur.end - ((nowMs == null ? Date.now() : nowMs) + (off || 0));
@@ -338,7 +349,7 @@
     DEFAULT_META: DEFAULT_META, CONCLUSIONS: CONCLUSIONS, YN3: YN3,
     norm: norm, meta: meta, canVote: canVote, isMemberEligibleGeneral: isMemberEligibleGeneral,
     presence: presence, tally: tally, parseVote: parseVote, parseAttendance: parseAttendance,
-    reconcile: reconcile, toCSV: toCSV, pctText: pctText, remain: remain, fmtCd: fmtCd, houseIndex: houseIndex, roleFromText: roleFromText,
+    reconcile: reconcile, toCSV: toCSV, pctText: pctText, remain: remain, fmtCd: fmtCd, notVoted: notVoted, houseIndex: houseIndex, roleFromText: roleFromText,
     parseFirebaseConfig: parseFirebaseConfig, encodeCfg: encodeCfg, decodeCfg: decodeCfg, pickCfg: pickCfg
   };
   if (typeof module !== "undefined" && module.exports) module.exports = BQ;

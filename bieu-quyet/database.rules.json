@@ -83,6 +83,9 @@
           },
           "cmtNames": {
             ".validate": "newData.isBoolean()"
+          },
+          "autoClose": {
+            ".validate": "newData.isBoolean()"
           }
         },
         "items": {
