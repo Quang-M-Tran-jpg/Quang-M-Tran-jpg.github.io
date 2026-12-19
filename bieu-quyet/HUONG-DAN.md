@@ -5,7 +5,7 @@ Biểu quyết trên app là **lấy ý kiến thành viên**. App hiện số �
 ## Các file
 - `index.html`: trang điện thoại (thành viên quét QR, khai báo, biểu quyết).
 - `chu-tri.html`: trang Chủ trì, Thư ký và màn chiếu.
-- `common.js`: 25 câu hỏi mặc định lấy từ kế hoạch v2, cách đếm phiếu.
+- `common.js`: 26 câu hỏi mặc định lấy từ kế hoạch v2, cách đếm phiếu.
 - `database.rules.json`: luật bảo vệ dữ liệu, dán vào Firebase.
 - `mau-diem-danh.csv`: mẫu cột cho file điểm danh.
 - `config.js`: để trống là được.
