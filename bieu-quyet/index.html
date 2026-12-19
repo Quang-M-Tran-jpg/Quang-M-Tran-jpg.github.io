@@ -7,7 +7,7 @@
 <title>Biểu quyết · Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
   #who { font-size: .9rem; }
@@ -53,8 +53,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=13"></script>
-<script src="common.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="common.js?v=14"></script>
 <script>
 (function () {
   "use strict";
@@ -177,7 +177,7 @@
       (item.max > 1 ? '<span class="muted small">Chọn tối đa ' + item.max + "</span>" : "") + "</div>" +
       "<h2>" + esc(item.title) + '</h2><p class="q">' + esc(item.q) + "</p>";
     if (!eligible) {
-      var why = me.r === "g12" ? (item.el === "official" ? "Câu này chỉ thành viên chính thức biểu quyết." : "Junior Gen12 đang ở chế độ chỉ góp ý.")
+      var why = me.r === "g12" ? "Ở câu này Junior Gen12 chỉ góp ý, anh/chị ghi ý kiến ở ô bên dưới."
         : "Vai trò " + ((BQ.ROLES[me.r] || {}).name || "") + " không biểu quyết.";
       b.innerHTML = html + '<div class="banner info">' + esc(why) + " Anh/chị vẫn theo dõi câu hỏi ở đây.</div>";
       return;

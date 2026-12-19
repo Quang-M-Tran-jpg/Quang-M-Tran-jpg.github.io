@@ -7,7 +7,7 @@
 <title>Chủ trì · Biểu quyết Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <style>
   body { min-height: 100vh; }
   .wrap { max-width: 1400px; margin: 0 auto; padding: 14px; }
@@ -131,8 +131,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="config.js?v=13"></script>
-<script src="common.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="common.js?v=14"></script>
 <script>
 (function () {
   "use strict";
@@ -188,7 +188,7 @@
     var o = {};
     BQ.DEFAULT_ITEMS.forEach(function (it, i) {
       var c = { title: it.title, q: it.q, opts: it.opts.slice(), max: it.max, el: it.el, o: i };
-      if (it.part) c.part = it.part; if (it.note) c.note = it.note;
+      if (it.part) c.part = it.part; if (it.note) c.note = it.note; c.g12 = it.g12 === true;
       o[it.id] = c;
     });
     return o;
@@ -284,7 +284,7 @@
       $("sQuo").style.color = p.quorumOk ? "var(--ok)" : "var(--bad)";
       $("sQuoS").textContent = "Cần " + p.quorumNeed + " trên " + p.total + " thành viên có quyền (" + fracText(m.qNum, m.qDen) + ")";
     } else { $("sQuo").textContent = "–"; $("sQuo").style.color = ""; $("sQuoS").textContent = "Nhập tổng số thành viên có quyền ở Cài đặt"; }
-    $("sReg").textContent = (m.regOpen ? "Đang mở" : "Đã khoá") + " · " + (m.g12 ? "Gen12 biểu quyết" : "Gen12 chỉ góp ý");
+    $("sReg").textContent = (m.regOpen ? "Đang mở" : "Đã khoá") + " · " + "Gen12 theo từng câu";
     var nReq = Object.keys(S.req).filter(function (k) { return !S.hosts[k]; }).length;
     $("sRegS").innerHTML = nReq && isOwner() ? '<b style="color:var(--bad)">' + nReq + " máy xin quyền điều khiển (Cài đặt)</b>" : "Đổi ở Cài đặt";
     if (S.meta.confOpen && isHost()) { var pb = buildPub(); if ((!S.pub || S.pub.v !== pb.v) && pubPending !== pb.v) { pubPending = pb.v; R.child("pub").set(pb); } }
@@ -342,7 +342,7 @@
     if (draft.id !== selId) draft = { id: selId, k: c.k || "", note: c.note || "", dirty: false };
     else if (!draft.dirty) { draft.k = c.k || ""; draft.note = c.note || ""; }
     var h = '<div class="row"><span class="pill ' + (open ? "open" : isCur ? "closed" : "") + '">' + (open ? "Đang biểu quyết" : isCur ? "Đã đóng" : "Chưa mở") + "</span>" +
-      '<span class="muted small">' + esc(it.part || "") + (it.max > 1 ? " · chọn tối đa " + it.max : "") + (it.el === "official" ? " · chỉ thành viên chính thức" : "") + "</span></div>" +
+      '<span class="muted small">' + esc(it.part || "") + (it.max > 1 ? " · chọn tối đa " + it.max : "") + "" + "</span></div>" +
       '<h2 class="it">' + esc(it.title) + '</h2><p class="q">' + esc(it.q) + "</p>";
     if (it.note) h += '<div class="refnote">' + esc(it.note) + "</div>";
     h += '<div class="row" style="margin:8px 0 14px">';
@@ -353,6 +353,7 @@
       else h += '<button class="btn ghost sm" id="aLim">Đặt giờ ' + (S.meta.dur || 60) + " giây</button>";
     }
     if (isCur) h += '<button class="btn alt" id="aReveal">' + (S.cur.rv ? "Ẩn kết quả trên màn chiếu" : "Hiện kết quả trên màn chiếu") + "</button>";
+    h += '<button class="btn ghost sm" id="aG12">' + (it.g12 ? "Junior Gen12: được biểu quyết (bấm để tắt)" : "Junior Gen12: chỉ góp ý (bấm để bật)") + "</button>";
     h += '<button class="btn ghost sm" id="aNames">' + (showNames ? "Ẩn danh sách" : "Xem ai chọn gì") + "</button>";
     h += '<button class="btn ghost sm" id="aClear">Xoá phiếu câu này</button></div>';
     h += '<div class="row" style="justify-content:space-between"><b>Ý kiến thành viên</b><span class="muted small">Đã gửi ' + t.voters + " / " + (open ? p.present : t.denom || p.present) + " có mặt có quyền" + (t.ignored ? " · " + t.ignored + " phiếu không tính (người bị loại hoặc không có quyền)" : "") + "</span></div>";
@@ -374,6 +375,7 @@
     if ($("aLim")) $("aLim").onclick = function () { R.child("cur/end").set(Date.now() + tOff + (S.meta.dur || 60) * 1000); };
     if ($("aReveal")) $("aReveal").onclick = function () { R.child("cur/rv").set(!S.cur.rv); };
     $("aNames").onclick = function () { showNames = !showNames; drawPanel(); };
+    $("aG12").onclick = function () { R.child("items/" + selId + "/g12").set(!it.g12); };
     if ($("aCmtAll")) $("aCmtAll").onclick = function () { R.child("cur/hc").set(!S.cur.hc); };
     Array.prototype.forEach.call($("panel").querySelectorAll("[data-cu]"), function (b) {
       b.onclick = function () { var ref = R.child("cmtHide/" + selId + "/" + b.dataset.cu); if (b.dataset.h === "1") ref.remove(); else ref.set(true); };
@@ -631,7 +633,6 @@
       '<div><label class="f" for="sB">Tỉ lệ ý kiến tính trên</label><select id="sB"><option value="present">Số có mặt có quyền biểu quyết (người không bấm tính như chưa đồng ý)</option><option value="voted">Số người đã gửi ý kiến</option></select></div>' +
       '<div><label class="f" for="sSrc">Số có mặt lấy theo</label><select id="sSrc"><option value="qr">Số người đã quét QR</option><option value="list">Danh sách điểm danh đã nhập</option><option value="manual">Số Thư ký chốt (nhập tay)</option></select></div>' +
       num("sMan", m.presentManual, "Số có mặt có quyền biểu quyết do Thư ký chốt") +
-      '<label class="row"><input type="checkbox" id="sG"' + (m.g12 ? " checked" : "") + '> <span><b>Junior Gen12 được biểu quyết</b> (bật sau khi đại hội chọn phương án A)</span></label>' +
       '<label class="row"><input type="checkbox" id="sR"' + (m.regOpen ? " checked" : "") + '> <span><b>Còn nhận khai báo mới</b> (nên khoá trước câu biểu quyết đầu tiên để tránh một người khai hai lần)</span></label>' +
       '<label class="row"><input type="checkbox" id="sAc"' + (m.autoClose ? " checked" : "") + '> <span><b>Tự đóng câu khi mọi người có mặt có quyền đã vote</b> (vẫn bấm Đóng tay được)</span></label>' +
       num("sDur", m.dur, "Hẹn giờ mỗi câu (giây), không bắt buộc. 0 = không hẹn giờ") +
@@ -660,7 +661,7 @@
         title: $("sT").value.trim().slice(0, 80) || BQ.DEFAULT_META.title,
         totalEligible: n("sTot", 0, 2000), qNum: n("sQn", 1, 100), qDen: n("sQd", 1, 100), pNum: n("sPn", 1, 100), pDen: n("sPd", 1, 100),
         basis: $("sB").value, presentSrc: $("sSrc").value, presentManual: n("sMan", 0, 2000),
-        g12: $("sG").checked, regOpen: $("sR").checked, liveResults: $("sL").checked, showVoters: $("sV").checked, showChoices: $("sCh").checked, cmtNames: $("sCn").checked, autoClose: $("sAc").checked, projDark: $("sDk").checked, dur: n("sDur", 0, 1800)
+        regOpen: $("sR").checked, liveResults: $("sL").checked, showVoters: $("sV").checked, showChoices: $("sCh").checked, cmtNames: $("sCn").checked, autoClose: $("sAc").checked, projDark: $("sDk").checked, dur: n("sDur", 0, 1800)
       };
       R.child("meta").set(nm).then(function () { if ($("sMsg")) $("sMsg").textContent = "Đã lưu."; }, function (e) { if ($("sMsg")) $("sMsg").textContent = "Chưa lưu được (" + (e && e.code || e) + ")."; else alert("Chưa lưu được cài đặt."); });
     };
@@ -682,13 +683,12 @@
         '<div><label class="f">Câu hỏi</label><input type="text" id="eQ" maxlength="300" value="' + esc(it.q) + '"></div>' +
         '<div><label class="f">Các lựa chọn, mỗi dòng một lựa chọn (2 đến 20)</label><textarea id="eO">' + esc((it.opts || []).join("\n")) + "</textarea></div>" +
         '<div class="row"><div style="width:180px"><label class="f">Số lựa chọn tối đa</label><input type="number" id="eM" min="1" max="20" value="' + (it.max || 1) + '"></div>' +
-        '<div class="grow"><label class="f">Ai biểu quyết</label><select id="eE"><option value="all">Người có quyền (Junior Gen12 theo cài đặt)</option><option value="official">Chỉ thành viên chính thức và Ban chủ nhiệm</option></select></div></div>' +
+        '<label class="row grow"><input type="checkbox" id="eG"' + (it.g12 ? " checked" : "") + '> <span>Junior Gen12 được biểu quyết câu này</span></label></div>' +
         '<div><label class="f">Phần</label><input type="text" id="eP" maxlength="60" value="' + esc(it.part || "") + '"></div>' +
         '<div><label class="f">Ghi chú cho Chủ trì (không hiện trên điện thoại)</label><input type="text" id="eN" maxlength="300" value="' + esc(it.note || "") + '"></div>' +
         (Object.keys(S.votes[editId] || {}).length ? '<div class="banner warn">Câu này đã có phiếu. Đổi thứ tự hay xoá lựa chọn sẽ làm phiếu cũ chỉ sai lựa chọn; nên xoá phiếu trước.</div>' : "") +
         '<div class="row"><button class="btn" id="eSave">Lưu</button><button class="btn alt" id="eBack">Quay lại</button>' + (editId ? '<button class="btn danger sm" id="eDel">Xoá câu này</button>' : "") + '</div><div id="eMsg" class="banner bad hidden"></div></div>';
       modal(h);
-      $("eE").value = it.el || "all";
       $("eBack").onclick = function () { drawItems(); };
       $("eSave").onclick = function () {
         var opts = $("eO").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
@@ -698,7 +698,7 @@
         var max = Math.max(1, Math.min(opts.length, parseInt($("eM").value, 10) || 1));
         var id = editId || ("c" + Date.now().toString(36).slice(-8));
         var o = editId ? (S.items[editId].o || 0) : (list.length ? (list[list.length - 1].o || 0) + 1 : 0);
-        var rec = { title: title, q: q, opts: opts, max: max, el: $("eE").value, o: o };
+        var rec = { title: title, q: q, opts: opts, max: max, el: "all", g12: $("eG").checked, o: o };
         if ($("eP").value.trim()) rec.part = $("eP").value.trim(); if ($("eN").value.trim()) rec.note = $("eN").value.trim();
         R.child("items/" + id).set(rec).then(function () { drawItems(); }, function (e) { msg("eMsg", "Chưa lưu được (" + (e && e.code || e) + ")."); });
       };
