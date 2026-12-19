@@ -7,7 +7,7 @@
 <title>Biểu quyết · Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
   #who { font-size: .9rem; }
@@ -43,14 +43,15 @@
   <section id="vMain" class="hidden stack">
     <div class="card row" id="who"></div>
     <div class="card stack" id="ballot"></div>
+    <div class="card stack hidden" id="cmtCard"></div>
   </section>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=1"></script>
-<script src="common.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="common.js?v=2"></script>
 <script>
 (function () {
   "use strict";
@@ -59,6 +60,7 @@
   var room = BQ.qs("p");
   var uid, db, R;
   var meta = BQ.meta(), items = {}, cur = null, me = undefined, myVote = null, sel = [], house = -1, sending = false;
+  var myCmt = null, unCmt = null, cmtKey = null, cmtDirty = false, cmtSending = false;
   var unVote = null;
 
   function err(t) { $("vLoad").classList.add("hidden"); $("vErr").classList.remove("hidden"); $("errText").textContent = t; }
@@ -101,11 +103,15 @@
     R.child("cur").on("value", function (s) {
       cur = s.val();
       if (unVote) { unVote(); unVote = null; }
-      myVote = null; sel = [];
+      if (unCmt) { unCmt(); unCmt = null; }
+      myVote = null; sel = []; myCmt = null;
       if (cur && cur.id) {
         var ref = R.child("votes/" + cur.id + "/" + uid);
         var h = ref.on("value", function (v) { myVote = v.val(); sel = BQ.parseVote(myVote); render(); });
         unVote = function () { ref.off("value", h); };
+        var cref = R.child("cmt/" + cur.id + "/" + uid);
+        var ch = cref.on("value", function (v) { myCmt = v.val(); renderCmt(); }, function () {});
+        unCmt = function () { cref.off("value", ch); };
       }
       render();
     });
@@ -133,6 +139,7 @@
   });
 
   function render() {
+    renderCmt();
     if (me === undefined) return;
     if (!me) { show(meta.regOpen === false ? "vClosed" : "vReg"); return; }
     if (me.x) { show("vMain"); $("who").innerHTML = '<div class="banner warn" style="width:100%">Thư ký đã gỡ khai báo này. Anh/chị liên hệ bàn điểm danh.</div>'; $("ballot").innerHTML = ""; return; }
@@ -191,6 +198,45 @@
       };
     });
     if ($("sendBtn")) $("sendBtn").onclick = send;
+  }
+
+
+  // Ý kiến bằng chữ: dựng lại ô nhập chỉ khi đổi câu hoặc đổi trạng thái mở/đóng, để không mất chữ đang gõ.
+  function renderCmt() {
+    var c = $("cmtCard");
+    var item = cur && cur.id ? items[cur.id] : null;
+    if (!me || me.x || !item) { c.classList.add("hidden"); cmtKey = null; return; }
+    var open = cur.st === "open";
+    if (!open && !myCmt) { c.classList.add("hidden"); cmtKey = null; return; }
+    c.classList.remove("hidden");
+    var key = cur.id + "|" + open;
+    if (cmtKey !== key) {
+      cmtKey = key; cmtDirty = false;
+      c.innerHTML = '<b>Ghi ý kiến cho câu này</b><div class="muted small">Không bắt buộc, tối đa 200 ký tự. Ý kiến có thể hiện trên màn chiếu, không kèm tên.</div>' +
+        '<textarea id="cTxt" maxlength="200" style="min-height:70px" placeholder="Ví dụ: đề xuất sửa câu chữ, lý do không đồng ý…"' + (open ? "" : " disabled") + "></textarea>" +
+        '<div class="row">' + (open ? '<button type="button" class="btn sm" id="cSend">Gửi ý kiến</button>' : "") + '<span class="muted small" id="cCount"></span></div>' +
+        '<div id="cState" class="banner hidden"></div>';
+      $("cTxt").value = myCmt && myCmt.t ? myCmt.t : "";
+      $("cTxt").oninput = function () { cmtDirty = true; cmtCount(); };
+      if ($("cSend")) $("cSend").onclick = sendCmt;
+    } else if (!cmtDirty && document.activeElement !== $("cTxt")) {
+      $("cTxt").value = myCmt && myCmt.t ? myCmt.t : "";
+    }
+    cmtCount();
+    var st = $("cState");
+    if (myCmt && myCmt.t) { st.className = "banner ok"; st.textContent = open ? "Đã gửi ý kiến. Sửa rồi gửi lại được cho đến khi Chủ trì đóng câu này." : "Đã gửi ý kiến cho câu này."; }
+    else st.className = "banner hidden";
+  }
+  function cmtCount() { if ($("cCount") && $("cTxt")) $("cCount").textContent = $("cTxt").value.length + "/200"; }
+  function sendCmt() {
+    if (cmtSending || !cur || cur.st !== "open") return;
+    var id = cur.id, t = $("cTxt").value.replace(/\s+/g, " ").trim().slice(0, 200);
+    var ref = R.child("cmt/" + id + "/" + uid);
+    cmtSending = true;
+    var p = t ? ref.set({ t: t, ts: firebase.database.ServerValue.TIMESTAMP }) : ref.remove();
+    p.then(function () { cmtDirty = false; }, function () {
+      var st = $("cState"); if (st) { st.className = "banner bad"; st.textContent = "Chưa gửi được. Có thể Chủ trì vừa đóng câu này."; }
+    }).then(function () { cmtSending = false; });
   }
 
   function sameSel(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); }

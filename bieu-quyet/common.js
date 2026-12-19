@@ -37,7 +37,7 @@
   var DEFAULT_ITEMS = [
     it("q01", "Chương trình và quy chế", "Đồng ý với chương trình và quy chế đại hội?", YN3, { el: "official", part: "Khai mạc" }),
     it("q02", "Quyền của Junior Gen12", "Junior Gen12 có quyền biểu quyết hay chỉ góp ý?", ["A. Có quyền biểu quyết", "B. Chỉ góp ý"], { el: "official", part: "Khai mạc" }),
-    it("nd1", "ND1. Logo CLB", "Có đổi logo không? Có thêm dòng “Since 2015” vào chuôi kim không?", ["A. Giữ nguyên, không thêm", "B. Giữ nguyên và thêm “Since 2015”", "C. Thiết kế lại logo"], { part: "Phần A · Nhận diện" }),
+    it("nd1", "ND1. Logo CLB", "Có đổi logo CLB, thêm dòng “Since 2015” vào chuôi kim không?", ["Đồng ý", "Không đồng ý", "Ý kiến khác"], { part: "Phần A · Nhận diện", note: "Câu hỏi lấy ý kiến ngay trong buổi, không có phiếu in. Chủ trì sửa câu chữ tại chỗ bằng nút Sửa nội dung." }),
     it("nd2", "ND2. 6 giá trị cốt lõi", "Bạn đồng ý với 6 giá trị cốt lõi đã chốt?", ["Đồng ý", "Không đồng ý", "Đồng ý nhưng góp ý câu chữ"], { part: "Phần A · Nhận diện", note: "Chuyên nghiệp, Trách nhiệm, Biết ơn, Bản lĩnh, Đồng hành, Liêm chính. Đây là giá trị chung của cả CLB, không riêng nhà nào." }),
     it("nd3", "ND3. Câu chuyện CLB", "Lấy “Đón nhận – Trưởng thành – Trao lại” làm câu chuyện chính thức, gắn với Junior, Senior, Master?", ["Đồng ý", "Không đồng ý", "Đồng ý nhưng sửa câu chữ"], { part: "Phần A · Nhận diện" }),
     it("nd4a", "ND4. Mascot nhà Thanh Long", "Thông qua mascot 3 cấp của nhà Thanh Long?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
@@ -47,8 +47,8 @@
     it("nd4e", "ND4. Mascot nhà Kỳ Lân", "Thông qua mascot 3 cấp của nhà Kỳ Lân?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
     it("nd4f", "ND4. Mascot nhà Song Ngư", "Thông qua mascot 3 cấp của nhà Song Ngư?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
     it("nd4g", "ND4. Bộ 7 quy tắc dùng mascot", "Thông qua bộ 7 quy tắc dùng mascot?", YN3, { part: "Phần A · Nhận diện" }),
-    it("nd5", "ND5. Bộ nhận diện CLB", "Thông qua bộ nhận diện: logo, bảng màu, font chữ và các mẫu ứng dụng?", YN3, { part: "Phần A · Nhận diện" }),
-    it("nd5m", "ND5. Cách dùng bảng màu", "Dùng ba bộ màu theo mục đích, hay chọn một bộ làm màu chính?", ["A. Dùng cả ba bộ theo mục đích", "B. Chọn một bộ chính, hai bộ phụ"], { part: "Phần A · Nhận diện" }),
+    it("nd5a", "ND5a. Font và bộ màu chung", "Bạn đồng ý dùng font và bộ màu chung này?", YN3, { part: "Phần A · Nhận diện", note: "Dùng chung font Be Vietnam Pro và bộ màu của CLB như trên webapp CLB cho mọi sản phẩm." }),
+    it("nd5b", "ND5b. Bộ mẫu nhận diện cần làm thêm", "CLB cần làm thêm những mẫu nào?", ["Mẫu bài đăng Facebook", "Mẫu slide trình bày", "Mẫu poster sự kiện", "Mẫu giấy chứng nhận", "Chưa cần làm thêm"], { max: 5, part: "Phần A · Nhận diện", note: "Được chọn nhiều ô." }),
     it("nd6a", "ND6a. Tiêu chuẩn Senior", "Bạn đồng ý với tiêu chuẩn Senior?", YN3, { part: "Phần B · Nội quy" }),
     it("nd6b", "ND6b. Cách làm việc của Ban cố vấn", "Bạn đồng ý với cách làm việc của Ban cố vấn?", YN3, { part: "Phần B · Nội quy" }),
     it("nd6c", "ND6c. Hủy tư cách thành viên", "Bạn đồng ý với các trường hợp và quy trình hủy tư cách?", YN3, { part: "Phần B · Nội quy" }),
@@ -61,8 +61,7 @@
     it("nd6i", "ND6i. Bảo lưu tư cách thành viên", "Bạn đồng ý với quy định bảo lưu tư cách thành viên?", YN3, { part: "Phần B · Nội quy", note: "Lý do chính đáng, tối đa 1 năm, mỗi người 1 lần; giữ cấp bậc, tạm dừng đóng quỹ." }),
     it("nd7", "ND7. Xin nghỉ sinh hoạt", "Bạn đồng ý với quy định xin nghỉ?", YN3, { part: "Phần B · Nội quy" }),
     it("nd8", "ND8. Minh chứng khi xin nghỉ", "Khi nào cần minh chứng?", ["A. Chỉ khi nghỉ đột xuất hoặc dài hạn", "B. Mọi lần nghỉ đều cần"], { part: "Phần B · Nội quy" }),
-    it("nd9", "ND9. Kênh liên lạc, thông báo", "Chọn cách dùng kênh chính thức?", ["A. Facebook là kênh thông báo duy nhất", "B. Facebook thông báo, webapp cho sinh hoạt, Storehouse cho tài liệu, Discord trao đổi", "C. Khác"], { part: "Phần C · Vận hành", note: "CLB đang có: trang Facebook; webapp quản lý thành viên (điểm danh, xin nghỉ, hồ sơ năng lực); Storehouse lưu tài liệu trên Drive qua Apps Script; kênh Discord." }),
-    it("nd10", "ND10. Có lập web CLB không", "CLB có lập web riêng không?", ["A. Không, dùng các kênh hiện có", "B. Web giới thiệu gọn, dẫn vào các công cụ", "C. Web gộp với webapp thành viên"], { part: "Phần C · Vận hành", note: "Các công cụ đã chạy; web mới chỉ cần thêm phần giới thiệu CLB và lối vào các công cụ." })
+    it("nd10", "ND10. Có lập web CLB không", "CLB có lập web riêng không?", ["A. Không, dùng các kênh hiện có", "B. Web giới thiệu gọn, dẫn vào các công cụ", "C. Web gộp với webapp thành viên"], { part: "Phần C · Vận hành", note: "ND9 chỉ thông báo, không lấy ý kiến: Discord là kênh thông báo và liên lạc nội bộ chính thức; Facebook (và website nếu có) để thông tin thêm, quảng bá; Storehouse lưu trữ; app thành viên quản lý thành viên." })
   ];
 
   var CONCLUSIONS = {

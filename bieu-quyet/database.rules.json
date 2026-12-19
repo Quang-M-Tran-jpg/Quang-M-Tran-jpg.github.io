@@ -126,6 +126,9 @@
           },
           "$o": {
             ".validate": false
+          },
+          "hc": {
+            ".validate": "newData.isBoolean()"
           }
         },
         "members": {
@@ -209,6 +212,35 @@
             },
             "$o": {
               ".validate": false
+            }
+          }
+        },
+        "cmt": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "$item": {
+            ".write": "(auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)) && !newData.exists()",
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "(auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true) && !newData.exists()) || (auth != null && auth.uid === $uid && root.child('rooms').child($room).child('cur').child('id').val() === $item && root.child('rooms').child($room).child('cur').child('st').val() === 'open' && root.child('rooms').child($room).child('members').child(auth.uid).exists() && root.child('rooms').child($room).child('members').child(auth.uid).child('x').val() !== true)",
+              ".validate": "newData.hasChildren(['t', 'ts'])",
+              "t": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "ts": {
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "$o": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "cmtHide": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          ".write": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "$item": {
+            "$uid": {
+              ".validate": "newData.isBoolean()"
             }
           }
         }

@@ -5,7 +5,7 @@ Biểu quyết trên app là **lấy ý kiến thành viên**. App hiện số �
 ## Các file
 - `index.html`: trang điện thoại (thành viên quét QR, khai báo, biểu quyết).
 - `chu-tri.html`: trang Chủ trì, Thư ký và màn chiếu.
-- `common.js`: 28 câu hỏi mặc định lấy từ kế hoạch v2, cách đếm phiếu.
+- `common.js`: 27 câu hỏi mặc định lấy từ kế hoạch v2, cách đếm phiếu.
 - `database.rules.json`: luật bảo vệ dữ liệu, dán vào Firebase.
 - `mau-diem-danh.csv`: mẫu cột cho file điểm danh.
 - `config.js`: để trống là được.
@@ -22,7 +22,7 @@ Gói miễn phí của Firebase cho tối đa **100 thiết bị kết nối cù
 ## 2. Trước giờ họp
 1. Mở `chu-tri.html`, bấm **Tạo phòng mới**. Máy này là máy chủ trì chính.
 2. **Cài đặt**: điền tổng số thành viên có quyền biểu quyết (để tính túc số 2/3), kiểm tra mốc 2/3.
-3. **Sửa nội dung**: sửa câu chữ nếu kế hoạch thay đổi (ND2 đã ghi sẵn 6 giá trị cốt lõi đã chốt).
+3. **Sửa nội dung**: sửa câu chữ nếu kế hoạch thay đổi (các câu đã khớp phiếu in ngày 19/12).
 4. Nếu Thư ký muốn điều khiển bằng điện thoại: mở `chu-tri.html?p=<mã phòng>` trên điện thoại đó, gửi yêu cầu; trên máy chính vào **Cài đặt → Cho phép**.
 
 ## 3. Trong buổi họp
@@ -30,8 +30,10 @@ Gói miễn phí của Firebase cho tối đa **100 thiết bị kết nối cù
 2. **Sau khi điểm danh**: **Danh sách điểm danh** → dán bảng từ Excel (kể cả dòng tiêu đề) → Lưu. App đối chiếu và tô vàng người trùng tên hoặc không có trong danh sách. Vào **Người tham dự** để sửa vai trò hoặc bấm **Loại**.
 3. **Cài đặt → Số có mặt lấy theo**: chọn số quét QR, danh sách điểm danh, hoặc số Thư ký chốt. Bỏ chọn **Còn nhận khai báo mới** trước câu biểu quyết đầu tiên, để một người không khai hai lần.
 4. **Mỗi câu hỏi**: chọn câu ở cột trái → **Mở biểu quyết** → mọi người bấm trên điện thoại (đổi được đến khi đóng) → **Đóng biểu quyết** → **Hiện kết quả trên màn chiếu** → Chủ trì kết luận, Thư ký chọn loại kết luận, ghi chú, **Lưu kết luận**.
-5. Sau câu "Quyền của Junior Gen12": nếu đại hội chọn A, vào **Cài đặt** bật **Junior Gen12 được biểu quyết**.
-6. **Cuối buổi**: **Xuất file** lấy 3 file .csv cho biên bản (kết quả và kết luận, chi tiết ai chọn gì, người tham dự).
+5. **Ý kiến bằng chữ**: khi câu đang mở, mỗi người (kể cả Ban cố vấn, khách mời, Junior Gen12 chỉ góp ý) ghi được ý kiến tối đa 200 ký tự, sửa được đến khi đóng. Màn chiếu hiện 5 ý kiến mới nhất, không kèm tên. Trong khung **Ý kiến bằng chữ** của câu, bấm **Ẩn** để gỡ một ý kiến khỏi màn chiếu, hoặc **Ẩn tất cả ý kiến khỏi màn chiếu**.
+6. **ND1 Logo** hỏi ngay trong buổi: Chủ trì sửa câu chữ tại chỗ bằng **Sửa nội dung**, điện thoại thấy ngay. **ND9 Kênh liên lạc** chỉ thông báo, không có trên app.
+7. Sau câu "Quyền của Junior Gen12": nếu đại hội chọn A, vào **Cài đặt** bật **Junior Gen12 được biểu quyết**.
+8. **Cuối buổi**: **Xuất file** lấy 4 file .csv cho biên bản (kết quả và kết luận, chi tiết ai chọn gì, người tham dự, ý kiến bằng chữ).
 
 ## Chống phiếu trùng
 - Mỗi điện thoại một tài khoản ẩn danh; mỗi tài khoản một phiếu cho mỗi câu, bấm lại chỉ thay phiếu cũ.
