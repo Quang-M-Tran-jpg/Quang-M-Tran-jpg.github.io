@@ -39,14 +39,8 @@
     it("q02", "Quyền của Junior Gen12", "Junior Gen12 có quyền biểu quyết hay chỉ góp ý?", ["A. Có quyền biểu quyết", "B. Chỉ góp ý"], { el: "official", part: "Khai mạc" }),
     it("nd1", "ND1. Logo CLB", "Có đổi logo CLB, thêm dòng “Since 2015” vào chuôi kim không?", ["Đồng ý", "Không đồng ý", "Ý kiến khác"], { part: "Phần A · Nhận diện", note: "Câu hỏi lấy ý kiến ngay trong buổi, không có phiếu in. Chủ trì sửa câu chữ tại chỗ bằng nút Sửa nội dung." }),
     it("nd2", "ND2. 6 giá trị cốt lõi", "Bạn đồng ý với 6 giá trị cốt lõi đã chốt?", ["Đồng ý", "Không đồng ý", "Đồng ý nhưng góp ý câu chữ"], { part: "Phần A · Nhận diện", note: "Chuyên nghiệp, Trách nhiệm, Biết ơn, Bản lĩnh, Đồng hành, Liêm chính. Đây là giá trị chung của cả CLB, không riêng nhà nào." }),
-    it("nd3", "ND3. Câu chuyện CLB", "Lấy “Đón nhận – Trưởng thành – Trao lại” làm câu chuyện chính thức, gắn với Junior, Senior, Master?", ["Đồng ý", "Không đồng ý", "Đồng ý nhưng sửa câu chữ"], { part: "Phần A · Nhận diện" }),
-    it("nd4a", "ND4. Mascot nhà Thanh Long", "Thông qua mascot 3 cấp của nhà Thanh Long?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
-    it("nd4b", "ND4. Mascot nhà Chu Tước", "Thông qua mascot 3 cấp của nhà Chu Tước?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
-    it("nd4c", "ND4. Mascot nhà Bạch Hổ", "Thông qua mascot 3 cấp của nhà Bạch Hổ?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
-    it("nd4d", "ND4. Mascot nhà Huyền Vũ", "Thông qua mascot 3 cấp của nhà Huyền Vũ?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
-    it("nd4e", "ND4. Mascot nhà Kỳ Lân", "Thông qua mascot 3 cấp của nhà Kỳ Lân?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
-    it("nd4f", "ND4. Mascot nhà Song Ngư", "Thông qua mascot 3 cấp của nhà Song Ngư?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
-    it("nd4g", "ND4. Bộ 7 quy tắc dùng mascot", "Thông qua bộ 7 quy tắc dùng mascot?", YN3, { part: "Phần A · Nhận diện" }),
+    it("nd3", "ND3. Câu chuyện CLB", "Câu chuyện CLB là 3 từ: Đón nhận – Trưởng thành – Trao lại?", ["Đồng ý", "Không đồng ý", "Ý kiến khác"], { part: "Phần A · Nhận diện" }),
+    it("nd4", "ND4. Mascot 6 nhà (bổ sung tại buổi)", "Bạn đồng ý với mascot 6 nhà?", ["Đồng ý", "Không đồng ý", "Ý kiến khác"], { part: "Phần A · Nhận diện", note: "Câu giữ chỗ. Chủ trì sửa câu chữ tại buổi bằng nút Sửa nội dung." }),
     it("nd5a", "ND5a. Font và bộ màu chung", "Bạn đồng ý dùng font và bộ màu chung này?", YN3, { part: "Phần A · Nhận diện", note: "Dùng chung font Be Vietnam Pro và bộ màu của CLB như trên webapp CLB cho mọi sản phẩm." }),
     it("nd5b", "ND5b. Bộ mẫu nhận diện cần làm thêm", "CLB cần làm thêm những mẫu nào?", ["Mẫu bài đăng Facebook", "Mẫu slide trình bày", "Mẫu poster sự kiện", "Mẫu giấy chứng nhận", "Chưa cần làm thêm"], { max: 5, part: "Phần A · Nhận diện", note: "Được chọn nhiều ô." }),
     it("nd6a", "ND6a. Tiêu chuẩn Senior", "Bạn đồng ý với tiêu chuẩn Senior?", YN3, { part: "Phần B · Nội quy" }),
@@ -65,7 +59,7 @@
     it("nd6m", "ND6m. Quy chế: đại hội, kiến nghị và hiệu lực (Chương VIII–IX)", "Bạn đồng ý với Chương VIII–IX?", YN3, { part: "Phần B · Nội quy", note: "Đại hội lấy ý kiến, Ban cố vấn quyết định tập thể và nêu lý do khi khác đa số; kiến nghị xem xét lại trong 14 ngày; hiệu lực khi Ban cố vấn ký ban hành." }),
     it("nd7", "ND7. Xin nghỉ sinh hoạt", "Bạn đồng ý với quy định xin nghỉ?", YN3, { part: "Phần B · Nội quy" }),
     it("nd8", "ND8. Minh chứng khi xin nghỉ", "Khi nào cần minh chứng?", ["A. Chỉ khi nghỉ đột xuất hoặc dài hạn", "B. Mọi lần nghỉ đều cần"], { part: "Phần B · Nội quy" }),
-    it("nd10", "ND10. Có lập web CLB không", "CLB có lập web riêng không?", ["A. Không, dùng các kênh hiện có", "B. Web giới thiệu gọn, dẫn vào các công cụ", "C. Web gộp với webapp thành viên"], { part: "Phần C · Vận hành", note: "ND9 chỉ thông báo, không lấy ý kiến: Discord là kênh thông báo và liên lạc nội bộ chính thức; Facebook (và website nếu có) để thông tin thêm, quảng bá; Storehouse lưu trữ; app thành viên quản lý thành viên." })
+    it("nd10", "ND10. Có lập web CLB không", "CLB có lập web riêng không?", ["A. Không, dùng các kênh hiện có", "B. Web giới thiệu gọn, dẫn vào các công cụ", "C. Web gộp với webapp thành viên"], { part: "Phần C · Vận hành", note: "Nếu chọn B: trang tĩnh GitHub Pages miễn phí trên GitHub của BS Long; tên miền riêng để sau (trước đó dùng github.io), nếu mua thì chốt người đứng tên và gia hạn. ND9 chỉ thông báo: Discord là kênh chính thức." })
   ];
 
   var CONCLUSIONS = {
@@ -91,7 +85,8 @@
     cmtNames: true,        // màn chiếu hiện tên người kèm ý kiến
     dur: 0,                // hẹn giờ mỗi câu (giây), 0 = không hẹn giờ
     autoClose: true,       // tự đóng câu khi mọi người có mặt có quyền đã gửi
-    projDark: true         // màn chiếu dùng nền tối (Bộ 3 Ca trực đêm)
+    projDark: true,        // màn chiếu dùng nền tối (Bộ 3 Ca trực đêm)
+    confOpen: false        // đang mở bước Xác nhận kết quả đại hội
   };
 
   function norm(s) {
@@ -112,6 +107,7 @@
     }
     return out.sort(function (a, b) { return a.localeCompare(b, "vi"); });
   }
+  function hashStr(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + "-" + t.length.toString(36); }
   function remain(cur, off, nowMs) {
     if (!cur || cur.st !== "open" || typeof cur.end !== "number") return null;
     return cur.end - ((nowMs == null ? Date.now() : nowMs) + (off || 0));
@@ -350,7 +346,7 @@
     DEFAULT_META: DEFAULT_META, CONCLUSIONS: CONCLUSIONS, YN3: YN3,
     norm: norm, meta: meta, canVote: canVote, isMemberEligibleGeneral: isMemberEligibleGeneral,
     presence: presence, tally: tally, parseVote: parseVote, parseAttendance: parseAttendance,
-    reconcile: reconcile, toCSV: toCSV, pctText: pctText, remain: remain, fmtCd: fmtCd, notVoted: notVoted, houseIndex: houseIndex, roleFromText: roleFromText,
+    reconcile: reconcile, toCSV: toCSV, pctText: pctText, remain: remain, fmtCd: fmtCd, notVoted: notVoted, hashStr: hashStr, houseIndex: houseIndex, roleFromText: roleFromText,
     parseFirebaseConfig: parseFirebaseConfig, encodeCfg: encodeCfg, decodeCfg: decodeCfg, pickCfg: pickCfg
   };
   if (typeof module !== "undefined" && module.exports) module.exports = BQ;

@@ -7,7 +7,7 @@
 <title>Chủ trì · Biểu quyết Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=9">
 <style>
   body { min-height: 100vh; }
   .wrap { max-width: 1400px; margin: 0 auto; padding: 14px; }
@@ -72,6 +72,7 @@
   <button class="btn sm hidden" id="bAtt">Danh sách điểm danh</button>
   <button class="btn sm hidden" id="bItems">Sửa nội dung</button>
   <button class="btn sm hidden" id="bSet">Cài đặt</button>
+  <button class="btn sm hidden" id="bConf">Xác nhận kết quả</button>
   <button class="btn sm hidden" id="bExport">Xuất file</button>
 </div>
 
@@ -130,20 +131,20 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="config.js?v=6"></script>
-<script src="common.js?v=6"></script>
+<script src="config.js?v=9"></script>
+<script src="common.js?v=9"></script>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var esc = BQ.esc;
   var cfg, uid, db, R, room;
-  var S = { owner: null, hosts: {}, req: {}, meta: BQ.meta(), items: {}, cur: null, members: {}, votes: {}, concl: {}, snap: {}, att: [], cmt: {}, cmtHide: {} };
+  var S = { owner: null, hosts: {}, req: {}, meta: BQ.meta(), items: {}, cur: null, members: {}, votes: {}, concl: {}, snap: {}, att: [], cmt: {}, cmtHide: {}, cf: {}, pub: null };
   var selId = null, showNames = false, projOn = false, offFns = [], tOff = 0, autoClosed = null;
   var draft = { id: null, k: "", note: "", dirty: false };
 
   function views(v) { ["vCfg", "vRoom", "vAsk", "vMain"].forEach(function (x) { $(x).classList.toggle("hidden", x !== v); }); }
-  function toolbar(on) { ["bQR", "bProj", "bPeople", "bAtt", "bItems", "bSet", "bExport"].forEach(function (b) { $(b).classList.toggle("hidden", !on); }); }
+  function toolbar(on) { ["bQR", "bProj", "bPeople", "bAtt", "bItems", "bSet", "bConf", "bExport"].forEach(function (b) { $(b).classList.toggle("hidden", !on); }); }
   function msg(el, t, kind) { $(el).textContent = t; $(el).className = "banner " + (kind || "bad"); $(el).classList.toggle("hidden", !t); }
 
   // ---------- Khởi động ----------
@@ -233,6 +234,8 @@
     on("snap", "snap");
     on("cmt", "cmt");
     on("cmtHide", "cmtHide");
+    on("cf", "cf");
+    on("pub", "pub", function (v) { return v; });
     on("req", "req");
     on("att", "att", function (v) { try { return v ? JSON.parse(v) : []; } catch (e) { return []; } });
   }
@@ -284,6 +287,8 @@
     $("sReg").textContent = (m.regOpen ? "Đang mở" : "Đã khoá") + " · " + (m.g12 ? "Gen12 biểu quyết" : "Gen12 chỉ góp ý");
     var nReq = Object.keys(S.req).filter(function (k) { return !S.hosts[k]; }).length;
     $("sRegS").innerHTML = nReq && isOwner() ? '<b style="color:var(--bad)">' + nReq + " máy xin quyền điều khiển (Cài đặt)</b>" : "Đổi ở Cài đặt";
+    if (S.meta.confOpen && isHost()) { var pb = buildPub(); if ((!S.pub || S.pub.v !== pb.v) && pubPending !== pb.v) { pubPending = pb.v; R.child("pub").set(pb); } }
+    $("bConf").textContent = S.meta.confOpen ? "Đóng xác nhận (" + cfValid().length + ")" : "Xác nhận kết quả";
     drawList(); drawPanel(); if (projOn) drawProj();
   }
 
@@ -480,6 +485,15 @@
     $("pFoot").textContent = foot;
     var url = phoneURL();
     if (url !== lastQR) { $("pQR").innerHTML = qrSVG(url) + '<div style="font-weight:700;margin-top:1vh;font-size:2.2vh">Quét để khai báo và biểu quyết</div>'; lastQR = url; }
+    if (m.confOpen) {
+      var att = attendees(), yes = cfValid(), stale = cfStale(), no = att.filter(function (u) { return !S.cf[u]; });
+      var hc = '<span class="pill open" style="font-size:2vh">Đang xác nhận</span><h1>Xác nhận kết quả đại hội</h1><p class="pq">Mỗi người bấm "Tôi xác nhận đã tham dự và nắm kết quả" trên điện thoại.</p>' +
+        '<div class="big">' + yes.length + '<span style="font-size:6vh;color:var(--mu)"> / ' + att.length + "</span></div>";
+      if (yes.length) hc += '<div style="font-size:2vh;margin-top:1.5vh"><b style="color:var(--mu)">Đã xác nhận (' + yes.length + "):</b> " + yes.map(nameChip).join("") + "</div>";
+      if (stale.length) hc += '<div style="font-size:2vh;margin-top:.8vh"><b style="color:var(--ac)">Cần xác nhận lại vì kết luận vừa sửa (' + stale.length + "):</b> " + stale.map(nameChip).join("") + "</div>";
+      if (no.length) hc += '<div style="font-size:2vh;margin-top:.8vh"><b style="color:var(--bad)">Chưa xác nhận (' + no.length + "):</b> " + no.map(nameChip).join("") + "</div>";
+      $("pMain").innerHTML = hc; return;
+    }
     var it = S.cur && S.items[S.cur.id];
     if (!it) { $("pMain").innerHTML = '<h1>Mời các thành viên quét mã QR để khai báo tham dự</h1><p class="pq">Điền họ tên, nhà, gen và vai trò. Câu hỏi biểu quyết sẽ hiện trên điện thoại khi Chủ trì mở.</p><div class="big">' + p.qrAll + '</div><div class="pq">người đã khai báo</div><div style="font-size:2.6vh;font-weight:700;color:var(--p2);letter-spacing:.04em">Đón nhận – Trưởng thành – Trao lại</div>'; return; }
     it.id = S.cur.id; it.opts = it.opts || [];
@@ -585,6 +599,28 @@
 
   // Cài đặt
   $("bSet").onclick = function () { drawSettings(); };
+  $("bConf").onclick = function () {
+    if (!S.meta.confOpen && S.cur && S.cur.st === "open") { alert("Đóng câu đang biểu quyết trước khi mở bước xác nhận."); return; }
+    if (!S.meta.confOpen && !confirm("Mở bước Xác nhận kết quả đại hội? Điện thoại sẽ hiện tóm tắt kết luận từng câu và nút xác nhận.")) return;
+    R.child("meta/confOpen").set(!S.meta.confOpen);
+  };
+  var pubPending = null;
+  // Bản tóm tắt để thành viên đọc lại trước khi xác nhận; đổi kết luận thì đổi mã bản (v), xác nhận cũ thành "cần xác nhận lại".
+  function buildPub() {
+    var arr = [];
+    itemList().forEach(function (it) {
+      var t = result(it), c = S.concl[it.id] || {};
+      if (!t.voters && !c.k && !c.note) return;
+      arr.push({ t: it.title, q: it.q, n: t.voters, dn: t.denom || 0,
+        r: t.rows.map(function (x) { return x.label + ": " + x.count + (t.denom ? " (" + BQ.pctText(x.pct) + ")" : ""); }).join(" · "),
+        k: BQ.CONCLUSIONS[c.k] || "", note: c.note || "" });
+    });
+    var d = JSON.stringify(arr);
+    return { v: BQ.hashStr(d), d: d };
+  }
+  function cfValid() { var v = S.pub && S.pub.v; return attendees().filter(function (u) { return S.cf[u] && S.cf[u].v === v; }); }
+  function cfStale() { var v = S.pub && S.pub.v; return attendees().filter(function (u) { return S.cf[u] && S.cf[u].v !== v; }); }
+  function attendees() { return Object.keys(S.members).filter(function (u) { return S.members[u] && !S.members[u].x; }).sort(byName); }
   function drawSettings() {
     var m = S.meta;
     function num(id, v, lab, w) { return '<div style="' + (w ? "width:" + w : "") + '"><label class="f" for="' + id + '">' + lab + '</label><input type="number" id="' + id + '" value="' + v + '"></div>'; }
@@ -704,7 +740,8 @@
       '<button class="btn alt block" id="x2">Chi tiết ai chọn gì (.csv)</button>' +
       '<button class="btn alt block" id="x3">Danh sách người đã quét QR (.csv)</button>' +
       '<button class="btn alt block" id="x4">Ý kiến bằng chữ (.csv)</button>' +
-      '<p class="muted small">File .csv mở bằng Excel hoặc Google Sheets. Dữ liệu cá nhân nằm trong file 2, 3 và 4, chỉ lưu ở máy Ban tổ chức.</p></div>');
+      '<button class="btn alt block" id="x5">Danh sách xác nhận kết quả (.csv)</button>' +
+      '<p class="muted small">File .csv mở bằng Excel hoặc Google Sheets. Dữ liệu cá nhân nằm trong file 2 đến 5, chỉ lưu ở máy Ban tổ chức.</p></div>');
     var stamp = room + "-" + new Date().toISOString().slice(0, 10);
     $("x1").onclick = function () {
       var rows = [["Thứ tự", "Nội dung", "Câu hỏi", "Lựa chọn", "Số ý kiến", "Tỉ lệ", "Đạt mốc " + fracText(S.meta.pNum, S.meta.pDen) + " (tham khảo)", "Số đã gửi", "Mẫu số (có mặt có quyền)", "Kết luận Chủ trì và BCV", "Ghi chú kết luận", "Giờ đóng"]];
@@ -744,6 +781,14 @@
         });
       });
       download("y-kien-" + stamp + ".csv", BQ.toCSV(rows));
+    };
+    $("x5").onclick = function () {
+      var rows = [["STT", "Họ tên", "Nhà", "Gen", "Vai trò", "Mã thành viên", "Đã xác nhận", "Giờ xác nhận"]];
+      attendees().forEach(function (u, k) {
+        var x = S.members[u], c = S.cf[u];
+        rows.push([k + 1, x.n, (BQ.HOUSES[x.h] || {}).name || "", x.g, (BQ.ROLES[x.r] || {}).name || "", x.id || "", !c ? "Chưa" : (S.pub && c.v === S.pub.v) ? "Có" : "Cần xác nhận lại (kết luận đã sửa)", c ? hhmm(c.ts) : ""]);
+      });
+      download("xac-nhan-" + stamp + ".csv", BQ.toCSV(rows));
     };
   };
 })();

@@ -7,11 +7,13 @@
 <title>Biểu quyết · Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=9">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
   #who { font-size: .9rem; }
   h2 { margin: 2px 0 6px; font-size: 1.2rem; }
+  .cfi { border-top: 1px solid var(--line); padding-top: 10px; }
+  .cfi > * + * { margin-top: 3px; }
   .q { font-size: 1.05rem; margin: 0 0 14px; }
 </style>
 </head>
@@ -42,6 +44,7 @@
   <!-- Đã khai báo -->
   <section id="vMain" class="hidden stack">
     <div class="card row" id="who"></div>
+    <div class="card stack hidden" id="confCard"></div>
     <div class="card stack" id="ballot"></div>
     <div class="card stack hidden" id="cmtCard"></div>
   </section>
@@ -50,8 +53,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=6"></script>
-<script src="common.js?v=6"></script>
+<script src="config.js?v=9"></script>
+<script src="common.js?v=9"></script>
 <script>
 (function () {
   "use strict";
@@ -60,7 +63,7 @@
   var room = BQ.qs("p");
   var uid, db, R;
   var meta = BQ.meta(), items = {}, cur = null, me = undefined, myVote = null, sel = [], house = -1, sending = false;
-  var tOff = 0, wasExpired = false;
+  var tOff = 0, wasExpired = false, concl = {}, myCf = null, cfSending = false, pub = null;
   var myCmt = null, unCmt = null, cmtKey = null, cmtDirty = false, cmtSending = false;
   var unVote = null;
 
@@ -118,6 +121,8 @@
       render();
     });
     R.child("members/" + uid).on("value", function (s) { me = s.val(); render(); }, function () { me = null; render(); });
+    R.child("pub").on("value", function (s) { pub = s.val(); renderConf(); });
+    R.child("cf/" + uid).on("value", function (s) { myCf = s.val(); renderConf(); }, function () {});
   }
 
   $("vReg").addEventListener("submit", function (e) {
@@ -141,7 +146,7 @@
   });
 
   function render() {
-    renderCmt();
+    renderCmt(); renderConf();
     if (me === undefined) return;
     if (!me) { show(meta.regOpen === false ? "vClosed" : "vReg"); return; }
     if (me.x) { show("vMain"); $("who").innerHTML = '<div class="banner warn" style="width:100%">Thư ký đã gỡ khai báo này. Anh/chị liên hệ bàn điểm danh.</div>'; $("ballot").innerHTML = ""; return; }
@@ -211,7 +216,7 @@
   function renderCmt() {
     var c = $("cmtCard");
     var item = cur && cur.id ? items[cur.id] : null;
-    if (!me || me.x || !item) { c.classList.add("hidden"); cmtKey = null; return; }
+    if (!me || me.x || !item || meta.confOpen) { c.classList.add("hidden"); cmtKey = null; return; }
     var rem = BQ.remain(cur, tOff), open = cur.st === "open" && !(rem !== null && rem <= 0);
     if (!open && !myCmt) { c.classList.add("hidden"); cmtKey = null; return; }
     c.classList.remove("hidden");
@@ -232,6 +237,55 @@
     var st = $("cState");
     if (myCmt && myCmt.t) { st.className = "banner ok"; st.textContent = open ? "Đã gửi ý kiến. Sửa rồi gửi lại được cho đến khi Chủ trì đóng câu này." : "Đã gửi ý kiến cho câu này."; }
     else st.className = "banner hidden";
+  }
+  // Bước cuối: đọc lại toàn bộ nội dung rồi xác nhận đã tham dự và nắm kết quả.
+  var confKey = null, seenEnd = false, cfObs = null;
+  function renderConf() {
+    var c = $("confCard"), on = !!(me && !me.x && meta.confOpen);
+    $("ballot").classList.toggle("hidden", on);
+    if (on) $("cmtCard").classList.add("hidden");
+    if (!on) { c.classList.add("hidden"); confKey = null; return; }
+    c.classList.remove("hidden");
+    var v = pub && pub.v, okNow = myCf && myCf.v === v;
+    var key = (v || "") + "|" + (myCf ? myCf.v + myCf.ts : "");
+    if (key === confKey) return;
+    if (!confKey || confKey.split("|")[0] !== (v || "")) seenEnd = false;
+    confKey = key;
+    if (!v) { c.innerHTML = '<h2>Xác nhận kết quả đại hội</h2><div class="muted">Đang tải nội dung…</div>'; return; }
+    var arr = []; try { arr = JSON.parse(pub.d) || []; } catch (e) {}
+    var h = '<h2>Xác nhận kết quả đại hội</h2><div class="muted small">Đọc hết các nội dung dưới đây rồi mới xác nhận. Kết luận cuối do Chủ trì và Ban cố vấn đưa ra sau khi lấy ý kiến.</div>';
+    if (myCf && !okNow) h += '<div class="banner warn">Kết luận vừa được sửa sau khi anh/chị xác nhận. Anh/chị đọc lại và xác nhận lại.</div>';
+    arr.forEach(function (x, k) {
+      h += '<div class="cfi"><div class="muted small">' + (k + 1) + "/" + arr.length + "</div><b>" + esc(x.t) + "</b>" +
+        '<div class="small">' + esc(x.q) + "</div>" +
+        '<div class="small"><span class="muted">Ý kiến thành viên (' + x.n + (x.dn ? "/" + x.dn : "") + "):</span> " + esc(x.r || "Chưa lấy ý kiến") + "</div>" +
+        '<div><span class="muted small">Kết luận:</span> <b>' + esc(x.k || "Chưa ghi kết luận") + "</b></div>" +
+        (x.note ? '<div class="small">' + esc(x.note) + "</div>" : "") + "</div>";
+    });
+    if (!arr.length) h += '<div class="muted">Chưa có nội dung nào được lấy ý kiến.</div>';
+    h += '<div id="cfEnd"></div>';
+    if (okNow) h += '<div class="banner ok">' + esc(me.n) + " đã xác nhận lúc " + new Date(myCf.ts).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + ".</div>";
+    else h += '<label class="row" id="cfReadL" style="opacity:.5"><input type="checkbox" id="cfRead" disabled> <span>Tôi đã đọc toàn bộ nội dung trên</span></label>' +
+      '<button type="button" class="btn block" id="cfBtn" disabled>Tôi xác nhận đã tham dự và nắm kết quả</button>' +
+      '<div class="muted small" id="cfHint">Cuộn xuống hết nội dung để bật ô xác nhận. Xác nhận dưới tên ' + esc(me.n) + ", ghi kèm thời điểm bấm.</div>";
+    h += '<div id="cfErr" class="banner bad hidden"></div>';
+    c.innerHTML = h;
+    if (okNow) return;
+    function reached() {
+      seenEnd = true;
+      if ($("cfRead")) { $("cfRead").disabled = false; $("cfReadL").style.opacity = 1; }
+      if ($("cfHint")) $("cfHint").textContent = "Xác nhận dưới tên " + me.n + ", ghi kèm thời điểm bấm.";
+    }
+    if (cfObs) { cfObs.disconnect(); cfObs = null; }
+    if (seenEnd || !window.IntersectionObserver) reached();
+    else { cfObs = new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) { reached(); cfObs.disconnect(); cfObs = null; } }); cfObs.observe($("cfEnd")); }
+    $("cfRead").onchange = function () { $("cfBtn").disabled = !$("cfRead").checked; };
+    $("cfBtn").onclick = function () {
+      if (cfSending || !$("cfRead").checked) return; cfSending = true; $("cfBtn").disabled = true;
+      R.child("cf/" + uid).set({ ts: firebase.database.ServerValue.TIMESTAMP, v: v }).catch(function () {
+        $("cfErr").textContent = "Chưa gửi được. Có thể Chủ trì vừa đóng bước xác nhận."; $("cfErr").classList.remove("hidden"); if ($("cfBtn")) $("cfBtn").disabled = false;
+      }).then(function () { cfSending = false; });
+    };
   }
   function cmtCount() { if ($("cCount") && $("cTxt")) $("cCount").textContent = $("cTxt").value.length + "/200"; }
   function sendCmt() {

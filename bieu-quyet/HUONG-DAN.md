@@ -5,7 +5,7 @@ Biểu quyết trên app là **lấy ý kiến thành viên**. App hiện số �
 ## Các file
 - `index.html`: trang điện thoại (thành viên quét QR, khai báo, biểu quyết).
 - `chu-tri.html`: trang Chủ trì, Thư ký và màn chiếu.
-- `common.js`: 31 câu hỏi mặc định lấy từ kế hoạch v2, cách đếm phiếu.
+- `common.js`: 25 câu hỏi mặc định lấy từ kế hoạch v2, cách đếm phiếu.
 - `database.rules.json`: luật bảo vệ dữ liệu, dán vào Firebase.
 - `mau-diem-danh.csv`: mẫu cột cho file điểm danh.
 - `config.js`: để trống là được.
@@ -33,7 +33,8 @@ Gói miễn phí của Firebase cho tối đa **100 thiết bị kết nối cù
 5. **Ý kiến bằng chữ**: khi câu đang mở, mỗi người (kể cả Ban cố vấn, khách mời, Junior Gen12 chỉ góp ý) ghi được ý kiến tối đa 200 ký tự, sửa được đến khi đóng. Màn chiếu hiện 5 ý kiến mới nhất, kèm tên (đổi trong Cài đặt). Trong khung **Ý kiến bằng chữ** của câu, bấm **Ẩn** để gỡ một ý kiến khỏi màn chiếu, hoặc **Ẩn tất cả ý kiến khỏi màn chiếu**.
 6. **ND1 Logo** hỏi ngay trong buổi: Chủ trì sửa câu chữ tại chỗ bằng **Sửa nội dung**, điện thoại thấy ngay. **ND9 Kênh liên lạc** chỉ thông báo, không có trên app.
 7. Sau câu "Quyền của Junior Gen12": nếu đại hội chọn A, vào **Cài đặt** bật **Junior Gen12 được biểu quyết**.
-8. **Cuối buổi**: **Xuất file** lấy 4 file .csv cho biên bản (kết quả và kết luận, chi tiết ai chọn gì, người tham dự, ý kiến bằng chữ).
+8. **Xác nhận kết quả** (sau câu cuối): bấm **Xác nhận kết quả** trên thanh công cụ. Điện thoại hiện toàn bộ nội dung: từng câu, câu hỏi, tỉ lệ ý kiến, kết luận và ghi chú của Chủ trì và Ban cố vấn. Thành viên cuộn hết, tích **Tôi đã đọc toàn bộ nội dung trên**, rồi bấm **Tôi xác nhận đã tham dự và nắm kết quả** (ghi tên và giờ). Màn chiếu hiện số đã xác nhận và tên. Nếu Chủ trì sửa kết luận lúc này, ai đã xác nhận sẽ được báo xác nhận lại. Ban chủ nhiệm và Ban cố vấn ký tay trên biên bản.
+9. **Cuối buổi**: **Xuất file** lấy 5 file .csv cho biên bản (kết quả và kết luận, chi tiết ai chọn gì, người tham dự, ý kiến bằng chữ, danh sách xác nhận).
 
 ## Chống phiếu trùng
 - Mỗi điện thoại một tài khoản ẩn danh; mỗi tài khoản một phiếu cho mỗi câu, bấm lại chỉ thay phiếu cũ.
