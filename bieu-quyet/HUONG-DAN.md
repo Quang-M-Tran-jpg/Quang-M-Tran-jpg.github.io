@@ -47,4 +47,4 @@ Người vận hành trang chủ trì là 1 thành viên Ban cố vấn, dùng m
 Dùng Firebase Emulator, mở trang với `?emu=127.0.0.1`.
 
 ## Logo
-Logo nằm ở file `logo.png` trong thư mục bieu-quyet (nền trong, nét trắng; app đặt trên nền tròn màu logo #384E41). Khi có logo gốc, thay file này bằng file mới cùng tên rồi tải trang lại.
+Logo là file `logo.png` trong thư mục bieu-quyet (logo gốc của CLB, 512 px, nền trong). App đặt logo trên nền tròn trắng để nét đen và chữ xanh vẫn rõ khi màn chiếu nền tối. Muốn đổi logo thì thay file này bằng file mới cùng tên rồi tải lại trang.
