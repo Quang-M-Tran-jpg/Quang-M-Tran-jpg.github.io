@@ -7,7 +7,7 @@
 <title>Chủ trì · Biểu quyết Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
   body { min-height: 100vh; }
   .wrap { max-width: 1400px; margin: 0 auto; padding: 14px; }
@@ -130,8 +130,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="config.js?v=3"></script>
-<script src="common.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="common.js?v=4"></script>
 <script>
 (function () {
   "use strict";
@@ -398,7 +398,7 @@
     var rows = cmtRows(id), shown = rows.filter(function (r) { return !r.hid; }).length;
     var h = '<div style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>Ý kiến bằng chữ (' + rows.length + ")</b>";
     if (isCur) h += '<button class="btn ghost sm" id="aCmtAll">' + (S.cur.hc ? "Hiện ý kiến trên màn chiếu" : "Ẩn tất cả ý kiến khỏi màn chiếu") + "</button>";
-    h += '</div><div class="muted small">Màn chiếu hiện ' + (isCur && S.cur.hc ? "không ý kiến nào (đang ẩn tất cả)" : shown + " ý kiến chưa ẩn, không kèm tên") + ".</div>";
+    h += '</div><div class="muted small">Màn chiếu hiện ' + (isCur && S.cur.hc ? "không ý kiến nào (đang ẩn tất cả)" : shown + " ý kiến chưa ẩn, " + (S.meta.cmtNames ? "kèm tên" : "không kèm tên")) + ".</div>";
     if (!rows.length) return h + '<div class="muted small" style="margin-top:6px">Chưa có ý kiến.</div></div>';
     h += '<div class="cmts">';
     rows.forEach(function (r) {
@@ -469,13 +469,17 @@
       h += '<div class="big">' + t.voters + '<span style="font-size:6vh;color:var(--mu)"> / ' + (open ? pres(it).present : t.denom) + '</span></div><div class="pq">' + (open ? "đã gửi ý kiến. Mỗi người một phiếu, đổi được cho đến khi đóng." : "đã gửi ý kiến.") + "</div>";
       h += '<div style="font-size:2.6vh">' + it.opts.map(function (o) { return "• " + esc(o); }).join("<br>") + "</div>";
     }
-    if (m.showVoters) {
+    if (m.showChoices) {
+      var vc = S.votes[it.id] || {}, by = it.opts.map(function () { return []; });
+      Object.keys(vc).forEach(function (u) { var mb = S.members[u]; if (!mb || !BQ.canVote(mb, it, m)) return; BQ.parseVote(vc[u]).forEach(function (i) { if (by[i]) by[i].push(mb.n || "?"); }); });
+      if (by.some(function (x) { return x.length; })) h += '<div style="margin-top:2vh;font-size:2vh;color:var(--mu);display:flex;flex-direction:column;gap:.6vh">' + by.map(function (x, i) { return x.length ? "<div><b>" + esc(it.opts[i]) + " (" + x.length + "):</b> " + x.sort(function (a, b) { return a.localeCompare(b, "vi"); }).map(esc).join(", ") + "</div>" : ""; }).join("") + "</div>";
+    } else if (m.showVoters) {
       var vv = S.votes[it.id] || {}, names = Object.keys(vv).filter(function (u) { return S.members[u] && BQ.canVote(S.members[u], it, m); }).map(function (u) { return S.members[u].n || "?"; }).sort(function (a, b) { return a.localeCompare(b, "vi"); });
       if (names.length) h += '<div style="margin-top:2vh;font-size:2.1vh;color:var(--mu)"><b>Đã gửi (' + names.length + "):</b> " + names.map(esc).join(", ") + "</div>";
     }
     if (!S.cur.hc) {
       var vis = cmtRows(it.id).filter(function (r) { return !r.hid; });
-      if (vis.length) h += '<div class="pcm"><div style="font-size:2.4vh;font-weight:700;color:var(--mu)">Ý kiến thành viên (' + vis.length + ")</div>" + vis.slice(0, 5).map(function (r) { return '<div class="pc">' + esc(r.t) + "</div>"; }).join("") + (vis.length > 5 ? '<div style="font-size:2vh;color:var(--mu)">và ' + (vis.length - 5) + " ý kiến khác</div>" : "") + "</div>";
+      if (vis.length) h += '<div class="pcm"><div style="font-size:2.4vh;font-weight:700;color:var(--mu)">Ý kiến thành viên (' + vis.length + ")</div>" + vis.slice(0, 5).map(function (r) { return '<div class="pc">' + (m.cmtNames ? "<b>" + esc(r.mb.n || "?") + ":</b> " : "") + esc(r.t) + "</div>"; }).join("") + (vis.length > 5 ? '<div style="font-size:2vh;color:var(--mu)">và ' + (vis.length - 5) + " ý kiến khác</div>" : "") + "</div>";
     }
     $("pMain").innerHTML = h;
   }
@@ -566,7 +570,9 @@
       '<label class="row"><input type="checkbox" id="sR"' + (m.regOpen ? " checked" : "") + '> <span><b>Còn nhận khai báo mới</b> (nên khoá trước câu biểu quyết đầu tiên để tránh một người khai hai lần)</span></label>' +
       num("sDur", m.dur, "Thời gian mỗi câu (giây). 0 = không giới hạn, Chủ trì tự đóng") +
       '<label class="row"><input type="checkbox" id="sL"' + (m.liveResults ? " checked" : "") + '> <span>Màn chiếu hiện tỉ lệ % ngay khi đang biểu quyết</span></label>' +
-      '<label class="row"><input type="checkbox" id="sV"' + (m.showVoters ? " checked" : "") + '> <span>Màn chiếu hiện tên người đã gửi (không hiện họ chọn gì)</span></label>' +
+      '<label class="row"><input type="checkbox" id="sV"' + (m.showVoters ? " checked" : "") + '> <span>Màn chiếu hiện tên người đã gửi</span></label>' +
+      '<label class="row"><input type="checkbox" id="sCh"' + (m.showChoices ? " checked" : "") + '> <span><b>Công khai ai chọn gì</b> trên màn chiếu (tên hiện dưới từng lựa chọn)</span></label>' +
+      '<label class="row"><input type="checkbox" id="sCn"' + (m.cmtNames ? " checked" : "") + '> <span><b>Công khai tên người ghi ý kiến</b> trên màn chiếu</span></label>' +
       '<div class="row"><button class="btn" id="sSave">Lưu cài đặt</button><span id="sMsg" class="muted small"></span></div>';
     if (isOwner()) {
       var reqs = Object.keys(S.req);
@@ -587,7 +593,7 @@
         title: $("sT").value.trim().slice(0, 80) || BQ.DEFAULT_META.title,
         totalEligible: n("sTot", 0, 2000), qNum: n("sQn", 1, 100), qDen: n("sQd", 1, 100), pNum: n("sPn", 1, 100), pDen: n("sPd", 1, 100),
         basis: $("sB").value, presentSrc: $("sSrc").value, presentManual: n("sMan", 0, 2000),
-        g12: $("sG").checked, regOpen: $("sR").checked, liveResults: $("sL").checked, showVoters: $("sV").checked, dur: n("sDur", 0, 1800)
+        g12: $("sG").checked, regOpen: $("sR").checked, liveResults: $("sL").checked, showVoters: $("sV").checked, showChoices: $("sCh").checked, cmtNames: $("sCn").checked, dur: n("sDur", 0, 1800)
       };
       R.child("meta").set(nm).then(function () { if ($("sMsg")) $("sMsg").textContent = "Đã lưu."; }, function (e) { if ($("sMsg")) $("sMsg").textContent = "Chưa lưu được (" + (e && e.code || e) + ")."; else alert("Chưa lưu được cài đặt."); });
     };

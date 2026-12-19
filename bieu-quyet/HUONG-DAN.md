@@ -5,7 +5,7 @@ Biểu quyết trên app là **lấy ý kiến thành viên**. App hiện số �
 ## Các file
 - `index.html`: trang điện thoại (thành viên quét QR, khai báo, biểu quyết).
 - `chu-tri.html`: trang Chủ trì, Thư ký và màn chiếu.
-- `common.js`: 27 câu hỏi mặc định lấy từ kế hoạch v2, cách đếm phiếu.
+- `common.js`: 31 câu hỏi mặc định lấy từ kế hoạch v2, cách đếm phiếu.
 - `database.rules.json`: luật bảo vệ dữ liệu, dán vào Firebase.
 - `mau-diem-danh.csv`: mẫu cột cho file điểm danh.
 - `config.js`: để trống là được.
@@ -29,8 +29,8 @@ Gói miễn phí của Firebase cho tối đa **100 thiết bị kết nối cù
 1. **13:30**: bấm **Trình chiếu**, màn chiếu hiện mã QR. Mỗi người quét bằng điện thoại của mình, khai họ tên, nhà, gen, vai trò.
 2. **Sau khi điểm danh**: **Danh sách điểm danh** → dán bảng từ Excel (kể cả dòng tiêu đề) → Lưu. App đối chiếu và tô vàng người trùng tên hoặc không có trong danh sách. Vào **Người tham dự** để sửa vai trò hoặc bấm **Loại**.
 3. **Cài đặt → Số có mặt lấy theo**: chọn số quét QR, danh sách điểm danh, hoặc số Thư ký chốt. Bỏ chọn **Còn nhận khai báo mới** trước câu biểu quyết đầu tiên, để một người không khai hai lần.
-4. **Mỗi câu hỏi** (giải quyết từng câu một): chọn câu ở cột trái → **Mở biểu quyết**. Điện thoại và màn chiếu đếm ngược theo **Cài đặt → Thời gian mỗi câu** (mặc định 60 giây); bấm **+30 giây** nếu cần thêm, hoặc **Bỏ giới hạn giờ**. Hết giờ app tự đóng câu và dừng nhận phiếu, câu sau chỉ bắt đầu khi Chủ trì bấm mở. Màn chiếu hiện câu hỏi, tỉ lệ % cập nhật ngay, tên người đã gửi (không hiện họ chọn gì) và ý kiến bằng chữ. Chủ trì kết luận, Thư ký chọn loại kết luận, ghi chú, **Lưu kết luận**.
-5. **Ý kiến bằng chữ**: khi câu đang mở, mỗi người (kể cả Ban cố vấn, khách mời, Junior Gen12 chỉ góp ý) ghi được ý kiến tối đa 200 ký tự, sửa được đến khi đóng. Màn chiếu hiện 5 ý kiến mới nhất, không kèm tên. Trong khung **Ý kiến bằng chữ** của câu, bấm **Ẩn** để gỡ một ý kiến khỏi màn chiếu, hoặc **Ẩn tất cả ý kiến khỏi màn chiếu**.
+4. **Mỗi câu hỏi** (giải quyết từng câu một): chọn câu ở cột trái → **Mở biểu quyết**. Điện thoại và màn chiếu đếm ngược theo **Cài đặt → Thời gian mỗi câu** (mặc định 60 giây); bấm **+30 giây** nếu cần thêm, hoặc **Bỏ giới hạn giờ**. Hết giờ app tự đóng câu và dừng nhận phiếu, câu sau chỉ bắt đầu khi Chủ trì bấm mở. Màn chiếu hiện câu hỏi, tỉ lệ % cập nhật ngay, ai chọn gì (tên dưới từng lựa chọn) và ý kiến kèm tên, đúng tinh thần lấy ý kiến công khai. Muốn ẩn tên thì vào **Cài đặt**, bỏ chọn **Công khai ai chọn gì** hoặc **Công khai tên người ghi ý kiến**. Chủ trì kết luận, Thư ký chọn loại kết luận, ghi chú, **Lưu kết luận**.
+5. **Ý kiến bằng chữ**: khi câu đang mở, mỗi người (kể cả Ban cố vấn, khách mời, Junior Gen12 chỉ góp ý) ghi được ý kiến tối đa 200 ký tự, sửa được đến khi đóng. Màn chiếu hiện 5 ý kiến mới nhất, kèm tên (đổi trong Cài đặt). Trong khung **Ý kiến bằng chữ** của câu, bấm **Ẩn** để gỡ một ý kiến khỏi màn chiếu, hoặc **Ẩn tất cả ý kiến khỏi màn chiếu**.
 6. **ND1 Logo** hỏi ngay trong buổi: Chủ trì sửa câu chữ tại chỗ bằng **Sửa nội dung**, điện thoại thấy ngay. **ND9 Kênh liên lạc** chỉ thông báo, không có trên app.
 7. Sau câu "Quyền của Junior Gen12": nếu đại hội chọn A, vào **Cài đặt** bật **Junior Gen12 được biểu quyết**.
 8. **Cuối buổi**: **Xuất file** lấy 4 file .csv cho biên bản (kết quả và kết luận, chi tiết ai chọn gì, người tham dự, ý kiến bằng chữ).

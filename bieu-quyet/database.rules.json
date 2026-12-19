@@ -77,6 +77,12 @@
           },
           "showVoters": {
             ".validate": "newData.isBoolean()"
+          },
+          "showChoices": {
+            ".validate": "newData.isBoolean()"
+          },
+          "cmtNames": {
+            ".validate": "newData.isBoolean()"
           }
         },
         "items": {

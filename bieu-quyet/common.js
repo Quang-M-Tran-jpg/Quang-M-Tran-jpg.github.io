@@ -59,6 +59,10 @@
     it("nd6h1", "ND6h1. Giải thưởng Bộ đôi dẫn dắt xuất sắc", "CLB có nên có giải thưởng Bộ đôi dẫn dắt xuất sắc không?", ["Có", "Không", "Không ý kiến"], { part: "Phần B · Nội quy", note: "Dành cho cặp nhóm trưởng và nhóm phó quản lý nhà tốt nhất trong năm." }),
     it("nd6h2", "ND6h2. Tiêu chí Bộ đôi dẫn dắt xuất sắc", "Nếu có, bạn đồng ý với tiêu chí trên?", YN3, { part: "Phần B · Nội quy", note: "20% chuyên cần TB hai người + 20% chương trình TB hai người + 30% chuyên cần của nhà + 30% phiếu Ban cố vấn và Ban chủ nhiệm." }),
     it("nd6i", "ND6i. Bảo lưu tư cách thành viên", "Bạn đồng ý với quy định bảo lưu tư cách thành viên?", YN3, { part: "Phần B · Nội quy", note: "Lý do chính đáng, tối đa 1 năm, mỗi người 1 lần; giữ cấp bậc, tạm dừng đóng quỹ." }),
+    it("nd6j", "ND6j. Quy chế: quy định chung, thành viên, tổ chức (Chương I–III)", "Bạn đồng ý với Chương I–III?", YN3, { part: "Phần B · Nội quy", note: "Tên, đơn vị chủ quản, giá trị cốt lõi; cấp bậc Junior, Senior, Master; quyền và nghĩa vụ thành viên; Ban cố vấn, Ban chủ nhiệm, 6 nhà, nhóm trực." }),
+    it("nd6k", "ND6k. Quy chế: sinh hoạt và điểm danh (Chương IV)", "Bạn đồng ý với Chương IV?", YN3, { part: "Phần B · Nội quy", note: "Sinh hoạt Chủ nhật 14:00–18:00; xác nhận trình trước 12:00 thứ Hai, gửi slide trước 12:00 thứ Sáu; điểm danh QR 4 trạng thái." }),
+    it("nd6l", "ND6l. Quy chế: điểm cộng và danh hiệu cá nhân (Chương VI)", "Bạn đồng ý với Chương VI?", YN3, { part: "Phần B · Nội quy", note: "Super Junior = 50% chuyên cần + 50% chương trình. Super Senior = 50% chuyên cần + 25% chương trình + 25% lượng giá + điểm cộng bài trình. Công bố mỗi quý, khiếu nại trong 7 ngày." }),
+    it("nd6m", "ND6m. Quy chế: đại hội, kiến nghị và hiệu lực (Chương VIII–IX)", "Bạn đồng ý với Chương VIII–IX?", YN3, { part: "Phần B · Nội quy", note: "Đại hội lấy ý kiến, Ban cố vấn quyết định tập thể và nêu lý do khi khác đa số; kiến nghị xem xét lại trong 14 ngày; hiệu lực khi Ban cố vấn ký ban hành." }),
     it("nd7", "ND7. Xin nghỉ sinh hoạt", "Bạn đồng ý với quy định xin nghỉ?", YN3, { part: "Phần B · Nội quy" }),
     it("nd8", "ND8. Minh chứng khi xin nghỉ", "Khi nào cần minh chứng?", ["A. Chỉ khi nghỉ đột xuất hoặc dài hạn", "B. Mọi lần nghỉ đều cần"], { part: "Phần B · Nội quy" }),
     it("nd10", "ND10. Có lập web CLB không", "CLB có lập web riêng không?", ["A. Không, dùng các kênh hiện có", "B. Web giới thiệu gọn, dẫn vào các công cụ", "C. Web gộp với webapp thành viên"], { part: "Phần C · Vận hành", note: "ND9 chỉ thông báo, không lấy ý kiến: Discord là kênh thông báo và liên lạc nội bộ chính thức; Facebook (và website nếu có) để thông tin thêm, quảng bá; Storehouse lưu trữ; app thành viên quản lý thành viên." })
@@ -82,7 +86,9 @@
     presentSrc: "qr",      // "qr" = số đã quét QR; "list" = số trong danh sách điểm danh; "manual" = số Thư ký chốt
     presentManual: 0,
     liveResults: true,     // màn chiếu hiện tỉ lệ ngay khi đang mở
-    showVoters: true,      // màn chiếu hiện tên người đã gửi (không hiện họ chọn gì)
+    showVoters: true,      // màn chiếu hiện tên người đã gửi
+    showChoices: true,     // màn chiếu hiện ai chọn gì (công khai)
+    cmtNames: true,        // màn chiếu hiện tên người kèm ý kiến
     dur: 60                // thời gian mỗi câu (giây), 0 = không giới hạn
   };
 
