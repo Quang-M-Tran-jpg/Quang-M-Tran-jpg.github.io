@@ -7,7 +7,7 @@
 <title>Biểu quyết · Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
   #who { font-size: .9rem; }
@@ -50,8 +50,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=2"></script>
-<script src="common.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="common.js?v=3"></script>
 <script>
 (function () {
   "use strict";
@@ -60,6 +60,7 @@
   var room = BQ.qs("p");
   var uid, db, R;
   var meta = BQ.meta(), items = {}, cur = null, me = undefined, myVote = null, sel = [], house = -1, sending = false;
+  var tOff = 0, wasExpired = false;
   var myCmt = null, unCmt = null, cmtKey = null, cmtDirty = false, cmtSending = false;
   var unVote = null;
 
@@ -91,6 +92,7 @@
 
   BQ.init(cfg).then(function (u) {
     uid = u.uid; db = firebase.database(); R = db.ref("rooms/" + room);
+    db.ref(".info/serverTimeOffset").on("value", function (o) { tOff = o.val() || 0; });
     R.child("owner").once("value").then(function (s) {
       if (!s.exists()) { err("Phòng biểu quyết này chưa được mở. Anh/chị quét lại mã QR trên màn chiếu."); return; }
       listen();
@@ -162,8 +164,10 @@
     }
     item.opts = item.opts || [];
     var eligible = BQ.canVote(me, item, meta);
-    var open = cur.st === "open";
-    var html = '<div class="row"><span class="pill ' + (open ? "open" : "closed") + '">' + (open ? "Đang biểu quyết" : "Đã đóng") + "</span>" +
+    var rem = BQ.remain(cur, tOff), expired = rem !== null && rem <= 0;
+    var open = cur.st === "open" && !expired;
+    var html = '<div class="row"><span class="pill ' + (open ? "open" : "closed") + '">' + (open ? "Đang biểu quyết" : expired ? "Hết giờ" : "Đã đóng") + "</span>" +
+      (open && rem !== null ? '<span class="pill open">Còn <span class="cd">' + BQ.fmtCd(rem) + "</span></span>" : "") +
       (item.max > 1 ? '<span class="muted small">Chọn tối đa ' + item.max + "</span>" : "") + "</div>" +
       "<h2>" + esc(item.title) + '</h2><p class="q">' + esc(item.q) + "</p>";
     if (!eligible) {
@@ -184,7 +188,7 @@
         ? '<div class="banner ok">Đã ghi nhận ý kiến của anh/chị. Còn đổi được cho đến khi Chủ trì đóng biểu quyết.</div>'
         : '<div class="muted small">' + (multi ? "Chọn rồi bấm Gửi." : "Bấm một lựa chọn để gửi.") + "</div>";
     } else {
-      html += voted ? '<div class="banner ok">Đã ghi nhận ý kiến của anh/chị.</div>' : '<div class="banner warn">Biểu quyết đã đóng, anh/chị chưa gửi ý kiến cho câu này.</div>';
+      html += voted ? '<div class="banner ok">Đã ghi nhận ý kiến của anh/chị.</div>' : '<div class="banner warn">' + (expired ? "Đã hết giờ" : "Biểu quyết đã đóng") + ', anh/chị chưa gửi ý kiến cho câu này.</div>';
     }
     html += '<div id="sendErr" class="banner bad hidden"></div>';
     b.innerHTML = html;
@@ -206,7 +210,7 @@
     var c = $("cmtCard");
     var item = cur && cur.id ? items[cur.id] : null;
     if (!me || me.x || !item) { c.classList.add("hidden"); cmtKey = null; return; }
-    var open = cur.st === "open";
+    var rem = BQ.remain(cur, tOff), open = cur.st === "open" && !(rem !== null && rem <= 0);
     if (!open && !myCmt) { c.classList.add("hidden"); cmtKey = null; return; }
     c.classList.remove("hidden");
     var key = cur.id + "|" + open;
@@ -239,10 +243,19 @@
     }).then(function () { cmtSending = false; });
   }
 
+  setInterval(function () {
+    var r = BQ.remain(cur, tOff);
+    if (r === null) { wasExpired = false; return; }
+    Array.prototype.forEach.call(document.querySelectorAll(".cd"), function (e) { e.textContent = BQ.fmtCd(r); });
+    var ex = r <= 0;
+    if (ex !== wasExpired) { wasExpired = ex; render(); }
+  }, 1000);
+
   function sameSel(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); }
 
   function send() {
     if (sending || !cur || cur.st !== "open" || !sel.length) return;
+    var r0 = BQ.remain(cur, tOff); if (r0 !== null && r0 <= 0) return;
     sending = true;
     var id = cur.id;
     var val = sel.slice().sort(function (a, b) { return a - b; }).join(",");

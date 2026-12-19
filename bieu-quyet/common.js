@@ -81,7 +81,9 @@
     regOpen: true,         // còn nhận khai báo mới
     presentSrc: "qr",      // "qr" = số đã quét QR; "list" = số trong danh sách điểm danh; "manual" = số Thư ký chốt
     presentManual: 0,
-    liveResults: false     // màn chiếu hiện số phiếu ngay khi đang mở
+    liveResults: true,     // màn chiếu hiện tỉ lệ ngay khi đang mở
+    showVoters: true,      // màn chiếu hiện tên người đã gửi (không hiện họ chọn gì)
+    dur: 60                // thời gian mỗi câu (giây), 0 = không giới hạn
   };
 
   function norm(s) {
@@ -91,6 +93,15 @@
       .toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
   }
 
+  // Thời gian còn lại của câu đang mở (ms), null nếu không giới hạn. off = độ lệch giờ máy chủ.
+  function remain(cur, off, nowMs) {
+    if (!cur || cur.st !== "open" || typeof cur.end !== "number") return null;
+    return cur.end - ((nowMs == null ? Date.now() : nowMs) + (off || 0));
+  }
+  function fmtCd(ms) {
+    var t = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(t / 60), x = t % 60;
+    return m + ":" + (x < 10 ? "0" : "") + x;
+  }
   function meta(m) {
     var o = {};
     for (var k in DEFAULT_META) o[k] = DEFAULT_META[k];
@@ -321,7 +332,7 @@
     DEFAULT_META: DEFAULT_META, CONCLUSIONS: CONCLUSIONS, YN3: YN3,
     norm: norm, meta: meta, canVote: canVote, isMemberEligibleGeneral: isMemberEligibleGeneral,
     presence: presence, tally: tally, parseVote: parseVote, parseAttendance: parseAttendance,
-    reconcile: reconcile, toCSV: toCSV, pctText: pctText, houseIndex: houseIndex, roleFromText: roleFromText,
+    reconcile: reconcile, toCSV: toCSV, pctText: pctText, remain: remain, fmtCd: fmtCd, houseIndex: houseIndex, roleFromText: roleFromText,
     parseFirebaseConfig: parseFirebaseConfig, encodeCfg: encodeCfg, decodeCfg: decodeCfg, pickCfg: pickCfg
   };
   if (typeof module !== "undefined" && module.exports) module.exports = BQ;

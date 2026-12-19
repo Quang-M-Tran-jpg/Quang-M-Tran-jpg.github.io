@@ -7,7 +7,7 @@
 <title>Chủ trì · Biểu quyết Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
   body { min-height: 100vh; }
   .wrap { max-width: 1400px; margin: 0 auto; padding: 14px; }
@@ -130,8 +130,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="config.js?v=2"></script>
-<script src="common.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="common.js?v=3"></script>
 <script>
 (function () {
   "use strict";
@@ -139,7 +139,7 @@
   var esc = BQ.esc;
   var cfg, uid, db, R, room;
   var S = { owner: null, hosts: {}, req: {}, meta: BQ.meta(), items: {}, cur: null, members: {}, votes: {}, concl: {}, snap: {}, att: [], cmt: {}, cmtHide: {} };
-  var selId = null, showNames = false, projOn = false, offFns = [];
+  var selId = null, showNames = false, projOn = false, offFns = [], tOff = 0, autoClosed = null;
   var draft = { id: null, k: "", note: "", dirty: false };
 
   function views(v) { ["vCfg", "vRoom", "vAsk", "vMain"].forEach(function (x) { $(x).classList.toggle("hidden", x !== v); }); }
@@ -159,6 +159,7 @@
   function start() {
     BQ.init(cfg).then(function (u) {
       uid = u.uid; db = firebase.database();
+      db.ref(".info/serverTimeOffset").on("value", function (o) { tOff = o.val() || 0; });
       room = BQ.qs("p") || localStorage.getItem("bq_room");
       if (BQ.validRoom(room)) enter(room); else views("vRoom");
     }).catch(function (e) {
@@ -341,7 +342,11 @@
     if (it.note) h += '<div class="refnote">' + esc(it.note) + "</div>";
     h += '<div class="row" style="margin:8px 0 14px">';
     if (!open) h += '<button class="btn" id="aOpen">' + (Object.keys(S.votes[selId] || {}).length ? "Mở lại biểu quyết" : "Mở biểu quyết") + "</button>";
-    else h += '<button class="btn warn" id="aClose">Đóng biểu quyết</button>';
+    else {
+      h += '<button class="btn warn" id="aClose">Đóng biểu quyết</button>';
+      if (typeof S.cur.end === "number") h += '<span class="pill open" style="font-size:1rem">Còn <span class="cd">' + BQ.fmtCd(BQ.remain(S.cur, tOff)) + '</span></span><button class="btn ghost sm" id="aMore">+30 giây</button><button class="btn ghost sm" id="aNoLim">Bỏ giới hạn giờ</button>';
+      else h += '<button class="btn ghost sm" id="aLim">Đặt giờ ' + (S.meta.dur || 60) + " giây</button>";
+    }
     if (isCur) h += '<button class="btn alt" id="aReveal">' + (S.cur.rv ? "Ẩn kết quả trên màn chiếu" : "Hiện kết quả trên màn chiếu") + "</button>";
     h += '<button class="btn ghost sm" id="aNames">' + (showNames ? "Ẩn danh sách" : "Xem ai chọn gì") + "</button>";
     h += '<button class="btn ghost sm" id="aClear">Xoá phiếu câu này</button></div>';
@@ -358,6 +363,9 @@
 
     if ($("aOpen")) $("aOpen").onclick = function () { openItem(selId); };
     if ($("aClose")) $("aClose").onclick = function () { closeItem(); };
+    if ($("aMore")) $("aMore").onclick = function () { R.child("cur/end").set(Math.max(S.cur.end, Date.now() + tOff) + 30000); };
+    if ($("aNoLim")) $("aNoLim").onclick = function () { R.child("cur/end").remove(); };
+    if ($("aLim")) $("aLim").onclick = function () { R.child("cur/end").set(Date.now() + tOff + (S.meta.dur || 60) * 1000); };
     if ($("aReveal")) $("aReveal").onclick = function () { R.child("cur/rv").set(!S.cur.rv); };
     $("aNames").onclick = function () { showNames = !showNames; drawPanel(); };
     if ($("aCmtAll")) $("aCmtAll").onclick = function () { R.child("cur/hc").set(!S.cur.hc); };
@@ -413,7 +421,9 @@
   }
 
   function openItem(id) {
-    R.child("cur").set({ id: id, st: "open", rv: false, t: firebase.database.ServerValue.TIMESTAMP });
+    var c = { id: id, st: "open", rv: false, t: firebase.database.ServerValue.TIMESTAMP };
+    if (S.meta.dur > 0) c.end = Date.now() + tOff + S.meta.dur * 1000;
+    R.child("cur").set(c);
     R.child("snap/" + id).remove();
   }
   function closeItem() {
@@ -423,6 +433,14 @@
     R.child("snap/" + id).set({ p: p.present, tot: p.total, t: firebase.database.ServerValue.TIMESTAMP });
     R.child("cur/st").set("closed");
   }
+
+  // Đếm ngược: cập nhật số giây mỗi giây, hết giờ thì đóng câu.
+  setInterval(function () {
+    if (!S.cur || S.cur.st !== "open" || typeof S.cur.end !== "number") return;
+    var r = BQ.remain(S.cur, tOff);
+    Array.prototype.forEach.call(document.querySelectorAll(".cd"), function (e) { e.textContent = BQ.fmtCd(r); });
+    if (r <= 0 && isHost() && autoClosed !== S.cur.id + "|" + S.cur.end) { autoClosed = S.cur.id + "|" + S.cur.end; closeItem(); }
+  }, 1000);
 
   // ---------- Trình chiếu ----------
   $("bProj").onclick = function () { projOn = true; $("proj").classList.remove("hidden"); if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); drawProj(); };
@@ -443,12 +461,17 @@
     it.id = S.cur.id; it.opts = it.opts || [];
     var t = result(it), open = S.cur.st === "open";
     var h = '<span class="pill ' + (open ? "open" : "closed") + '" style="font-size:2vh">' + (open ? "Đang biểu quyết" : "Đã đóng") + "</span><h1>" + esc(it.title) + '</h1><p class="pq">' + esc(it.q) + (it.max > 1 ? " (chọn tối đa " + it.max + ")" : "") + "</p>";
-    if (S.cur.rv || (open && m.liveResults)) {
+    if (open && typeof S.cur.end === "number") h += '<div style="font-size:4vh;font-weight:800;color:var(--p);margin:-1vh 0 1.5vh">Còn <span class="cd">' + BQ.fmtCd(BQ.remain(S.cur, tOff)) + "</span></div>";
+    if (S.cur.rv || m.liveResults) {
       h += '<div style="font-size:2.6vh;font-weight:700;color:var(--mu);margin-bottom:1vh">Ý kiến thành viên · ' + t.voters + " đã gửi / " + (open ? pres(it).present : t.denom) + " có mặt</div>" + barsHTML(it, t, true);
       if (t.denom) h += '<div style="font-size:2.3vh;color:var(--mu);margin-top:1.5vh">Vạch vàng: mốc ' + fracText(m.pNum, m.pDen) + " = " + t.need + " ý kiến (tham khảo). Chủ trì và Ban cố vấn kết luận.</div>";
     } else {
       h += '<div class="big">' + t.voters + '<span style="font-size:6vh;color:var(--mu)"> / ' + (open ? pres(it).present : t.denom) + '</span></div><div class="pq">' + (open ? "đã gửi ý kiến. Mỗi người một phiếu, đổi được cho đến khi đóng." : "đã gửi ý kiến.") + "</div>";
       h += '<div style="font-size:2.6vh">' + it.opts.map(function (o) { return "• " + esc(o); }).join("<br>") + "</div>";
+    }
+    if (m.showVoters) {
+      var vv = S.votes[it.id] || {}, names = Object.keys(vv).filter(function (u) { return S.members[u] && BQ.canVote(S.members[u], it, m); }).map(function (u) { return S.members[u].n || "?"; }).sort(function (a, b) { return a.localeCompare(b, "vi"); });
+      if (names.length) h += '<div style="margin-top:2vh;font-size:2.1vh;color:var(--mu)"><b>Đã gửi (' + names.length + "):</b> " + names.map(esc).join(", ") + "</div>";
     }
     if (!S.cur.hc) {
       var vis = cmtRows(it.id).filter(function (r) { return !r.hid; });
@@ -541,7 +564,9 @@
       num("sMan", m.presentManual, "Số có mặt có quyền biểu quyết do Thư ký chốt") +
       '<label class="row"><input type="checkbox" id="sG"' + (m.g12 ? " checked" : "") + '> <span><b>Junior Gen12 được biểu quyết</b> (bật sau khi đại hội chọn phương án A)</span></label>' +
       '<label class="row"><input type="checkbox" id="sR"' + (m.regOpen ? " checked" : "") + '> <span><b>Còn nhận khai báo mới</b> (nên khoá trước câu biểu quyết đầu tiên để tránh một người khai hai lần)</span></label>' +
-      '<label class="row"><input type="checkbox" id="sL"' + (m.liveResults ? " checked" : "") + '> <span>Màn chiếu hiện số phiếu ngay khi đang biểu quyết</span></label>' +
+      num("sDur", m.dur, "Thời gian mỗi câu (giây). 0 = không giới hạn, Chủ trì tự đóng") +
+      '<label class="row"><input type="checkbox" id="sL"' + (m.liveResults ? " checked" : "") + '> <span>Màn chiếu hiện tỉ lệ % ngay khi đang biểu quyết</span></label>' +
+      '<label class="row"><input type="checkbox" id="sV"' + (m.showVoters ? " checked" : "") + '> <span>Màn chiếu hiện tên người đã gửi (không hiện họ chọn gì)</span></label>' +
       '<div class="row"><button class="btn" id="sSave">Lưu cài đặt</button><span id="sMsg" class="muted small"></span></div>';
     if (isOwner()) {
       var reqs = Object.keys(S.req);
@@ -562,7 +587,7 @@
         title: $("sT").value.trim().slice(0, 80) || BQ.DEFAULT_META.title,
         totalEligible: n("sTot", 0, 2000), qNum: n("sQn", 1, 100), qDen: n("sQd", 1, 100), pNum: n("sPn", 1, 100), pDen: n("sPd", 1, 100),
         basis: $("sB").value, presentSrc: $("sSrc").value, presentManual: n("sMan", 0, 2000),
-        g12: $("sG").checked, regOpen: $("sR").checked, liveResults: $("sL").checked
+        g12: $("sG").checked, regOpen: $("sR").checked, liveResults: $("sL").checked, showVoters: $("sV").checked, dur: n("sDur", 0, 1800)
       };
       R.child("meta").set(nm).then(function () { if ($("sMsg")) $("sMsg").textContent = "Đã lưu."; }, function (e) { if ($("sMsg")) $("sMsg").textContent = "Chưa lưu được (" + (e && e.code || e) + ")."; else alert("Chưa lưu được cài đặt."); });
     };
