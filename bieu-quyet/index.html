@@ -7,7 +7,7 @@
 <title>Biểu quyết · Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
   #who { font-size: .9rem; }
@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<div class="brand"><span class="logo"><img src="logo.png?v=20" alt="Logo CLB Ngoại khoa Trưng Vương"></span><div class="btx"><span class="clb">CLB Ngoại khoa Trưng Vương</span><span class="clb-s">NKTV</span><span class="ev" id="evTitle">Đại hội · Lấy ý kiến thành viên</span></div></div>
+<div class="brand"><span class="logo"><img src="logo.png?v=21" alt="Logo CLB Ngoại khoa Trưng Vương"></span><div class="btx"><span class="clb">CLB Ngoại khoa Trưng Vương</span><span class="clb-s">NKTV</span><span class="ev" id="evTitle">Đại hội · Lấy ý kiến thành viên</span></div></div>
 <main>
   <div id="vErr" class="card hidden"><div class="banner bad" id="errText"></div></div>
   <div id="vLoad" class="card muted">Đang kết nối…</div>
@@ -28,12 +28,12 @@
     <h2>Khai báo tham dự</h2>
     <p class="muted small" style="margin:0">Mỗi người khai một lần trên điện thoại của mình. Thông tin chỉ Chủ trì và Thư ký xem được, để đối chiếu với danh sách điểm danh.</p>
     <div><label class="f" for="fName">Họ và tên</label><input id="fName" type="text" name="name" maxlength="60" required autocomplete="name" placeholder="Nguyễn Văn A"></div>
-    <div><label class="f">Nhà</label><div class="chips" id="fHouse"></div></div>
+    <div><label class="f" for="fRole">Vai trò</label><select id="fRole"></select></div>
+    <div><label class="f">Nhà <span id="fHouseOpt" class="muted hidden" style="font-weight:500">(BCV không bắt buộc)</span></label><div class="chips" id="fHouse"></div></div>
     <div class="row">
       <div class="grow"><label class="f" for="fGen">Gen</label><input id="fGen" type="number" inputmode="numeric" min="1" max="99" required placeholder="11"></div>
       <div class="grow"><label class="f" for="fId">MSSV / Mã TV</label><input id="fId" type="text" maxlength="30" placeholder="(nếu có)"></div>
     </div>
-    <div><label class="f" for="fRole">Vai trò</label><select id="fRole"></select></div>
     <div id="fExWrap"><label class="f" for="fEx">Ghi chú thêm</label><input id="fEx" type="text" maxlength="80" placeholder="Ví dụ: chức vụ trong ban, nhóm (nếu có)"></div>
     <div id="regMsg" class="banner bad hidden"></div>
     <button class="btn block" id="regBtn" type="submit">Xác nhận tham dự</button>
@@ -53,8 +53,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=20"></script>
-<script src="common.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="common.js?v=21"></script>
 <script>
 (function () {
   "use strict";
@@ -86,14 +86,21 @@
     $("fHouse").appendChild(b);
   });
   var nb = document.createElement("button");
-  nb.type = "button"; nb.className = "chip"; nb.dataset.h = -2; nb.textContent = "Chưa có nhà";
+  nb.type = "button"; nb.className = "chip"; nb.dataset.h = -2; nb.textContent = "Không thuộc nhà nào"; nb.classList.add("hidden");
   nb.style.gridColumn = "1 / -1";
   nb.onclick = function () { house = -2; paintHouse(); };
   $("fHouse").appendChild(nb);
+  // BCV có thể không thuộc nhà nào; Senior và Junior phải chọn nhà.
+  function syncHouseReq() {
+    var bcv = $("fRole").value === "bcv";
+    nb.classList.toggle("hidden", !bcv); $("fHouseOpt").classList.toggle("hidden", !bcv);
+    if (!bcv && house === -2) { house = -1; paintHouse(); }
+  }
   function paintHouse() { Array.prototype.forEach.call($("fHouse").children, function (c) { c.classList.toggle("on", Number(c.dataset.h) === house); }); }
   BQ.ROLE_ORDER.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = BQ.ROLES[k].name; $("fRole").appendChild(o); });
+  $("fRole").addEventListener("change", syncHouseReq);
   $("fGen").addEventListener("input", function () {
-    if (Number($("fGen").value) === 12 && $("fRole").value === "tv") $("fRole").value = "g12";
+    if (Number($("fGen").value) === 12 && $("fRole").value === "tv") $("fRole").value = "g12"; syncHouseReq();
   });
 
   BQ.init(cfg).then(function (u) {
@@ -134,7 +141,7 @@
     var g = parseInt($("fGen").value, 10);
     var msg = "";
     if (n.length < 2) msg = "Anh/chị nhập họ và tên.";
-    else if (house === -1) msg = "Anh/chị chọn nhà (hoặc Chưa có nhà).";
+    else if (house < 0 && $("fRole").value !== "bcv") msg = "Anh/chị chọn nhà.";
     else if (!(g >= 1 && g <= 99)) msg = "Anh/chị nhập số gen.";
     $("regMsg").textContent = msg; $("regMsg").classList.toggle("hidden", !msg);
     if (msg) return;
