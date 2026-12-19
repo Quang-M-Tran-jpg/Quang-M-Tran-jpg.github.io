@@ -7,7 +7,7 @@
 <title>Biểu quyết · Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
   #who { font-size: .9rem; }
@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<div class="brand"><span class="logo"><img src="logo.png?v=17" alt="Logo CLB Ngoại khoa Trưng Vương"></span><div class="btx"><span class="clb">CLB Ngoại khoa Trưng Vương</span><span class="clb-s">NKTV</span><span class="ev" id="evTitle">Đại hội · Lấy ý kiến thành viên</span></div></div>
+<div class="brand"><span class="logo"><img src="logo.png?v=18" alt="Logo CLB Ngoại khoa Trưng Vương"></span><div class="btx"><span class="clb">CLB Ngoại khoa Trưng Vương</span><span class="clb-s">NKTV</span><span class="ev" id="evTitle">Đại hội · Lấy ý kiến thành viên</span></div></div>
 <main>
   <div id="vErr" class="card hidden"><div class="banner bad" id="errText"></div></div>
   <div id="vLoad" class="card muted">Đang kết nối…</div>
@@ -31,7 +31,7 @@
     <div><label class="f">Nhà</label><div class="chips" id="fHouse"></div></div>
     <div class="row">
       <div class="grow"><label class="f" for="fGen">Gen</label><input id="fGen" type="number" inputmode="numeric" min="1" max="99" required placeholder="11"></div>
-      <div class="grow"><label class="f" for="fId">Mã thành viên / MSSV</label><input id="fId" type="text" maxlength="30" placeholder="(nếu có)"></div>
+      <div class="grow"><label class="f" for="fId">MSSV / Mã TV</label><input id="fId" type="text" maxlength="30" placeholder="(nếu có)"></div>
     </div>
     <div><label class="f" for="fRole">Vai trò</label><select id="fRole"></select></div>
     <div id="fExWrap"><label class="f" for="fEx">Ghi chú thêm</label><input id="fEx" type="text" maxlength="80" placeholder="Ví dụ: chức vụ trong ban, nhóm (nếu có)"></div>
@@ -53,8 +53,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=17"></script>
-<script src="common.js?v=17"></script>
+<script src="config.js?v=18"></script>
+<script src="common.js?v=18"></script>
 <script>
 (function () {
   "use strict";

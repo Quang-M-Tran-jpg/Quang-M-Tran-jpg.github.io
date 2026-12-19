@@ -5,7 +5,7 @@
 <body><div class="w" id="w"></div>
 <script>
 var S=[["dk",360],["dk",390],["cau",360],["xn",360]];
-S.forEach(function(x){var d=document.createElement("div");d.className="f";d.innerHTML="<b>"+x[0]+" · "+x[1]+"px</b>";var f=document.createElement("iframe");f.style.width=x[1]+"px";f.src="index.html?v=17";
+S.forEach(function(x){var d=document.createElement("div");d.className="f";d.innerHTML="<b>"+x[0]+" · "+x[1]+"px</b>";var f=document.createElement("iframe");f.style.width=x[1]+"px";f.src="index.html?v=18";
 f.onload=function(){setTimeout(function(){fill(f,x[0]);},600);};d.appendChild(f);document.getElementById("w").appendChild(d);});
 function fill(f,mode){var w=f.contentWindow,D=f.contentDocument,BQ=w.BQ,$=function(i){return D.getElementById(i)};
  ["vErr","vLoad"].forEach(function(i){$(i).classList.add("hidden")}); $("evTitle").textContent="Đại hội · 20/12/2026";
