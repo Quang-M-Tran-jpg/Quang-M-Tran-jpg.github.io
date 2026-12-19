@@ -16,13 +16,14 @@
 
   // Vai trò. vote: "yes" luôn có quyền, "g12" tuỳ đại hội chọn, "no" không biểu quyết.
   var ROLES = {
-    tv: { name: "Thành viên chính thức", vote: "yes" },
-    bcn: { name: "Ban chủ nhiệm", vote: "yes" },
-    g12: { name: "Junior Gen12", vote: "g12" },     // biểu quyết câu nào do Chủ trì bật theo từng câu
-    bcv: { name: "Ban cố vấn", vote: "no" },
+    tv: { name: "Senior", vote: "yes" },
+    g12: { name: "Junior", vote: "g12" },     // mặc định chỉ góp ý; biểu quyết câu nào do Chủ trì bật theo từng câu
+    bcv: { name: "BCV", vote: "no" },          // Ban cố vấn: chỉ ghi ý kiến
+    // Hai mã cũ, chỉ giữ để đọc dữ liệu đã có; không còn hiện khi khai báo.
+    bcn: { name: "Senior", vote: "yes" },
     khach: { name: "Khách mời", vote: "no" }
   };
-  var ROLE_ORDER = ["tv", "bcn", "g12", "bcv", "khach"];
+  var ROLE_ORDER = ["tv", "g12", "bcv"];
 
   var YN3 = ["Đồng ý", "Không đồng ý", "Không ý kiến"];
   var AB_MASCOT = ["Đồng ý", "Cần chỉnh sửa"];
@@ -264,10 +265,8 @@
     var t = norm(s);
     if (!t) return "";
     if (/co van|bcv/.test(t)) return "bcv";
-    if (/chu nhiem|bcn/.test(t)) return "bcn";
-    if (/khach/.test(t)) return "khach";
     if (/junior|gen ?12/.test(t)) return "g12";
-    if (/chinh thuc|thanh vien|tv/.test(t)) return "tv";
+    if (/senior|chu nhiem|bcn|chinh thuc|thanh vien|tv/.test(t)) return "tv";
     return "";
   }
 

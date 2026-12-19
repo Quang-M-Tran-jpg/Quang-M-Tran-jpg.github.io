@@ -7,7 +7,7 @@
 <title>Biểu quyết · Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
   #who { font-size: .9rem; }
@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<div class="brand"><div class="dot">NKTV</div><div><b id="evTitle">Đại hội CLB Ngoại khoa Trưng Vương</b><span>Lấy ý kiến thành viên</span></div></div>
+<div class="brand"><span class="logo" style="width:48px;height:48px;box-shadow:0 0 0 2px rgba(255,255,255,.5)"><img src="logo.png?v=15" alt="Logo CLB Ngoại khoa Trưng Vương"></span><div><span class="clb">CLB Ngoại khoa Trưng Vương · NKTV</span><b id="evTitle">Đại hội CLB Ngoại khoa Trưng Vương</b><span>Lấy ý kiến thành viên</span></div></div>
 <main>
   <div id="vErr" class="card hidden"><div class="banner bad" id="errText"></div></div>
   <div id="vLoad" class="card muted">Đang kết nối…</div>
@@ -53,8 +53,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=14"></script>
-<script src="common.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="common.js?v=15"></script>
 <script>
 (function () {
   "use strict";
@@ -177,7 +177,7 @@
       (item.max > 1 ? '<span class="muted small">Chọn tối đa ' + item.max + "</span>" : "") + "</div>" +
       "<h2>" + esc(item.title) + '</h2><p class="q">' + esc(item.q) + "</p>";
     if (!eligible) {
-      var why = me.r === "g12" ? "Ở câu này Junior Gen12 chỉ góp ý, anh/chị ghi ý kiến ở ô bên dưới."
+      var why = me.r === "g12" ? "Ở câu này Junior chỉ góp ý, anh/chị ghi ý kiến ở ô bên dưới."
         : "Vai trò " + ((BQ.ROLES[me.r] || {}).name || "") + " không biểu quyết.";
       b.innerHTML = html + '<div class="banner info">' + esc(why) + " Anh/chị vẫn theo dõi câu hỏi ở đây.</div>";
       return;
