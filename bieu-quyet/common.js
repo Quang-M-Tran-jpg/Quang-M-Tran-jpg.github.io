@@ -61,8 +61,8 @@
     it("nd6i", "ND6i. Bảo lưu tư cách thành viên", "Bạn đồng ý với quy định bảo lưu tư cách thành viên?", YN3, { part: "Phần B · Nội quy", note: "Lý do chính đáng, tối đa 1 năm, mỗi người 1 lần; giữ cấp bậc, tạm dừng đóng quỹ." }),
     it("nd7", "ND7. Xin nghỉ sinh hoạt", "Bạn đồng ý với quy định xin nghỉ?", YN3, { part: "Phần B · Nội quy" }),
     it("nd8", "ND8. Minh chứng khi xin nghỉ", "Khi nào cần minh chứng?", ["A. Chỉ khi nghỉ đột xuất hoặc dài hạn", "B. Mọi lần nghỉ đều cần"], { part: "Phần B · Nội quy" }),
-    it("nd9", "ND9. Kênh liên lạc, thông báo", "Chọn kênh thông báo chính thức?", ["A. Chỉ Group Facebook CLB", "B. Group Facebook + Discord/nhóm chat nhắc nhanh", "C. Phương án khác"], { part: "Phần C · Vận hành" }),
-    it("nd10", "ND10. Có lập web CLB không", "CLB có lập web riêng không, và ở mức nào?", ["A. Không lập, dùng fanpage và group", "B. Web giới thiệu gọn", "C. Web và app thành viên đầy đủ"], { part: "Phần C · Vận hành" })
+    it("nd9", "ND9. Kênh liên lạc, thông báo", "Chọn cách dùng kênh chính thức?", ["A. Facebook là kênh thông báo duy nhất", "B. Facebook thông báo, webapp cho sinh hoạt, Storehouse cho tài liệu, Discord trao đổi", "C. Khác"], { part: "Phần C · Vận hành", note: "CLB đang có: trang Facebook; webapp quản lý thành viên (điểm danh, xin nghỉ, hồ sơ năng lực); Storehouse lưu tài liệu trên Drive qua Apps Script; kênh Discord." }),
+    it("nd10", "ND10. Có lập web CLB không", "CLB có lập web riêng không?", ["A. Không, dùng các kênh hiện có", "B. Web giới thiệu gọn, dẫn vào các công cụ", "C. Web gộp với webapp thành viên"], { part: "Phần C · Vận hành", note: "Các công cụ đã chạy; web mới chỉ cần thêm phần giới thiệu CLB và lối vào các công cụ." })
   ];
 
   var CONCLUSIONS = {
