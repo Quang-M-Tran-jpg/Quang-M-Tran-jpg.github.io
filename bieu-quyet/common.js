@@ -6,13 +6,16 @@
   "use strict";
 
   var HOUSES = [
-    { id: 0, name: "Thanh Long", c: "#2A78B0", s: "#CFE3F2" },
-    { id: 1, name: "Chu Tước", c: "#D4513A", s: "#F7D9D2" },
-    { id: 2, name: "Bạch Hổ", c: "#8A95A6", s: "#E4E8EE" },
-    { id: 3, name: "Huyền Vũ", c: "#3B8A59", s: "#D3EBDB" },
-    { id: 4, name: "Kỳ Lân", c: "#DB739F", s: "#F8DCE8" },
-    { id: 5, name: "Song Ngư", c: "#7766D1", s: "#E1DCF7" }
+    // id giữ nguyên để dữ liệu đã lưu không đổi; name = tên tiếng Anh dùng ở mọi chỗ, vn = tên Việt (để khớp danh sách cũ).
+    { id: 0, name: "Seiryu", vn: "Thanh Long", c: "#2A78B0", s: "#CFE3F2" },
+    { id: 1, name: "Suzaku", vn: "Chu Tước", c: "#D4513A", s: "#F7D9D2" },
+    { id: 2, name: "Byakko", vn: "Bạch Hổ", c: "#8A95A6", s: "#E4E8EE" },
+    { id: 3, name: "Genbu", vn: "Huyền Vũ", c: "#3B8A59", s: "#D3EBDB" },
+    { id: 4, name: "Kirin", vn: "Kỳ Lân", c: "#DB739F", s: "#F8DCE8" },
+    { id: 5, name: "Yin Yang Kois", vn: "Song Ngư", c: "#7766D1", s: "#E1DCF7" }
   ];
+  // Thứ tự hiển thị theo bảng chữ cái tên tiếng Anh.
+  var HOUSE_ORDER = [2, 3, 4, 0, 1, 5];
 
   // Vai trò. vote: "yes" luôn có quyền, "g12" tuỳ đại hội chọn, "no" không biểu quyết.
   var ROLES = {
@@ -255,7 +258,8 @@
   function houseIndex(s) {
     var t = norm(s);
     if (!t) return -1;
-    for (var i = 0; i < HOUSES.length; i++) if (t.indexOf(norm(HOUSES[i].name)) >= 0) return i;
+    for (var i = 0; i < HOUSES.length; i++) if (t.indexOf(norm(HOUSES[i].name)) >= 0 || t.indexOf(norm(HOUSES[i].vn)) >= 0) return i;
+    if (/yin ?yang|\bkois?\b/.test(t)) return 5;
     var num = parseInt(t.replace(/[^0-9]/g, ""), 10);
     if (num >= 1 && num <= 6) return num - 1;
     return -1;
@@ -337,7 +341,7 @@
   }
 
   var BQ = {
-    HOUSES: HOUSES, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, DEFAULT_ITEMS: DEFAULT_ITEMS,
+    HOUSES: HOUSES, HOUSE_ORDER: HOUSE_ORDER, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, DEFAULT_ITEMS: DEFAULT_ITEMS,
     DEFAULT_META: DEFAULT_META, CONCLUSIONS: CONCLUSIONS, YN3: YN3,
     norm: norm, meta: meta, canVote: canVote, isMemberEligibleGeneral: isMemberEligibleGeneral,
     presence: presence, tally: tally, parseVote: parseVote, parseAttendance: parseAttendance,

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Xem thử giao diện điện thoại</title>
+<style>body{margin:0;padding:12px;background:#ccc;font-family:sans-serif}.w{display:flex;gap:14px;align-items:flex-start;flex-wrap:nowrap}
+.f{display:flex;flex-direction:column;gap:4px}.f b{font-size:12px}iframe{border:1px solid #333;background:#fff;height:900px}</style></head>
+<body><div class="w" id="w"></div>
+<script>
+var S=[["dk",360],["dk",390],["cau",360],["xn",360]];
+S.forEach(function(x){var d=document.createElement("div");d.className="f";d.innerHTML="<b>"+x[0]+" · "+x[1]+"px</b>";var f=document.createElement("iframe");f.style.width=x[1]+"px";f.src="index.html?v=17";
+f.onload=function(){setTimeout(function(){fill(f,x[0]);},600);};d.appendChild(f);document.getElementById("w").appendChild(d);});
+function fill(f,mode){var w=f.contentWindow,D=f.contentDocument,BQ=w.BQ,$=function(i){return D.getElementById(i)};
+ ["vErr","vLoad"].forEach(function(i){$(i).classList.add("hidden")}); $("evTitle").textContent="Đại hội · 20/12/2026";
+ if(mode==="dk"){$("vReg").classList.remove("hidden");
+  BQ.HOUSE_ORDER.forEach(function(k){var h=BQ.HOUSES[k];var b=D.createElement("button");b.type="button";b.className="chip"+(k===0?" on":"");b.innerHTML='<span class="house-dot" style="background:'+h.c+'"></span>'+h.name+'<small>'+h.vn+'</small>';$("fHouse").appendChild(b);});
+  var nb=D.createElement("button");nb.className="chip";nb.textContent="Chưa có nhà";nb.style.gridColumn="1 / -1";$("fHouse").appendChild(nb);
+  BQ.ROLE_ORDER.forEach(function(k){var o=D.createElement("option");o.textContent=BQ.ROLES[k].name;$("fRole").appendChild(o)});
+ } else {$("vMain").classList.remove("hidden");var h=BQ.HOUSES[5];$("who").style.borderLeft="6px solid "+h.c;
+  $("who").innerHTML='<div class="grow"><b>Nguyễn Thị Phương Thảo</b><div class="muted small"><span class="house-dot" style="background:'+h.c+'"></span>'+h.name+' · Gen 11 · Senior</div></div><span class="pill">Đã điểm danh</span>';
+  if(mode==="cau"){var it=BQ.DEFAULT_ITEMS.filter(function(i){return i.id==="nd6c"})[0];
+   $("ballot").innerHTML='<div class="row"><span class="pill open">Đang biểu quyết</span></div><h2>'+it.title+'</h2><p class="q">'+it.q+'</p>'+it.opts.map(function(o,i){return '<button type="button" class="opt'+(i===0?" on":"")+'"><span class="box"></span><span>'+o+'</span></button>'}).join("")+'<div class="banner ok">Đã ghi nhận ý kiến của anh/chị. Còn đổi được cho đến khi Chủ trì đóng biểu quyết.</div>';
+   $("cmtCard").classList.remove("hidden");$("cmtCard").innerHTML='<b>Ý kiến thêm</b><textarea rows="3" style="width:100%"></textarea>';
+  } else {$("ballot").classList.add("hidden");$("confCard").classList.remove("hidden");$("confCard").innerHTML='<h2>Xác nhận kết quả đại hội</h2><div class="cfi"><b>ND2. 6 giá trị cốt lõi</b><div class="small muted">Đồng ý 24 (86%) · Không đồng ý 2 · Không ý kiến 2</div><div class="small">Kết luận của Chủ trì và Ban cố vấn: Thông qua</div></div>';}
+ }}
+</script></body></html>

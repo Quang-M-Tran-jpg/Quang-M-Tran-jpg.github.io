@@ -20,13 +20,18 @@ button { cursor: pointer; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .grow { flex: 1; }
 
-.brand { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: var(--p2); color: #fff; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--p2); color: #fff; }
+.brand .logo { width: 46px; height: 46px; box-shadow: 0 0 0 2px rgba(255,255,255,.5); }
+.brand .btx { min-width: 0; flex: 1; line-height: 1.25; }
+.brand .btx .clb { display: block; white-space: nowrap; font-weight: 800; font-size: clamp(.86rem, 4.3vw, 1.05rem); letter-spacing: 0; text-transform: none; opacity: 1; }
+.brand .btx .clb-s { display: none; font-weight: 800; font-size: 1.05rem; }
+.brand .btx .ev { display: block; font-size: .8rem; opacity: .88; overflow-wrap: normal; word-break: normal; }
+@media (max-width: 300px) { .brand .btx .clb { display: none; } .brand .btx .clb-s { display: block; } }
+.chip small { display: block; font-size: .72rem; font-weight: 500; color: var(--mu); margin-top: 1px; }
 .logo { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: #fff; overflow: hidden; }
 .logo img { width: 86%; height: 86%; object-fit: contain; display: block; }
-.brand .clb, .top .clb { display: block; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; opacity: .9; font-weight: 600; }
+.top .clb { display: block; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; opacity: .9; font-weight: 600; }
 .brand .dot { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--p2); display: grid; place-items: center; font-weight: 800; font-size: .8rem; }
-.brand b { font-size: 1rem; }
-.brand span { display: block; font-size: .78rem; opacity: .85; }
 
 .card { background: var(--sf); border-radius: var(--r); padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); border: 1px solid var(--line); }
 .stack > * + * { margin-top: 12px; }

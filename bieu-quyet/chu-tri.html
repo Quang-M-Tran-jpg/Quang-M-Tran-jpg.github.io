@@ -7,7 +7,7 @@
 <title>Chủ trì · Biểu quyết Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 <style>
   body { min-height: 100vh; }
   .wrap { max-width: 1400px; margin: 0 auto; padding: 14px; }
@@ -66,7 +66,7 @@
 </head>
 <body>
 <div class="top">
-  <span class="logo" style="width:40px;height:40px;box-shadow:0 0 0 2px rgba(255,255,255,.5)"><img src="logo.png?v=16" alt="Logo CLB Ngoại khoa Trưng Vương"></span>
+  <span class="logo" style="width:40px;height:40px;box-shadow:0 0 0 2px rgba(255,255,255,.5)"><img src="logo.png?v=17" alt="Logo CLB Ngoại khoa Trưng Vương"></span>
   <div class="ttl"><span class="clb">CLB Ngoại khoa Trưng Vương · NKTV</span><span id="ttl">Biểu quyết Đại hội CLB NKTV</span></div>
   <button class="btn sm hidden" id="bQR">Mã QR</button>
   <button class="btn sm hidden" id="bProj">Trình chiếu</button>
@@ -123,7 +123,7 @@
 <!-- Trình chiếu -->
 <div id="proj" class="hidden">
   <button class="btn sm alt exit" id="projExit">Thoát (Esc)</button>
-  <div class="ph"><span class="logo" style="width:8vh;height:8vh"><img src="logo.png?v=16" alt="Logo CLB Ngoại khoa Trưng Vương"></span><div class="t"><div class="pclb">CLB Ngoại khoa Trưng Vương · NKTV</div><div id="pTitle"></div></div><div class="pf" id="pFoot"></div></div>
+  <div class="ph"><span class="logo" style="width:8vh;height:8vh"><img src="logo.png?v=17" alt="Logo CLB Ngoại khoa Trưng Vương"></span><div class="t"><div class="pclb">CLB Ngoại khoa Trưng Vương · NKTV</div><div id="pTitle"></div></div><div class="pf" id="pFoot"></div></div>
   <div class="pm"><div id="pMain"></div><div class="pqr" id="pQR"></div></div>
 </div>
 
@@ -133,8 +133,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="config.js?v=16"></script>
-<script src="common.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="common.js?v=17"></script>
 <script>
 (function () {
   "use strict";
@@ -499,7 +499,7 @@
       $("pMain").innerHTML = hc; return;
     }
     var it = S.cur && S.items[S.cur.id];
-    if (!it) { $("pMain").innerHTML = '<span class="logo" style="width:20vh;height:20vh;margin-bottom:2vh"><img src="logo.png?v=16" alt="Logo CLB Ngoại khoa Trưng Vương"></span><h1>Mời các thành viên quét mã QR để khai báo tham dự</h1><p class="pq">Điền họ tên, nhà, gen và vai trò. Câu hỏi biểu quyết sẽ hiện trên điện thoại khi Chủ trì mở.</p><div class="big">' + p.qrAll + '</div><div class="pq">người đã khai báo</div><div style="font-size:2.6vh;font-weight:700;color:var(--p2);letter-spacing:.04em">Đón nhận – Trưởng thành – Trao lại</div>'; return; }
+    if (!it) { $("pMain").innerHTML = '<span class="logo" style="width:20vh;height:20vh;margin-bottom:2vh"><img src="logo.png?v=17" alt="Logo CLB Ngoại khoa Trưng Vương"></span><h1>Mời các thành viên quét mã QR để khai báo tham dự</h1><p class="pq">Điền họ tên, nhà, gen và vai trò. Câu hỏi biểu quyết sẽ hiện trên điện thoại khi Chủ trì mở.</p><div class="big">' + p.qrAll + '</div><div class="pq">người đã khai báo</div><div style="font-size:2.6vh;font-weight:700;color:var(--p2);letter-spacing:.04em">Đón nhận – Trưởng thành – Trao lại</div>'; return; }
     it.id = S.cur.id; it.opts = it.opts || [];
     var t = result(it), open = S.cur.st === "open";
     var h = '<span class="pill ' + (open ? "open" : "closed") + '" style="font-size:2vh">' + (open ? "Đang biểu quyết" : "Đã đóng") + "</span><h1>" + esc(it.title) + '</h1><p class="pq">' + esc(it.q) + (it.max > 1 ? " (chọn tối đa " + it.max + ")" : "") + "</p>";
@@ -594,7 +594,7 @@
     }
     $("attT").oninput = preview;
     $("attF").onchange = function () { var f = $("attF").files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { $("attT").value = rd.result; preview(); }; rd.readAsText(f, "utf-8"); };
-    $("attTpl").onclick = function () { download("mau-diem-danh.csv", BQ.toCSV([["Họ và tên", "Nhà", "Gen", "Vai trò", "Mã thành viên"], ["Nguyễn Văn A", "Thanh Long", "11", "Senior", "TV001"], ["Trần Thị B", "Kỳ Lân", "12", "Junior", ""], ["Lê Văn C", "", "8", "BCV", ""]])); };
+    $("attTpl").onclick = function () { download("mau-diem-danh.csv", BQ.toCSV([["Họ và tên", "Nhà", "Gen", "Vai trò", "Mã thành viên"], ["Nguyễn Văn A", "Seiryu", "11", "Senior", "TV001"], ["Trần Thị B", "Kirin", "12", "Junior", ""], ["Lê Văn C", "", "8", "BCV", ""]])); };
     $("attSave").onclick = function () {
       R.child("att").set(JSON.stringify(parsed.rows)).then(function () { $("attPrev").innerHTML += '<div class="banner ok" style="margin-top:6px">Đã lưu ' + parsed.rows.length + ' người. Muốn dùng số này làm số có mặt, vào Cài đặt → Số có mặt lấy theo → Danh sách điểm danh.</div>'; }, function (e) { alert("Chưa lưu được: " + (e && e.code || e)); });
     };
