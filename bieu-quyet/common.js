@@ -39,7 +39,6 @@
     return o;
   }
   var DEFAULT_ITEMS = [
-    it("q01", "Chương trình và quy chế", "Đồng ý với chương trình và quy chế đại hội?", YN3, { part: "Khai mạc" }),
     it("nd1", "ND1. Logo CLB", "Có đổi logo CLB, thêm dòng “Since 2015” vào chuôi kim không?", ["A. Giữ nguyên, không thêm", "B. Thêm “Since 2015” vào chuôi kim", "C. Thiết kế lại logo"], { part: "Phần A · Nhận diện", note: "Hỏi ngay trong buổi, khớp slide ND1. Nếu chọn B: chốt cỡ chữ, vị trí và hạn Artgroup nộp tệp gốc. C: lập tổ thiết kế, trình Ban cố vấn. Chủ trì sửa câu chữ tại chỗ bằng Sửa nội dung, không có phiếu in. Chủ trì sửa câu chữ tại chỗ bằng nút Sửa nội dung." }),
     it("nd2", "ND2. 6 giá trị cốt lõi", "Bạn đồng ý với 6 giá trị cốt lõi đã chốt?", ["Đồng ý", "Không đồng ý", "Đồng ý nhưng góp ý câu chữ"], { part: "Phần A · Nhận diện", note: "Chuyên nghiệp, Trách nhiệm, Biết ơn, Bản lĩnh, Đồng hành, Liêm chính. Đây là giá trị chung của cả CLB, không riêng nhà nào." }),
     it("nd3", "ND3. Câu chuyện CLB", "Câu chuyện CLB là 3 từ: Đón nhận – Trưởng thành – Trao lại?", ["Đồng ý", "Không đồng ý", "Ý kiến khác"], { part: "Phần A · Nhận diện" }),
