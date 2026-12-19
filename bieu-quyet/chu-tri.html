@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Chủ trì · Biểu quyết Đại hội CLB NKTV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+<style>
+  body { min-height: 100vh; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 14px; }
+  .top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: var(--p2); color: #fff; }
+  .top .ttl { font-weight: 800; font-size: 1.05rem; flex: 1; min-width: 200px; }
+  .top .btn { background: rgba(255,255,255,.14); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+  .stat { background: var(--sf); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+  .stat .k { font-size: .78rem; color: var(--mu); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .stat .v { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+  .stat .s { font-size: .82rem; color: var(--mu); }
+  .grid { display: grid; grid-template-columns: 330px 1fr; gap: 12px; align-items: start; }
+  .items { max-height: calc(100vh - 230px); overflow: auto; padding: 8px; }
+  .items .part { font-size: .74rem; font-weight: 700; color: var(--mu); text-transform: uppercase; margin: 10px 6px 4px; }
+  .itm { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; border: 1.5px solid transparent; background: transparent; border-radius: 10px; padding: 8px 10px; }
+  .itm:hover { background: var(--bg); }
+  .itm.sel { border-color: var(--p); background: var(--soft); }
+  .itm .st { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
+  .itm .st.open { background: var(--ok); box-shadow: 0 0 0 3px #D3EBDB; }
+  .itm .st.done { background: var(--p); }
+  .itm .n { flex: 1; font-weight: 600; font-size: .92rem; }
+  .itm .c { font-size: .78rem; color: var(--mu); }
+  h2.it { margin: 6px 0 4px; font-size: 1.5rem; }
+  .q { font-size: 1.08rem; margin: 0 0 12px; }
+  .refnote { font-size: .82rem; color: var(--mu); border-left: 3px solid var(--ac); padding-left: 10px; margin: 10px 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tabs button { border: 0; background: var(--bg); border-radius: 8px; padding: 7px 12px; font-weight: 600; }
+  .tabs button.on { background: var(--p); color: #fff; }
+  #qrBox { display: grid; place-items: center; }
+  #qrBox svg, #qrBox img { width: min(70vh, 80vw); height: auto; background: #fff; padding: 14px; border-radius: 12px; }
+  .link { word-break: break-all; font-size: .78rem; color: var(--mu); }
+  /* Chế độ trình chiếu */
+  #proj { position: fixed; inset: 0; background: var(--bg); z-index: 40; display: flex; flex-direction: column; padding: 3vh 4vw; }
+  #proj .ph { display: flex; align-items: center; gap: 2vw; }
+  #proj .ph .t { flex: 1; font-weight: 800; color: var(--p2); font-size: 2.2vh; }
+  #proj .pm { flex: 1; display: grid; grid-template-columns: 1fr auto; gap: 3vw; align-items: center; min-height: 0; }
+  #proj h1 { font-size: 5.2vh; margin: 1vh 0; line-height: 1.15; }
+  #proj .pq { font-size: 3.2vh; color: var(--mu); margin: 0 0 3vh; }
+  #proj .big { font-size: 13vh; font-weight: 800; line-height: 1; color: var(--p); }
+  #proj .bar .lab { font-size: 3vh; }
+  #proj .bar .track { height: 5vh; border-radius: 1vh; }
+  #proj .pqr { background: #fff; padding: 1.6vh; border-radius: 1.6vh; text-align: center; }
+  #proj .pqr svg { width: 30vh; height: 30vh; display: block; }
+  #proj .pf { display: flex; gap: 3vw; font-size: 2.4vh; color: var(--mu); font-weight: 600; flex-wrap: wrap; }
+  #proj .exit { position: absolute; right: 1vw; top: 1vh; opacity: .25; }
+  #proj .exit:hover { opacity: 1; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } .items { max-height: none; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="ttl" id="ttl">Biểu quyết Đại hội CLB NKTV</div>
+  <button class="btn sm hidden" id="bQR">Mã QR</button>
+  <button class="btn sm hidden" id="bProj">Trình chiếu</button>
+  <button class="btn sm hidden" id="bPeople">Người tham dự</button>
+  <button class="btn sm hidden" id="bAtt">Danh sách điểm danh</button>
+  <button class="btn sm hidden" id="bItems">Sửa nội dung</button>
+  <button class="btn sm hidden" id="bSet">Cài đặt</button>
+  <button class="btn sm hidden" id="bExport">Xuất file</button>
+</div>
+
+<div class="wrap">
+  <!-- Cài đặt Firebase -->
+  <div id="vCfg" class="card stack hidden" style="max-width:720px;margin:20px auto">
+    <h2 style="margin:0">Cài đặt một lần</h2>
+    <p class="muted" style="margin:0">Dán đoạn <b>firebaseConfig</b> chép từ Firebase (Project settings → Your apps) rồi bấm Lưu. Trình duyệt này sẽ nhớ, điện thoại nhận cài đặt qua mã QR.</p>
+    <textarea id="cfgText" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", databaseURL: "https://...firebasedatabase.app", ... };'></textarea>
+    <div id="cfgMsg" class="banner bad hidden"></div>
+    <button class="btn" id="cfgSave">Lưu</button>
+  </div>
+
+  <!-- Chọn phòng -->
+  <div id="vRoom" class="card stack hidden" style="max-width:720px;margin:20px auto">
+    <h2 style="margin:0">Phòng biểu quyết</h2>
+    <p class="muted" style="margin:0">Tạo một phòng cho đại hội. Máy tạo phòng là máy chủ trì chính; máy khác (điện thoại của Thư ký, máy chiếu) xin quyền điều khiển sau.</p>
+    <button class="btn" id="roomNew">Tạo phòng mới</button>
+    <div class="row"><input id="roomIn" type="text" class="grow" placeholder="hoặc nhập mã phòng đã có, ví dụ dh20-abc234" style="flex:1"><button class="btn alt" id="roomGo">Vào phòng</button></div>
+    <div id="roomMsg" class="banner bad hidden"></div>
+  </div>
+
+  <!-- Xin quyền -->
+  <div id="vAsk" class="card stack hidden" style="max-width:720px;margin:20px auto">
+    <h2 style="margin:0">Máy này chưa có quyền điều khiển</h2>
+    <p class="muted" style="margin:0">Nhập tên rồi gửi yêu cầu. Trên máy chủ trì chính, vào <b>Cài đặt</b> và bấm <b>Cho phép</b>.</p>
+    <div class="row"><input id="askName" type="text" maxlength="40" placeholder="Ví dụ: Thư ký – điện thoại" style="flex:1"><button class="btn" id="askBtn">Gửi yêu cầu</button></div>
+    <div id="askMsg" class="banner info hidden"></div>
+  </div>
+
+  <!-- Màn chính -->
+  <section id="vMain" class="hidden">
+    <div class="stats">
+      <div class="stat"><div class="k">Đã quét QR</div><div class="v" id="sQr">0</div><div class="s" id="sQrS"></div></div>
+      <div class="stat"><div class="k">Có mặt có quyền biểu quyết</div><div class="v" id="sPres">0</div><div class="s" id="sPresS"></div></div>
+      <div class="stat"><div class="k">Túc số 2/3</div><div class="v" id="sQuo">–</div><div class="s" id="sQuoS"></div></div>
+      <div class="stat"><div class="k">Khai báo / Junior Gen12</div><div class="v" id="sReg" style="font-size:1.3rem;margin-top:6px"></div><div class="s" id="sRegS"></div></div>
+    </div>
+    <div class="grid">
+      <div class="card items" id="itemList"></div>
+      <div class="card" id="panel"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Trình chiếu -->
+<div id="proj" class="hidden">
+  <button class="btn sm alt exit" id="projExit">Thoát (Esc)</button>
+  <div class="ph"><div class="t" id="pTitle"></div><div class="pf" id="pFoot"></div></div>
+  <div class="pm"><div id="pMain"></div><div class="pqr" id="pQR"></div></div>
+</div>
+
+<div id="modal" class="modal hidden"><div class="card" id="modalBody"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="config.js?v=1"></script>
+<script src="common.js?v=1"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = BQ.esc;
+  var cfg, uid, db, R, room;
+  var S = { owner: null, hosts: {}, req: {}, meta: BQ.meta(), items: {}, cur: null, members: {}, votes: {}, concl: {}, snap: {}, att: [] };
+  var selId = null, showNames = false, projOn = false, offFns = [];
+  var draft = { id: null, k: "", note: "", dirty: false };
+
+  function views(v) { ["vCfg", "vRoom", "vAsk", "vMain"].forEach(function (x) { $(x).classList.toggle("hidden", x !== v); }); }
+  function toolbar(on) { ["bQR", "bProj", "bPeople", "bAtt", "bItems", "bSet", "bExport"].forEach(function (b) { $(b).classList.toggle("hidden", !on); }); }
+  function msg(el, t, kind) { $(el).textContent = t; $(el).className = "banner " + (kind || "bad"); $(el).classList.toggle("hidden", !t); }
+
+  // ---------- Khởi động ----------
+  cfg = BQ.loadConfig();
+  if (!cfg) { views("vCfg"); } else start();
+
+  $("cfgSave").onclick = function () {
+    var c = BQ.parseFirebaseConfig($("cfgText").value);
+    if (!c) { msg("cfgMsg", "Chưa đọc được. Cần có apiKey và databaseURL."); return; }
+    BQ.saveConfig(c); location.reload();
+  };
+
+  function start() {
+    BQ.init(cfg).then(function (u) {
+      uid = u.uid; db = firebase.database();
+      room = BQ.qs("p") || localStorage.getItem("bq_room");
+      if (BQ.validRoom(room)) enter(room); else views("vRoom");
+    }).catch(function (e) {
+      views("vCfg"); msg("cfgMsg", "Không đăng nhập được Firebase. Kiểm tra lại cài đặt, và đã bật đăng nhập Anonymous chưa. (" + (e && e.code || e) + ")");
+    });
+  }
+
+  $("roomNew").onclick = function () {
+    var r = BQ.newRoom();
+    var ref = db.ref("rooms/" + r);
+    ref.child("owner").set(uid).then(function () {
+      var m = {}; for (var k in BQ.DEFAULT_META) m[k] = BQ.DEFAULT_META[k];
+      return ref.child("meta").set(m);
+    }).then(function () { return ref.child("items").set(defaultItems()); })
+      .then(function () { enter(r); })
+      .catch(function (e) { msg("roomMsg", "Chưa tạo được phòng. Kiểm tra đã dán luật database (Rules) chưa. (" + (e && e.code || e) + ")"); });
+  };
+  $("roomGo").onclick = function () {
+    var r = $("roomIn").value.trim().toLowerCase();
+    if (!BQ.validRoom(r)) { msg("roomMsg", "Mã phòng chưa đúng dạng."); return; }
+    enter(r);
+  };
+
+  function defaultItems() {
+    var o = {};
+    BQ.DEFAULT_ITEMS.forEach(function (it, i) {
+      var c = { title: it.title, q: it.q, opts: it.opts.slice(), max: it.max, el: it.el, o: i };
+      if (it.part) c.part = it.part; if (it.note) c.note = it.note;
+      o[it.id] = c;
+    });
+    return o;
+  }
+
+  function enter(r) {
+    room = r; R = db.ref("rooms/" + r);
+    localStorage.setItem("bq_room", r);
+    var u = new URL(location.href); u.searchParams.set("p", r); u.searchParams.delete("k"); history.replaceState(null, "", u);
+    R.child("owner").once("value").then(function (s) {
+      if (!s.exists()) { views("vRoom"); msg("roomMsg", "Không có phòng " + r + "."); localStorage.removeItem("bq_room"); return; }
+      S.owner = s.val();
+      R.child("hosts").on("value", function (h) {
+        S.hosts = h.val() || {};
+        if (isHost()) { if (!offFns.length) listenAll(); }
+        else { views("vAsk"); toolbar(false); }
+      });
+    });
+  }
+  function isHost() { return S.owner === uid || S.hosts[uid] === true; }
+  function isOwner() { return S.owner === uid; }
+
+  $("askBtn").onclick = function () {
+    var n = $("askName").value.trim() || "Máy phụ";
+    R.child("req/" + uid).set({ n: n, t: Date.now() }).then(function () {
+      msg("askMsg", "Đã gửi. Mã máy này: " + uid.slice(0, 6) + ". Chờ máy chủ trì chính cho phép; trang sẽ tự mở.", "info");
+    }).catch(function () { msg("askMsg", "Chưa gửi được, thử lại.", "bad"); });
+  };
+
+  function on(path, key, fn) {
+    var ref = R.child(path);
+    var h = ref.on("value", function (s) { S[key] = fn ? fn(s.val()) : (s.val() || {}); draw(); }, function () {});
+    offFns.push(function () { ref.off("value", h); });
+  }
+  function listenAll() {
+    views("vMain"); toolbar(true);
+    on("meta", "meta", function (v) { return BQ.meta(v); });
+    on("items", "items");
+    on("cur", "cur", function (v) { return v; });
+    on("members", "members");
+    on("votes", "votes");
+    on("concl", "concl");
+    on("snap", "snap");
+    on("req", "req");
+    on("att", "att", function (v) { try { return v ? JSON.parse(v) : []; } catch (e) { return []; } });
+  }
+
+  // ---------- Tính toán ----------
+  function itemList() {
+    return Object.keys(S.items).map(function (id) { var x = S.items[id]; x.id = id; x.opts = x.opts || []; return x; })
+      .sort(function (a, b) { return (a.o || 0) - (b.o || 0); });
+  }
+  function pres(item) { return BQ.presence(S.members, S.att, S.meta, item); }
+  function result(item) {
+    var live = S.cur && S.cur.id === item.id && S.cur.st === "open";
+    var snap = S.snap[item.id];
+    var p = (!live && snap) ? snap.p : pres(item).present;
+    return BQ.tally(item, S.votes[item.id] || {}, S.members, S.meta, p);
+  }
+  function phoneURL() {
+    var base = location.href.split("?")[0].replace(/chu-tri\.html$/, "");
+    if (!/\/$/.test(base)) base = base.replace(/[^\/]*$/, "");
+    var u = base + "index.html?p=" + encodeURIComponent(room) + "&k=" + BQ.encodeCfg(cfg);
+    var emu = BQ.qs("emu"); if (emu) u += "&emu=" + encodeURIComponent(emu);
+    return u;
+  }
+  function qrSVG(text) {
+    if (typeof qrcode === "undefined") return '<div class="banner warn">Chưa tải được thư viện mã QR. Kiểm tra mạng.</div>';
+    var q = qrcode(0, "M"); q.addData(text); q.make();
+    return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  }
+  function fracText(a, b) { return a + "/" + b; }
+
+  // ---------- Vẽ ----------
+  function draw() {
+    if (!isHost()) return;
+    var m = S.meta;
+    $("ttl").textContent = m.title;
+    var p = pres({ el: "all" });
+    $("sQr").textContent = p.qrAll;
+    $("sQrS").textContent = p.listAll ? "Danh sách điểm danh: " + p.listAll + " người" : "Chưa nhập danh sách điểm danh";
+    $("sPres").textContent = p.present;
+    var srcName = { qr: "theo số quét QR", list: "theo danh sách điểm danh", manual: "theo số Thư ký chốt" }[m.presentSrc];
+    if (m.presentSrc === "list" && !p.listAll) srcName = "theo số quét QR (chưa có danh sách)";
+    if (m.presentSrc === "manual" && !(m.presentManual > 0)) srcName = "theo số quét QR (chưa nhập số chốt)";
+    $("sPresS").textContent = srcName;
+    if (p.total > 0) {
+      $("sQuo").textContent = p.quorumOk ? "Đủ" : "Chưa đủ";
+      $("sQuo").style.color = p.quorumOk ? "var(--ok)" : "var(--bad)";
+      $("sQuoS").textContent = "Cần " + p.quorumNeed + " trên " + p.total + " thành viên có quyền (" + fracText(m.qNum, m.qDen) + ")";
+    } else { $("sQuo").textContent = "–"; $("sQuo").style.color = ""; $("sQuoS").textContent = "Nhập tổng số thành viên có quyền ở Cài đặt"; }
+    $("sReg").textContent = (m.regOpen ? "Đang mở" : "Đã khoá") + " · " + (m.g12 ? "Gen12 biểu quyết" : "Gen12 chỉ góp ý");
+    var nReq = Object.keys(S.req).filter(function (k) { return !S.hosts[k]; }).length;
+    $("sRegS").innerHTML = nReq && isOwner() ? '<b style="color:var(--bad)">' + nReq + " máy xin quyền điều khiển (Cài đặt)</b>" : "Đổi ở Cài đặt";
+    drawList(); drawPanel(); if (projOn) drawProj();
+  }
+
+  function drawList() {
+    var h = "", part = null;
+    itemList().forEach(function (it) {
+      if (it.part !== part) { part = it.part; if (part) h += '<div class="part">' + esc(part) + "</div>"; }
+      var open = S.cur && S.cur.id === it.id && S.cur.st === "open";
+      var n = Object.keys(S.votes[it.id] || {}).length;
+      var done = !open && n > 0;
+      h += '<button class="itm' + (selId === it.id ? " sel" : "") + '" data-id="' + esc(it.id) + '"><span class="st' + (open ? " open" : done ? " done" : "") + '"></span><span class="n">' + esc(it.title) + '</span><span class="c">' + (n ? n + " phiếu" : "") + (S.concl[it.id] && S.concl[it.id].k ? " · ✓" : "") + "</span></button>";
+    });
+    $("itemList").innerHTML = h || '<div class="muted">Chưa có nội dung. Bấm Sửa nội dung.</div>';
+    Array.prototype.forEach.call($("itemList").querySelectorAll(".itm"), function (b) { b.onclick = function () { selId = b.dataset.id; showNames = false; draw(); }; });
+  }
+
+  function barsHTML(item, t, big) {
+    var h = "";
+    var markPct = t.denom > 0 ? Math.min(100, t.need / t.denom * 100) : null;
+    t.rows.forEach(function (r) {
+      var w = t.denom > 0 ? Math.min(100, r.count / t.denom * 100) : 0;
+      h += '<div class="bar' + (r.reach ? " reach" : "") + '"><div class="lab"><span>' + esc(r.label) + "</span><span>" + r.count + (t.denom ? " · " + BQ.pctText(r.pct) : "") + (r.reach ? " ✓" : "") + "</span></div>" +
+        '<div class="track"><div class="fill" style="width:' + w + '%"></div>' + (markPct != null ? '<div class="mark" style="left:' + markPct + '%"></div>' : "") + "</div></div>";
+    });
+    return h;
+  }
+
+  function summaryText(item, t) {
+    var m = S.meta;
+    var base = m.basis === "voted" ? "số đã bấm" : "số có mặt có quyền biểu quyết";
+    if (!t.denom) return "Chưa có số có mặt để tính tỉ lệ.";
+    var s = "Mốc " + fracText(m.pNum, m.pDen) + " (tham khảo): " + t.need + " trên " + t.denom + " " + base + ". ";
+    if (t.anyReach) s += "Lựa chọn đạt mốc: " + t.rows.filter(function (r) { return r.reach; }).map(function (r) { return r.label; }).join("; ") + ".";
+    else if (item.opts.length > 2 || item.max > 1) s += "Chưa lựa chọn nào đạt mốc. Hai lựa chọn nhiều ý kiến nhất: " + t.top2.map(function (i) { return item.opts[i]; }).join("; ") + ".";
+    else s += "Chưa lựa chọn nào đạt mốc.";
+    return s;
+  }
+
+  function drawPanel() {
+    var list = itemList();
+    if (!selId || !S.items[selId]) selId = (S.cur && S.items[S.cur.id]) ? S.cur.id : (list[0] && list[0].id);
+    var it = selId ? S.items[selId] : null;
+    if (!it) { $("panel").innerHTML = '<div class="muted">Chưa có nội dung.</div>'; return; }
+    it.id = selId; it.opts = it.opts || [];
+    var isCur = S.cur && S.cur.id === selId;
+    var open = isCur && S.cur.st === "open";
+    var t = result(it);
+    var p = pres(it);
+    var c = S.concl[selId] || {};
+    var ae = document.activeElement, hadFocus = ae && ae.id === "cNote", selS = hadFocus ? ae.selectionStart : 0, selE = hadFocus ? ae.selectionEnd : 0;
+    if (draft.id !== selId) draft = { id: selId, k: c.k || "", note: c.note || "", dirty: false };
+    else if (!draft.dirty) { draft.k = c.k || ""; draft.note = c.note || ""; }
+    var h = '<div class="row"><span class="pill ' + (open ? "open" : isCur ? "closed" : "") + '">' + (open ? "Đang biểu quyết" : isCur ? "Đã đóng" : "Chưa mở") + "</span>" +
+      '<span class="muted small">' + esc(it.part || "") + (it.max > 1 ? " · chọn tối đa " + it.max : "") + (it.el === "official" ? " · chỉ thành viên chính thức" : "") + "</span></div>" +
+      '<h2 class="it">' + esc(it.title) + '</h2><p class="q">' + esc(it.q) + "</p>";
+    if (it.note) h += '<div class="refnote">' + esc(it.note) + "</div>";
+    h += '<div class="row" style="margin:8px 0 14px">';
+    if (!open) h += '<button class="btn" id="aOpen">' + (Object.keys(S.votes[selId] || {}).length ? "Mở lại biểu quyết" : "Mở biểu quyết") + "</button>";
+    else h += '<button class="btn warn" id="aClose">Đóng biểu quyết</button>';
+    if (isCur) h += '<button class="btn alt" id="aReveal">' + (S.cur.rv ? "Ẩn kết quả trên màn chiếu" : "Hiện kết quả trên màn chiếu") + "</button>";
+    h += '<button class="btn ghost sm" id="aNames">' + (showNames ? "Ẩn danh sách" : "Xem ai chọn gì") + "</button>";
+    h += '<button class="btn ghost sm" id="aClear">Xoá phiếu câu này</button></div>';
+    h += '<div class="row" style="justify-content:space-between"><b>Ý kiến thành viên</b><span class="muted small">Đã gửi ' + t.voters + " / " + (open ? p.present : t.denom || p.present) + " có mặt có quyền" + (t.ignored ? " · " + t.ignored + " phiếu không tính (người bị loại hoặc không có quyền)" : "") + "</span></div>";
+    h += barsHTML(it, t);
+    if (S.meta.basis === "present" && t.notVoted) h += '<div class="muted small">Chưa gửi ý kiến: ' + t.notVoted + " người (tính như chưa đồng ý).</div>";
+    h += '<div class="refnote">' + esc(summaryText(it, t)) + " Kết quả là ý kiến thành viên để Chủ trì và Ban cố vấn tham khảo, không tự động thành kết luận.</div>";
+    if (showNames) h += namesHTML(it);
+    h += '<div class="card stack" style="background:var(--bg);margin-top:14px"><b>Kết luận của Chủ trì và Ban cố vấn</b><div class="row">';
+    Object.keys(BQ.CONCLUSIONS).forEach(function (k) { h += '<button class="chip' + (draft.k === k ? " on" : "") + '" data-k="' + k + '">' + BQ.CONCLUSIONS[k] + "</button>"; });
+    h += '</div><textarea id="cNote" style="min-height:70px" placeholder="Ghi chỗ sửa, phương án được chọn, ban phụ trách và hạn (nếu có)">' + esc(draft.note) + '</textarea><div class="row"><button class="btn sm" id="cSave">Lưu kết luận</button><span class="muted small" id="cMsg">' + (draft.dirty ? "Chưa lưu" : (c.k || c.note ? "Đã lưu." : "")) + '</span></div></div>';
+    $("panel").innerHTML = h;
+
+    if ($("aOpen")) $("aOpen").onclick = function () { openItem(selId); };
+    if ($("aClose")) $("aClose").onclick = function () { closeItem(); };
+    if ($("aReveal")) $("aReveal").onclick = function () { R.child("cur/rv").set(!S.cur.rv); };
+    $("aNames").onclick = function () { showNames = !showNames; drawPanel(); };
+    $("aClear").onclick = function () {
+      if (open) { alert("Đóng biểu quyết trước khi xoá phiếu."); return; }
+      if (confirm("Xoá toàn bộ " + t.voters + " phiếu của câu \"" + it.title + "\"? Không khôi phục được.")) { R.child("votes/" + selId).remove(); R.child("snap/" + selId).remove(); }
+    };
+    if (hadFocus) { $("cNote").focus(); try { $("cNote").setSelectionRange(selS, selE); } catch (e) {} }
+    function dirty() { draft.dirty = true; if ($("cMsg")) $("cMsg").textContent = "Chưa lưu"; }
+    $("cNote").oninput = function () { draft.note = $("cNote").value; dirty(); };
+    Array.prototype.forEach.call($("panel").querySelectorAll(".chip[data-k]"), function (b) {
+      b.onclick = function () { draft.k = draft.k === b.dataset.k ? "" : b.dataset.k; dirty(); Array.prototype.forEach.call($("panel").querySelectorAll(".chip[data-k]"), function (x) { x.classList.toggle("on", x.dataset.k === draft.k); }); };
+    });
+    $("cSave").onclick = function () {
+      var id = selId, d = { k: draft.k, note: draft.note.slice(0, 500) };
+      R.child("concl/" + id).set(d).then(function () { if (draft.id === id) draft.dirty = false; if ($("cMsg") && selId === id) $("cMsg").textContent = "Đã lưu."; }, function () { if ($("cMsg")) $("cMsg").textContent = "Chưa lưu được."; });
+    };
+  }
+
+  function namesHTML(it) {
+    var v = S.votes[it.id] || {};
+    var rows = Object.keys(v).map(function (u) {
+      var mb = S.members[u] || { n: "(đã xoá khai báo)" };
+      return { n: mb.n, h: mb.h, g: mb.g, r: mb.r, ch: BQ.parseVote(v[u]).map(function (i) { return it.opts[i]; }).join("; "), ok: BQ.canVote(mb, it, S.meta) };
+    }).sort(function (a, b) { return a.ch.localeCompare(b.ch) || String(a.n).localeCompare(String(b.n)); });
+    var h = '<table class="t"><tr><th>Họ tên</th><th>Nhà</th><th>Gen</th><th>Lựa chọn</th></tr>';
+    rows.forEach(function (r) { h += '<tr class="' + (r.ok ? "" : "gone") + '"><td>' + esc(r.n) + "</td><td>" + esc((BQ.HOUSES[r.h] || {}).name || "") + "</td><td>" + esc(r.g || "") + "</td><td>" + esc(r.ch) + "</td></tr>"; });
+    return h + "</table>";
+  }
+
+  function openItem(id) {
+    R.child("cur").set({ id: id, st: "open", rv: false, t: firebase.database.ServerValue.TIMESTAMP });
+    R.child("snap/" + id).remove();
+  }
+  function closeItem() {
+    if (!S.cur) return;
+    var id = S.cur.id, it = S.items[id] || {};
+    var p = pres(it);
+    R.child("snap/" + id).set({ p: p.present, tot: p.total, t: firebase.database.ServerValue.TIMESTAMP });
+    R.child("cur/st").set("closed");
+  }
+
+  // ---------- Trình chiếu ----------
+  $("bProj").onclick = function () { projOn = true; $("proj").classList.remove("hidden"); if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); drawProj(); };
+  function exitProj() { projOn = false; $("proj").classList.add("hidden"); if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); }
+  $("projExit").onclick = exitProj;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (projOn) exitProj(); closeModal(); } });
+  var lastQR = "";
+  function drawProj() {
+    var m = S.meta, p = pres({ el: "all" });
+    $("pTitle").textContent = m.title;
+    var foot = "Đã quét QR: " + p.qrAll + " · Có mặt có quyền biểu quyết: " + p.present;
+    if (p.total > 0) foot += " / " + p.total + " · Túc số " + fracText(m.qNum, m.qDen) + ": " + (p.quorumOk ? "đủ" : "chưa đủ (cần " + p.quorumNeed + ")");
+    $("pFoot").textContent = foot;
+    var url = phoneURL();
+    if (url !== lastQR) { $("pQR").innerHTML = qrSVG(url) + '<div style="font-weight:700;margin-top:1vh;font-size:2.2vh">Quét để khai báo và biểu quyết</div>'; lastQR = url; }
+    var it = S.cur && S.items[S.cur.id];
+    if (!it) { $("pMain").innerHTML = '<h1>Mời các thành viên quét mã QR để khai báo tham dự</h1><p class="pq">Điền họ tên, nhà, gen và vai trò. Câu hỏi biểu quyết sẽ hiện trên điện thoại khi Chủ trì mở.</p><div class="big">' + p.qrAll + '</div><div class="pq">người đã khai báo</div>'; return; }
+    it.id = S.cur.id; it.opts = it.opts || [];
+    var t = result(it), open = S.cur.st === "open";
+    var h = '<span class="pill ' + (open ? "open" : "closed") + '" style="font-size:2vh">' + (open ? "Đang biểu quyết" : "Đã đóng") + "</span><h1>" + esc(it.title) + '</h1><p class="pq">' + esc(it.q) + (it.max > 1 ? " (chọn tối đa " + it.max + ")" : "") + "</p>";
+    if (S.cur.rv || (open && m.liveResults)) {
+      h += '<div style="font-size:2.6vh;font-weight:700;color:var(--mu);margin-bottom:1vh">Ý kiến thành viên · ' + t.voters + " đã gửi / " + (open ? pres(it).present : t.denom) + " có mặt</div>" + barsHTML(it, t, true);
+      if (t.denom) h += '<div style="font-size:2.3vh;color:var(--mu);margin-top:1.5vh">Vạch vàng: mốc ' + fracText(m.pNum, m.pDen) + " = " + t.need + " ý kiến (tham khảo). Chủ trì và Ban cố vấn kết luận.</div>";
+    } else {
+      h += '<div class="big">' + t.voters + '<span style="font-size:6vh;color:var(--mu)"> / ' + (open ? pres(it).present : t.denom) + '</span></div><div class="pq">' + (open ? "đã gửi ý kiến. Mỗi người một phiếu, đổi được cho đến khi đóng." : "đã gửi ý kiến.") + "</div>";
+      h += '<div style="font-size:2.6vh">' + it.opts.map(function (o) { return "• " + esc(o); }).join("<br>") + "</div>";
+    }
+    $("pMain").innerHTML = h;
+  }
+
+  // ---------- Hộp thoại ----------
+  function modal(html) { $("modalBody").innerHTML = html; $("modal").classList.remove("hidden"); }
+  function closeModal() { $("modal").classList.add("hidden"); $("modalBody").innerHTML = ""; }
+  $("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeModal(); });
+  function closeBtn() { return '<button class="btn alt sm" onclick="document.getElementById(\'modal\').classList.add(\'hidden\')">Đóng</button>'; }
+
+  $("bQR").onclick = function () {
+    var url = phoneURL();
+    modal('<div class="row" style="justify-content:space-between"><h2 style="margin:0">Quét để khai báo và biểu quyết</h2>' + closeBtn() + '</div><div id="qrBox">' + qrSVG(url) + '</div><p class="link">' + esc(url) + '</p><button class="btn sm alt" id="cpy">Chép đường link</button>');
+    $("cpy").onclick = function () { navigator.clipboard.writeText(url).then(function () { $("cpy").textContent = "Đã chép"; }); };
+  };
+
+  // Người tham dự
+  $("bPeople").onclick = function () { drawPeople(); };
+  function drawPeople() {
+    var rec = BQ.reconcile(S.members, S.att);
+    var notIn = {}; rec.qrNotInList.forEach(function (u) { notIn[u] = true; });
+    var arr = Object.keys(S.members).map(function (u) { var x = S.members[u]; x.u = u; return x; }).sort(function (a, b) { return String(a.n).localeCompare(String(b.n), "vi"); });
+    var h = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">Người đã quét QR (' + arr.length + ")</h2>" + closeBtn() + "</div>";
+    h += '<p class="muted small">Dòng tô vàng: trùng họ tên và gen, hoặc không có trong danh sách điểm danh. Bấm Loại để không tính người đó vào số có mặt và phiếu (khôi phục được).</p>';
+    h += '<input type="text" id="pf" placeholder="Tìm theo tên"><table class="t" id="pt"><tr><th>Họ tên</th><th>Nhà</th><th>Gen</th><th>Vai trò</th><th>Mã / ghi chú</th><th></th></tr>';
+    arr.forEach(function (x) {
+      var flag = rec.dup[x.u] ? "Trùng tên và gen" : (notIn[x.u] ? "Không có trong danh sách điểm danh" : "");
+      h += '<tr data-n="' + esc(BQ.norm(x.n)) + '" class="' + (x.x ? "gone" : flag ? "flag" : "") + '"><td><b>' + esc(x.n) + "</b>" + (flag ? '<div class="small" style="color:#8a5a00">' + flag + "</div>" : "") + "</td><td>" + esc((BQ.HOUSES[x.h] || {}).name || "–") + "</td><td>" + esc(x.g) + '</td><td><select data-u="' + x.u + '" class="rsel" style="padding:6px;font-size:.85rem">' +
+        BQ.ROLE_ORDER.map(function (k) { return '<option value="' + k + '"' + (x.r === k ? " selected" : "") + ">" + BQ.ROLES[k].name + "</option>"; }).join("") + "</select></td><td class=small>" + esc(x.id || "") + (x.ex ? "<br>" + esc(x.ex) : "") + '</td><td><button class="btn sm ' + (x.x ? "alt" : "ghost") + ' xb" data-u="' + x.u + '">' + (x.x ? "Khôi phục" : "Loại") + "</button></td></tr>";
+    });
+    h += "</table>";
+    modal(h);
+    $("pf").oninput = function () { var q = BQ.norm($("pf").value); Array.prototype.forEach.call($("pt").querySelectorAll("tr[data-n]"), function (tr) { tr.style.display = tr.dataset.n.indexOf(q) >= 0 ? "" : "none"; }); };
+    Array.prototype.forEach.call(document.querySelectorAll(".rsel"), function (s) { s.onchange = function () { R.child("members/" + s.dataset.u + "/r").set(s.value); }; });
+    Array.prototype.forEach.call(document.querySelectorAll(".xb"), function (b) {
+      b.onclick = function () {
+        var u = b.dataset.u, x = S.members[u];
+        R.child("members/" + u + "/x").set(x.x ? null : true).then(drawPeople);
+      };
+    });
+  }
+
+  // Danh sách điểm danh
+  $("bAtt").onclick = function () {
+    var h = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">Danh sách điểm danh</h2>' + closeBtn() + "</div>" +
+      '<p class="muted small">Mở file điểm danh trong Excel hoặc Google Sheets, chọn cả bảng kể cả dòng tiêu đề, chép rồi dán vào ô dưới. Hoặc chọn file .csv. Cột cần có <b>Họ và tên</b>; nên có <b>Nhà</b>, <b>Gen</b>, <b>Vai trò</b>, <b>Mã thành viên</b>. Hiện đang lưu: ' + S.att.length + ' người.</p>' +
+      '<textarea id="attT" placeholder="Họ và tên&#9;Nhà&#9;Gen&#9;Vai trò&#9;Mã thành viên"></textarea>' +
+      '<div class="row" style="margin-top:8px"><input type="file" id="attF" accept=".csv,.txt,.tsv"><button class="btn sm alt" id="attTpl">Tải file mẫu</button></div><div id="attPrev" style="margin-top:10px"></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn" id="attSave" disabled>Lưu danh sách</button><button class="btn ghost sm" id="attClear">Xoá danh sách đã lưu</button></div>';
+    modal(h);
+    var parsed = null;
+    function preview() {
+      parsed = BQ.parseAttendance($("attT").value);
+      var rows = parsed.rows;
+      if (!rows.length) { $("attPrev").innerHTML = ""; $("attSave").disabled = true; return; }
+      var cnt = {}; rows.forEach(function (r) { var k = r.r || (r.g === 12 ? "g12" : "tv"); cnt[k] = (cnt[k] || 0) + 1; });
+      var rec = BQ.reconcile(S.members, rows);
+      var found = Object.keys(parsed.cols).map(function (k) { return { n: "Họ tên", h: "Nhà", g: "Gen", r: "Vai trò", id: "Mã" }[k]; }).join(", ");
+      var hh = '<div class="banner info">Đọc được ' + rows.length + " người. Cột nhận ra: " + found + ". " +
+        BQ.ROLE_ORDER.filter(function (k) { return cnt[k]; }).map(function (k) { return BQ.ROLES[k].name + ": " + cnt[k]; }).join(" · ") + "</div>";
+      if (parsed.warn.length) hh += '<div class="banner warn" style="margin-top:6px">' + esc(parsed.warn.join(" ")) + "</div>";
+      hh += '<div class="small" style="margin-top:6px">Đối chiếu với người đã quét QR: khớp ' + rec.matched + " · quét QR nhưng không có trong danh sách " + rec.qrNotInList.length + " · có trong danh sách nhưng chưa quét " + rec.listNotQr.length + ".</div>";
+      if (!parsed.cols.r) hh += '<div class="small muted">Không có cột Vai trò: em coi Gen 12 là Junior Gen12, còn lại là thành viên chính thức. Ban cố vấn và khách mời nên ghi rõ ở cột Vai trò để không bị tính vào số có quyền biểu quyết.</div>';
+      $("attPrev").innerHTML = hh; $("attSave").disabled = false;
+    }
+    $("attT").oninput = preview;
+    $("attF").onchange = function () { var f = $("attF").files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { $("attT").value = rd.result; preview(); }; rd.readAsText(f, "utf-8"); };
+    $("attTpl").onclick = function () { download("mau-diem-danh.csv", BQ.toCSV([["Họ và tên", "Nhà", "Gen", "Vai trò", "Mã thành viên"], ["Nguyễn Văn A", "Thanh Long", "11", "Thành viên chính thức", "TV001"], ["Trần Thị B", "Kỳ Lân", "12", "Junior Gen12", ""], ["Lê Văn C", "", "8", "Ban cố vấn", ""]])); };
+    $("attSave").onclick = function () {
+      R.child("att").set(JSON.stringify(parsed.rows)).then(function () { $("attPrev").innerHTML += '<div class="banner ok" style="margin-top:6px">Đã lưu ' + parsed.rows.length + ' người. Muốn dùng số này làm số có mặt, vào Cài đặt → Số có mặt lấy theo → Danh sách điểm danh.</div>'; }, function (e) { alert("Chưa lưu được: " + (e && e.code || e)); });
+    };
+    $("attClear").onclick = function () { if (confirm("Xoá danh sách điểm danh đã lưu?")) R.child("att").remove(); };
+  };
+
+  // Cài đặt
+  $("bSet").onclick = function () { drawSettings(); };
+  function drawSettings() {
+    var m = S.meta;
+    function num(id, v, lab, w) { return '<div style="' + (w ? "width:" + w : "") + '"><label class="f" for="' + id + '">' + lab + '</label><input type="number" id="' + id + '" value="' + v + '"></div>'; }
+    var h = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">Cài đặt</h2>' + closeBtn() + "</div><div class=stack>" +
+      '<div><label class="f" for="sT">Tên hiển thị</label><input type="text" id="sT" maxlength="80" value="' + esc(m.title) + '"></div>' +
+      num("sTot", m.totalEligible, "Tổng số thành viên có quyền biểu quyết của CLB (để tính túc số)") +
+      '<div class="row">' + num("sQn", m.qNum, "Túc số: tử", "120px") + num("sQd", m.qDen, "mẫu", "120px") + num("sPn", m.pNum, "Mốc đồng thuận: tử", "160px") + num("sPd", m.pDen, "mẫu", "120px") + "</div>" +
+      '<div><label class="f" for="sB">Tỉ lệ ý kiến tính trên</label><select id="sB"><option value="present">Số có mặt có quyền biểu quyết (người không bấm tính như chưa đồng ý)</option><option value="voted">Số người đã gửi ý kiến</option></select></div>' +
+      '<div><label class="f" for="sSrc">Số có mặt lấy theo</label><select id="sSrc"><option value="qr">Số người đã quét QR</option><option value="list">Danh sách điểm danh đã nhập</option><option value="manual">Số Thư ký chốt (nhập tay)</option></select></div>' +
+      num("sMan", m.presentManual, "Số có mặt có quyền biểu quyết do Thư ký chốt") +
+      '<label class="row"><input type="checkbox" id="sG"' + (m.g12 ? " checked" : "") + '> <span><b>Junior Gen12 được biểu quyết</b> (bật sau khi đại hội chọn phương án A)</span></label>' +
+      '<label class="row"><input type="checkbox" id="sR"' + (m.regOpen ? " checked" : "") + '> <span><b>Còn nhận khai báo mới</b> (nên khoá trước câu biểu quyết đầu tiên để tránh một người khai hai lần)</span></label>' +
+      '<label class="row"><input type="checkbox" id="sL"' + (m.liveResults ? " checked" : "") + '> <span>Màn chiếu hiện số phiếu ngay khi đang biểu quyết</span></label>' +
+      '<div class="row"><button class="btn" id="sSave">Lưu cài đặt</button><span id="sMsg" class="muted small"></span></div>';
+    if (isOwner()) {
+      var reqs = Object.keys(S.req);
+      h += '<hr style="border:0;border-top:1px solid var(--line)"><b>Máy điều khiển</b>';
+      if (!reqs.length && !Object.keys(S.hosts).length) h += '<div class="muted small">Chưa có máy phụ. Trên máy khác, mở trang này với mã phòng ' + esc(room) + " rồi gửi yêu cầu.</div>";
+      reqs.concat(Object.keys(S.hosts).filter(function (k) { return !S.req[k]; })).forEach(function (u) {
+        var r = S.req[u] || { n: "Máy phụ" };
+        h += '<div class="row"><span class="grow">' + esc(r.n) + ' <span class="muted small">(mã ' + esc(u.slice(0, 6)) + ")</span></span>" +
+          (S.hosts[u] ? '<button class="btn sm ghost hb" data-u="' + u + '" data-a="0">Thu hồi quyền</button>' : '<button class="btn sm hb" data-u="' + u + '" data-a="1">Cho phép</button>') + "</div>";
+      });
+    }
+    h += '<hr style="border:0;border-top:1px solid var(--line)"><div class="small muted">Mã phòng: <b>' + esc(room) + '</b></div><div class="row"><button class="btn sm ghost" id="sLeave">Rời phòng này</button><button class="btn sm ghost" id="sCfg">Đổi cài đặt Firebase</button></div></div>';
+    modal(h);
+    $("sB").value = m.basis; $("sSrc").value = m.presentSrc;
+    $("sSave").onclick = function () {
+      function n(id, min, max) { var v = parseInt($(id).value, 10); return isNaN(v) ? min : Math.max(min, Math.min(max, v)); }
+      var nm = {
+        title: $("sT").value.trim().slice(0, 80) || BQ.DEFAULT_META.title,
+        totalEligible: n("sTot", 0, 2000), qNum: n("sQn", 1, 100), qDen: n("sQd", 1, 100), pNum: n("sPn", 1, 100), pDen: n("sPd", 1, 100),
+        basis: $("sB").value, presentSrc: $("sSrc").value, presentManual: n("sMan", 0, 2000),
+        g12: $("sG").checked, regOpen: $("sR").checked, liveResults: $("sL").checked
+      };
+      R.child("meta").set(nm).then(function () { if ($("sMsg")) $("sMsg").textContent = "Đã lưu."; }, function (e) { if ($("sMsg")) $("sMsg").textContent = "Chưa lưu được (" + (e && e.code || e) + ")."; else alert("Chưa lưu được cài đặt."); });
+    };
+    Array.prototype.forEach.call(document.querySelectorAll(".hb"), function (b) {
+      b.onclick = function () { var u = b.dataset.u; (b.dataset.a === "1" ? R.child("hosts/" + u).set(true) : R.child("hosts/" + u).remove()).then(drawSettings); };
+    });
+    $("sLeave").onclick = function () { localStorage.removeItem("bq_room"); location.href = location.pathname + (BQ.qs("emu") ? "?emu=" + BQ.qs("emu") : ""); };
+    $("sCfg").onclick = function () { if (confirm("Xoá cài đặt Firebase đã lưu trên trình duyệt này?")) { localStorage.removeItem("bq_cfg"); location.reload(); } };
+  }
+
+  // Sửa nội dung
+  $("bItems").onclick = function () { drawItems(); };
+  function drawItems(editId) {
+    var list = itemList();
+    var h = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">Nội dung biểu quyết (' + list.length + ")</h2>" + closeBtn() + "</div>";
+    if (editId !== undefined) {
+      var it = editId ? S.items[editId] : { title: "", q: "", opts: BQ.YN3.slice(), max: 1, el: "all", part: "" };
+      h += '<div class="stack"><div><label class="f">Tiêu đề</label><input type="text" id="eT" maxlength="80" value="' + esc(it.title) + '"></div>' +
+        '<div><label class="f">Câu hỏi</label><input type="text" id="eQ" maxlength="300" value="' + esc(it.q) + '"></div>' +
+        '<div><label class="f">Các lựa chọn, mỗi dòng một lựa chọn (2 đến 20)</label><textarea id="eO">' + esc((it.opts || []).join("\n")) + "</textarea></div>" +
+        '<div class="row"><div style="width:180px"><label class="f">Số lựa chọn tối đa</label><input type="number" id="eM" min="1" max="20" value="' + (it.max || 1) + '"></div>' +
+        '<div class="grow"><label class="f">Ai biểu quyết</label><select id="eE"><option value="all">Người có quyền (Junior Gen12 theo cài đặt)</option><option value="official">Chỉ thành viên chính thức và Ban chủ nhiệm</option></select></div></div>' +
+        '<div><label class="f">Phần</label><input type="text" id="eP" maxlength="60" value="' + esc(it.part || "") + '"></div>' +
+        '<div><label class="f">Ghi chú cho Chủ trì (không hiện trên điện thoại)</label><input type="text" id="eN" maxlength="300" value="' + esc(it.note || "") + '"></div>' +
+        (Object.keys(S.votes[editId] || {}).length ? '<div class="banner warn">Câu này đã có phiếu. Đổi thứ tự hay xoá lựa chọn sẽ làm phiếu cũ chỉ sai lựa chọn; nên xoá phiếu trước.</div>' : "") +
+        '<div class="row"><button class="btn" id="eSave">Lưu</button><button class="btn alt" id="eBack">Quay lại</button>' + (editId ? '<button class="btn danger sm" id="eDel">Xoá câu này</button>' : "") + '</div><div id="eMsg" class="banner bad hidden"></div></div>';
+      modal(h);
+      $("eE").value = it.el || "all";
+      $("eBack").onclick = function () { drawItems(); };
+      $("eSave").onclick = function () {
+        var opts = $("eO").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+        if (opts.length < 2 || opts.length > 20) { msg("eMsg", "Cần từ 2 đến 20 lựa chọn."); return; }
+        var title = $("eT").value.trim(), q = $("eQ").value.trim();
+        if (!title || !q) { msg("eMsg", "Cần tiêu đề và câu hỏi."); return; }
+        var max = Math.max(1, Math.min(opts.length, parseInt($("eM").value, 10) || 1));
+        var id = editId || ("c" + Date.now().toString(36).slice(-8));
+        var o = editId ? (S.items[editId].o || 0) : (list.length ? (list[list.length - 1].o || 0) + 1 : 0);
+        var rec = { title: title, q: q, opts: opts, max: max, el: $("eE").value, o: o };
+        if ($("eP").value.trim()) rec.part = $("eP").value.trim(); if ($("eN").value.trim()) rec.note = $("eN").value.trim();
+        R.child("items/" + id).set(rec).then(function () { drawItems(); }, function (e) { msg("eMsg", "Chưa lưu được (" + (e && e.code || e) + ")."); });
+      };
+      if ($("eDel")) $("eDel").onclick = function () { if (confirm("Xoá câu \"" + it.title + "\" và toàn bộ phiếu của câu này?")) { R.child("items/" + editId).remove(); R.child("votes/" + editId).remove(); R.child("concl/" + editId).remove(); drawItems(); } };
+      return;
+    }
+    h += '<div class="row" style="margin:8px 0"><button class="btn sm" id="iAdd">Thêm câu hỏi</button><button class="btn sm ghost" id="iReset">Nạp lại 24 câu mặc định</button></div><table class="t">';
+    list.forEach(function (it, i) {
+      h += "<tr><td>" + esc(it.title) + '<div class="small muted">' + esc(it.opts.join(" · ")) + (it.max > 1 ? " · tối đa " + it.max : "") + '</div></td><td style="white-space:nowrap"><button class="btn sm ghost mv" data-i="' + i + '" data-d="-1">↑</button> <button class="btn sm ghost mv" data-i="' + i + '" data-d="1">↓</button> <button class="btn sm alt ed" data-id="' + esc(it.id) + '">Sửa</button></td></tr>';
+    });
+    modal(h + "</table>");
+    $("iAdd").onclick = function () { drawItems(null); };
+    $("iReset").onclick = function () {
+      if (!confirm("Thay toàn bộ nội dung bằng " + BQ.DEFAULT_ITEMS.length + " câu mặc định? Phiếu đã có của các câu cùng mã vẫn giữ.")) return;
+      R.child("items").set(defaultItems()).then(function () { drawItems(); });
+    };
+    Array.prototype.forEach.call(document.querySelectorAll(".ed"), function (b) { b.onclick = function () { drawItems(b.dataset.id); }; });
+    Array.prototype.forEach.call(document.querySelectorAll(".mv"), function (b) {
+      b.onclick = function () {
+        var i = Number(b.dataset.i), j = i + Number(b.dataset.d);
+        if (j < 0 || j >= list.length) return;
+        var up = {}; up[list[i].id + "/o"] = j; up[list[j].id + "/o"] = i;
+        list.forEach(function (x, k) { if (k !== i && k !== j) up[x.id + "/o"] = k; });
+        R.child("items").update(up).then(function () { drawItems(); });
+      };
+    });
+  }
+
+  // Xuất file
+  function download(name, text) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function hhmm(t) { if (!t) return ""; var d = new Date(t); return d.toLocaleString("vi-VN"); }
+  $("bExport").onclick = function () {
+    modal('<div class="row" style="justify-content:space-between"><h2 style="margin:0">Xuất file cho biên bản</h2>' + closeBtn() + '</div><div class="stack" style="margin-top:10px">' +
+      '<button class="btn block" id="x1">Kết quả từng câu và kết luận (.csv)</button>' +
+      '<button class="btn alt block" id="x2">Chi tiết ai chọn gì (.csv)</button>' +
+      '<button class="btn alt block" id="x3">Danh sách người đã quét QR (.csv)</button>' +
+      '<p class="muted small">File .csv mở bằng Excel hoặc Google Sheets. Dữ liệu cá nhân nằm trong file 2 và 3, chỉ lưu ở máy Ban tổ chức.</p></div>');
+    var stamp = room + "-" + new Date().toISOString().slice(0, 10);
+    $("x1").onclick = function () {
+      var rows = [["Thứ tự", "Nội dung", "Câu hỏi", "Lựa chọn", "Số ý kiến", "Tỉ lệ", "Đạt mốc " + fracText(S.meta.pNum, S.meta.pDen) + " (tham khảo)", "Số đã gửi", "Mẫu số (có mặt có quyền)", "Kết luận Chủ trì và BCV", "Ghi chú kết luận", "Giờ đóng"]];
+      itemList().forEach(function (it, k) {
+        var t = result(it), c = S.concl[it.id] || {}, sn = S.snap[it.id] || {};
+        t.rows.forEach(function (r, i) {
+          rows.push([k + 1, it.title, it.q, r.label, r.count, t.denom ? BQ.pctText(r.pct) : "", r.reach ? "Đạt" : "Chưa đạt", i === 0 ? t.voters : "", i === 0 ? t.denom : "", i === 0 ? (BQ.CONCLUSIONS[c.k] || "") : "", i === 0 ? (c.note || "") : "", i === 0 ? hhmm(sn.t) : ""]);
+        });
+      });
+      download("ket-qua-" + stamp + ".csv", BQ.toCSV(rows));
+    };
+    $("x2").onclick = function () {
+      var rows = [["Nội dung", "Họ tên", "Nhà", "Gen", "Vai trò", "Lựa chọn", "Được tính"]];
+      itemList().forEach(function (it) {
+        var v = S.votes[it.id] || {};
+        Object.keys(v).forEach(function (u) {
+          var mb = S.members[u] || {};
+          rows.push([it.title, mb.n || "", (BQ.HOUSES[mb.h] || {}).name || "", mb.g || "", (BQ.ROLES[mb.r] || {}).name || "", BQ.parseVote(v[u]).map(function (i) { return it.opts[i]; }).join("; "), BQ.canVote(mb, it, S.meta) ? "Có" : "Không"]);
+        });
+      });
+      download("chi-tiet-phieu-" + stamp + ".csv", BQ.toCSV(rows));
+    };
+    $("x3").onclick = function () {
+      var rec = BQ.reconcile(S.members, S.att), notIn = {}; rec.qrNotInList.forEach(function (u) { notIn[u] = 1; });
+      var rows = [["Họ tên", "Nhà", "Gen", "Vai trò", "Mã thành viên", "Ghi chú", "Giờ khai báo", "Trạng thái"]];
+      Object.keys(S.members).forEach(function (u) {
+        var x = S.members[u];
+        rows.push([x.n, (BQ.HOUSES[x.h] || {}).name || "", x.g, (BQ.ROLES[x.r] || {}).name || "", x.id || "", x.ex || "", hhmm(x.t), x.x ? "Đã loại" : rec.dup[u] ? "Trùng" : notIn[u] ? "Không có trong DS điểm danh" : ""]);
+      });
+      download("nguoi-tham-du-" + stamp + ".csv", BQ.toCSV(rows));
+    };
+  };
+})();
+</script>
+</body>
+</html>

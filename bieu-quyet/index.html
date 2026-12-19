@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Biểu quyết · Đại hội CLB NKTV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+<style>
+  main { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
+  #who { font-size: .9rem; }
+  h2 { margin: 2px 0 6px; font-size: 1.2rem; }
+  .q { font-size: 1.05rem; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<div class="brand"><div class="dot">NKTV</div><div><b id="evTitle">Đại hội CLB Ngoại khoa Trưng Vương</b><span>Lấy ý kiến thành viên</span></div></div>
+<main>
+  <div id="vErr" class="card hidden"><div class="banner bad" id="errText"></div></div>
+  <div id="vLoad" class="card muted">Đang kết nối…</div>
+
+  <!-- Khai báo -->
+  <form id="vReg" class="card stack hidden" autocomplete="on">
+    <h2>Khai báo tham dự</h2>
+    <p class="muted small" style="margin:0">Mỗi người khai một lần trên điện thoại của mình. Thông tin chỉ Chủ trì và Thư ký xem được, để đối chiếu với danh sách điểm danh.</p>
+    <div><label class="f" for="fName">Họ và tên</label><input id="fName" type="text" name="name" maxlength="60" required autocomplete="name" placeholder="Nguyễn Văn A"></div>
+    <div><label class="f">Nhà</label><div class="chips" id="fHouse"></div></div>
+    <div class="row">
+      <div class="grow"><label class="f" for="fGen">Gen</label><input id="fGen" type="number" inputmode="numeric" min="1" max="99" required placeholder="11"></div>
+      <div class="grow"><label class="f" for="fId">Mã thành viên / MSSV</label><input id="fId" type="text" maxlength="30" placeholder="(nếu có)"></div>
+    </div>
+    <div><label class="f" for="fRole">Vai trò</label><select id="fRole"></select></div>
+    <div id="fExWrap"><label class="f" for="fEx">Ghi chú thêm</label><input id="fEx" type="text" maxlength="80" placeholder="Ví dụ: chức vụ trong ban, nhóm (nếu có)"></div>
+    <div id="regMsg" class="banner bad hidden"></div>
+    <button class="btn block" id="regBtn" type="submit">Xác nhận tham dự</button>
+  </form>
+
+  <div id="vClosed" class="card hidden"><div class="banner warn">Đại hội đã khoá khai báo mới. Anh/chị liên hệ Thư ký ở bàn điểm danh để được thêm vào.</div></div>
+
+  <!-- Đã khai báo -->
+  <section id="vMain" class="hidden stack">
+    <div class="card row" id="who"></div>
+    <div class="card stack" id="ballot"></div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js?v=1"></script>
+<script src="common.js?v=1"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = BQ.esc;
+  var room = BQ.qs("p");
+  var uid, db, R;
+  var meta = BQ.meta(), items = {}, cur = null, me = undefined, myVote = null, sel = [], house = -1, sending = false;
+  var unVote = null;
+
+  function err(t) { $("vLoad").classList.add("hidden"); $("vErr").classList.remove("hidden"); $("errText").textContent = t; }
+  function show(id) { ["vLoad", "vReg", "vClosed", "vMain"].forEach(function (v) { $(v).classList.toggle("hidden", v !== id); }); }
+
+  if (!BQ.validRoom(room)) { err("Đường link chưa đúng. Anh/chị quét lại mã QR trên màn chiếu."); return; }
+  var cfg = BQ.loadConfig();
+  if (!cfg) { err("Đường link thiếu phần cài đặt. Anh/chị quét lại mã QR trên màn chiếu."); return; }
+
+  // Chọn nhà và vai trò
+  BQ.HOUSES.forEach(function (h) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.h = h.id;
+    b.innerHTML = '<span class="house-dot" style="background:' + h.c + '"></span>' + esc(h.name);
+    b.onclick = function () { house = h.id; paintHouse(); };
+    $("fHouse").appendChild(b);
+  });
+  var nb = document.createElement("button");
+  nb.type = "button"; nb.className = "chip"; nb.dataset.h = -2; nb.textContent = "Chưa có nhà";
+  nb.style.gridColumn = "1 / -1";
+  nb.onclick = function () { house = -2; paintHouse(); };
+  $("fHouse").appendChild(nb);
+  function paintHouse() { Array.prototype.forEach.call($("fHouse").children, function (c) { c.classList.toggle("on", Number(c.dataset.h) === house); }); }
+  BQ.ROLE_ORDER.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = BQ.ROLES[k].name; $("fRole").appendChild(o); });
+  $("fGen").addEventListener("input", function () {
+    if (Number($("fGen").value) === 12 && $("fRole").value === "tv") $("fRole").value = "g12";
+  });
+
+  BQ.init(cfg).then(function (u) {
+    uid = u.uid; db = firebase.database(); R = db.ref("rooms/" + room);
+    R.child("owner").once("value").then(function (s) {
+      if (!s.exists()) { err("Phòng biểu quyết này chưa được mở. Anh/chị quét lại mã QR trên màn chiếu."); return; }
+      listen();
+    }, function () { err("Không kết nối được. Anh/chị kiểm tra mạng rồi tải lại trang."); });
+  }).catch(function () { err("Không kết nối được. Anh/chị kiểm tra mạng rồi tải lại trang."); });
+
+  function listen() {
+    R.child("meta").on("value", function (s) { meta = BQ.meta(s.val()); $("evTitle").textContent = meta.title; render(); });
+    R.child("items").on("value", function (s) { items = s.val() || {}; render(); });
+    R.child("cur").on("value", function (s) {
+      cur = s.val();
+      if (unVote) { unVote(); unVote = null; }
+      myVote = null; sel = [];
+      if (cur && cur.id) {
+        var ref = R.child("votes/" + cur.id + "/" + uid);
+        var h = ref.on("value", function (v) { myVote = v.val(); sel = BQ.parseVote(myVote); render(); });
+        unVote = function () { ref.off("value", h); };
+      }
+      render();
+    });
+    R.child("members/" + uid).on("value", function (s) { me = s.val(); render(); }, function () { me = null; render(); });
+  }
+
+  $("vReg").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var n = $("fName").value.replace(/\s+/g, " ").trim();
+    var g = parseInt($("fGen").value, 10);
+    var msg = "";
+    if (n.length < 2) msg = "Anh/chị nhập họ và tên.";
+    else if (house === -1) msg = "Anh/chị chọn nhà (hoặc Chưa có nhà).";
+    else if (!(g >= 1 && g <= 99)) msg = "Anh/chị nhập số gen.";
+    $("regMsg").textContent = msg; $("regMsg").classList.toggle("hidden", !msg);
+    if (msg) return;
+    var rec = { n: n, h: house < 0 ? -1 : house, g: g, r: $("fRole").value, t: firebase.database.ServerValue.TIMESTAMP };
+    var id = $("fId").value.trim(); if (id) rec.id = id;
+    var ex = $("fEx").value.trim(); if (ex) rec.ex = ex;
+    $("regBtn").disabled = true;
+    R.child("members/" + uid).set(rec).catch(function () {
+      $("regMsg").textContent = "Chưa gửi được. Có thể đại hội đã khoá khai báo; anh/chị báo Thư ký.";
+      $("regMsg").classList.remove("hidden");
+    }).then(function () { $("regBtn").disabled = false; });
+  });
+
+  function render() {
+    if (me === undefined) return;
+    if (!me) { show(meta.regOpen === false ? "vClosed" : "vReg"); return; }
+    if (me.x) { show("vMain"); $("who").innerHTML = '<div class="banner warn" style="width:100%">Thư ký đã gỡ khai báo này. Anh/chị liên hệ bàn điểm danh.</div>'; $("ballot").innerHTML = ""; return; }
+    show("vMain");
+    var h = BQ.HOUSES[me.h];
+    $("who").innerHTML =
+      '<div class="grow"><b>' + esc(me.n) + '</b><div class="muted small">' +
+      (h ? '<span class="house-dot" style="background:' + h.c + '"></span>' + esc(h.name) + " · " : "") +
+      "Gen " + esc(me.g) + " · " + esc((BQ.ROLES[me.r] || {}).name || "") + "</div></div>" +
+      '<span class="pill">Đã điểm danh</span>';
+    renderBallot();
+  }
+
+  function renderBallot() {
+    var b = $("ballot");
+    var item = cur && cur.id ? items[cur.id] : null;
+    if (!item) {
+      b.innerHTML = '<div class="banner info">Anh/chị đã khai báo xong. Khi Chủ trì mở biểu quyết, câu hỏi sẽ hiện ở đây, không cần tải lại trang.</div>';
+      return;
+    }
+    item.opts = item.opts || [];
+    var eligible = BQ.canVote(me, item, meta);
+    var open = cur.st === "open";
+    var html = '<div class="row"><span class="pill ' + (open ? "open" : "closed") + '">' + (open ? "Đang biểu quyết" : "Đã đóng") + "</span>" +
+      (item.max > 1 ? '<span class="muted small">Chọn tối đa ' + item.max + "</span>" : "") + "</div>" +
+      "<h2>" + esc(item.title) + '</h2><p class="q">' + esc(item.q) + "</p>";
+    if (!eligible) {
+      var why = me.r === "g12" ? (item.el === "official" ? "Câu này chỉ thành viên chính thức biểu quyết." : "Junior Gen12 đang ở chế độ chỉ góp ý.")
+        : "Vai trò " + ((BQ.ROLES[me.r] || {}).name || "") + " không biểu quyết.";
+      b.innerHTML = html + '<div class="banner info">' + esc(why) + " Anh/chị vẫn theo dõi câu hỏi ở đây.</div>";
+      return;
+    }
+    var multi = item.max > 1;
+    item.opts.forEach(function (o, i) {
+      html += '<button type="button" class="opt' + (multi ? " multi" : "") + (sel.indexOf(i) >= 0 ? " on" : "") + '" data-i="' + i + '"' + (open ? "" : " disabled") + '><span class="box"></span><span>' + esc(o) + "</span></button>";
+    });
+    var voted = myVote != null;
+    var same = voted && sameSel(BQ.parseVote(myVote), sel);
+    if (open) {
+      if (multi) html += '<button type="button" class="btn block" id="sendBtn"' + (sel.length && !same ? "" : " disabled") + ">" + (voted ? "Cập nhật lựa chọn" : "Gửi lựa chọn") + " (" + sel.length + "/" + item.max + ")</button>";
+      html += voted
+        ? '<div class="banner ok">Đã ghi nhận ý kiến của anh/chị. Còn đổi được cho đến khi Chủ trì đóng biểu quyết.</div>'
+        : '<div class="muted small">' + (multi ? "Chọn rồi bấm Gửi." : "Bấm một lựa chọn để gửi.") + "</div>";
+    } else {
+      html += voted ? '<div class="banner ok">Đã ghi nhận ý kiến của anh/chị.</div>' : '<div class="banner warn">Biểu quyết đã đóng, anh/chị chưa gửi ý kiến cho câu này.</div>';
+    }
+    html += '<div id="sendErr" class="banner bad hidden"></div>';
+    b.innerHTML = html;
+    Array.prototype.forEach.call(b.querySelectorAll(".opt"), function (el) {
+      el.onclick = function () {
+        var i = Number(el.dataset.i);
+        if (!multi) { sel = [i]; send(); return; }
+        var k = sel.indexOf(i);
+        if (k >= 0) sel.splice(k, 1); else if (sel.length < item.max) sel.push(i);
+        renderBallot();
+      };
+    });
+    if ($("sendBtn")) $("sendBtn").onclick = send;
+  }
+
+  function sameSel(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); }
+
+  function send() {
+    if (sending || !cur || cur.st !== "open" || !sel.length) return;
+    sending = true;
+    var id = cur.id;
+    var val = sel.slice().sort(function (a, b) { return a - b; }).join(",");
+    renderBallot();
+    R.child("votes/" + id + "/" + uid).set(val).catch(function () {
+      if ($("sendErr")) { $("sendErr").textContent = "Chưa gửi được. Có thể biểu quyết vừa đóng, hoặc anh/chị không có quyền biểu quyết câu này."; $("sendErr").classList.remove("hidden"); }
+      sel = BQ.parseVote(myVote);
+    }).then(function () { sending = false; });
+  }
+})();
+</script>
+</body>
+</html>

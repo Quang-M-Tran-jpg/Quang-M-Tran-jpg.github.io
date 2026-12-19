@@ -1,0 +1,218 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".validate": "$room.matches(/^[a-z0-9]{4,12}(-[a-z0-9]{4,12})?$/)",
+        "owner": {
+          ".read": true,
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "hosts": {
+          ".read": true,
+          "$uid": {
+            ".write": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "req": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "$uid": {
+            ".write": "(auth != null && auth.uid === $uid) || (auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true))",
+            ".validate": "newData.hasChildren(['n', 't'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$o": {
+              ".validate": false
+            }
+          }
+        },
+        "meta": {
+          ".read": true,
+          ".write": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "totalEligible": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+          },
+          "qNum": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+          },
+          "qDen": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+          },
+          "pNum": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+          },
+          "pDen": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+          },
+          "basis": {
+            ".validate": "newData.val() === 'present' || newData.val() === 'voted'"
+          },
+          "g12": {
+            ".validate": "newData.isBoolean()"
+          },
+          "regOpen": {
+            ".validate": "newData.isBoolean()"
+          },
+          "liveResults": {
+            ".validate": "newData.isBoolean()"
+          },
+          "presentSrc": {
+            ".validate": "newData.val() === 'qr' || newData.val() === 'list' || newData.val() === 'manual'"
+          },
+          "presentManual": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+          },
+          "$o": {
+            ".validate": false
+          }
+        },
+        "items": {
+          ".read": true,
+          ".write": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "$id": {
+            ".validate": "$id.matches(/^[a-z0-9]{1,12}$/) && newData.hasChildren(['title', 'q', 'opts', 'max', 'el', 'o'])",
+            "title": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "q": {
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            },
+            "part": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            },
+            "max": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20"
+            },
+            "el": {
+              ".validate": "newData.val() === 'all' || newData.val() === 'official'"
+            },
+            "o": {
+              ".validate": "newData.isNumber()"
+            },
+            "opts": {
+              "$i": {
+                ".validate": "$i.matches(/^([0-9]|1[0-9])$/) && newData.isString() && newData.val().length <= 120"
+              }
+            },
+            "$o": {
+              ".validate": false
+            }
+          }
+        },
+        "cur": {
+          ".read": true,
+          ".write": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "st": {
+            ".validate": "newData.val() === 'open' || newData.val() === 'closed'"
+          },
+          "rv": {
+            ".validate": "newData.isBoolean()"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$o": {
+            ".validate": false
+          }
+        },
+        "members": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "(auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)) || (auth != null && auth.uid === $uid && newData.exists() && root.child('rooms').child($room).child('meta').child('regOpen').val() !== false && data.child('x').val() !== true && newData.child('x').val() !== true)",
+            ".validate": "newData.hasChildren(['n', 'h', 'g', 'r', 't'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60"
+            },
+            "h": {
+              ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 5"
+            },
+            "g": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+            },
+            "r": {
+              ".validate": "newData.val() === 'tv' || newData.val() === 'bcn' || newData.val() === 'g12' || newData.val() === 'bcv' || newData.val() === 'khach'"
+            },
+            "id": {
+              ".validate": "newData.isString() && newData.val().length <= 30"
+            },
+            "ex": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "x": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$o": {
+              ".validate": false
+            }
+          }
+        },
+        "votes": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "$item": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "(auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true) && !newData.exists()) || (auth != null && auth.uid === $uid && root.child('rooms').child($room).child('cur').child('id').val() === $item && root.child('rooms').child($room).child('cur').child('st').val() === 'open' && root.child('rooms').child($room).child('members').child(auth.uid).exists() && root.child('rooms').child($room).child('members').child(auth.uid).child('x').val() !== true && (root.child('rooms').child($room).child('members').child(auth.uid).child('r').val() === 'tv' || root.child('rooms').child($room).child('members').child(auth.uid).child('r').val() === 'bcn' || (root.child('rooms').child($room).child('members').child(auth.uid).child('r').val() === 'g12' && root.child('rooms').child($room).child('meta').child('g12').val() === true && root.child('rooms').child($room).child('items').child($item).child('el').val() !== 'official')))",
+              ".validate": "newData.isString() && newData.val().matches(/^([0-9]|1[0-9])(,([0-9]|1[0-9])){0,19}$/)"
+            },
+            ".write": "(auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)) && !newData.exists()"
+          }
+        },
+        "concl": {
+          ".read": true,
+          ".write": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "$item": {
+            "k": {
+              ".validate": "newData.val() === 'tq' || newData.val() === 'tqs' || newData.val() === 'pak' || newData.val() === 'giao' || newData.val() === ''"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "$o": {
+              ".validate": false
+            }
+          }
+        },
+        "att": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          ".write": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          ".validate": "newData.isString() && newData.val().length <= 200000"
+        },
+        "snap": {
+          ".read": true,
+          ".write": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('hosts').child(auth.uid).val() === true)",
+          "$item": {
+            "p": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "tot": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$o": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

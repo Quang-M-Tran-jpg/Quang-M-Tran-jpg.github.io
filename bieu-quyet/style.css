@@ -1,0 +1,87 @@
+/* Bảng màu NKTV 2026 · Bộ 1 Teal phòng mổ · font Be Vietnam Pro */
+:root {
+  --bg: #F0EEE9; --sf: #FFFFFF; --ink: #16211F; --mu: #56635F;
+  --p: #0F5F5C; --p2: #384E41; --ac: #E9A23B; --soft: #D6E9E5;
+  --ok: #3B8A59; --bad: #D4513A; --line: #DAD6CC;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--ink); line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+.muted { color: var(--mu); }
+.small { font-size: .86rem; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; }
+
+.brand { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: var(--p2); color: #fff; }
+.brand .dot { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--p2); display: grid; place-items: center; font-weight: 800; font-size: .8rem; }
+.brand b { font-size: 1rem; }
+.brand span { display: block; font-size: .78rem; opacity: .85; }
+
+.card { background: var(--sf); border-radius: var(--r); padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); border: 1px solid var(--line); }
+.stack > * + * { margin-top: 12px; }
+
+label.f { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; padding: 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: 1rem;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p); }
+textarea { min-height: 120px; font-size: .9rem; }
+
+.btn { border: 0; border-radius: 10px; padding: 12px 16px; font-weight: 700; background: var(--p); color: #fff; }
+.btn.alt { background: var(--soft); color: var(--p); }
+.btn.ghost { background: transparent; color: var(--p); border: 1.5px solid var(--p); }
+.btn.warn { background: var(--ac); color: #3a2700; }
+.btn.danger { background: var(--bad); }
+.btn.sm { padding: 7px 11px; font-size: .86rem; border-radius: 8px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.block { width: 100%; }
+
+.chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.chip { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 8px; font-weight: 600; text-align: center; }
+.chip.on { border-color: var(--p); background: var(--soft); color: var(--p); }
+
+.house-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+/* Phiếu trên điện thoại */
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 16px 14px; font-weight: 600; font-size: 1.05rem; }
+.opt + .opt { margin-top: 10px; }
+.opt .box { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--mu); flex: none; display: grid; place-items: center; font-size: .9rem; }
+.opt.multi .box { border-radius: 7px; }
+.opt.on { border-color: var(--p); background: var(--soft); }
+.opt.on .box { background: var(--p); border-color: var(--p); color: #fff; }
+.opt.on .box::after { content: "✓"; }
+
+.banner { border-radius: 12px; padding: 12px 14px; font-weight: 600; }
+.banner.ok { background: #D3EBDB; color: #1f5a37; }
+.banner.info { background: var(--soft); color: var(--p); }
+.banner.warn { background: #FBE8C8; color: #6b4300; }
+.banner.bad { background: #F7D9D2; color: #7a2617; }
+
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--soft); color: var(--p); }
+.pill.open { background: var(--ok); color: #fff; }
+.pill.closed { background: var(--mu); color: #fff; }
+
+/* Thanh kết quả */
+.bar { margin: 10px 0; }
+.bar .lab { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
+.bar .track { position: relative; height: 26px; background: #ECE9E2; border-radius: 8px; overflow: hidden; margin-top: 4px; }
+.bar .fill { height: 100%; background: var(--p); border-radius: 8px; transition: width .5s ease; }
+.bar.reach .fill { background: var(--ok); }
+.bar .mark { position: absolute; top: -3px; bottom: -3px; width: 3px; background: var(--ac); }
+
+table.t { width: 100%; border-collapse: collapse; font-size: .9rem; }
+table.t th, table.t td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.t th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--mu); }
+tr.flag td { background: #FFF4E0; }
+tr.gone td { opacity: .45; text-decoration: line-through; }
+
+.modal { position: fixed; inset: 0; background: rgba(13,23,25,.55); display: grid; place-items: center; padding: 16px; z-index: 50; }
+.modal > .card { width: min(760px, 100%); max-height: calc(100vh - 32px); overflow: auto; }

@@ -1,0 +1,366 @@
+/* Web app biểu quyết Đại hội CLB Ngoại khoa Trưng Vương (NKTV)
+ * Phần dùng chung: danh mục, nội dung mặc định, cách đếm phiếu, cấu hình Firebase.
+ * Phần "BQ" không dùng trình duyệt nên chạy thử được bằng Node.
+ */
+(function (root) {
+  "use strict";
+
+  var HOUSES = [
+    { id: 0, name: "Thanh Long", c: "#2A78B0", s: "#CFE3F2" },
+    { id: 1, name: "Chu Tước", c: "#D4513A", s: "#F7D9D2" },
+    { id: 2, name: "Bạch Hổ", c: "#8A95A6", s: "#E4E8EE" },
+    { id: 3, name: "Huyền Vũ", c: "#3B8A59", s: "#D3EBDB" },
+    { id: 4, name: "Kỳ Lân", c: "#DB739F", s: "#F8DCE8" },
+    { id: 5, name: "Song Ngư", c: "#7766D1", s: "#E1DCF7" }
+  ];
+
+  // Vai trò. vote: "yes" luôn có quyền, "g12" tuỳ đại hội chọn, "no" không biểu quyết.
+  var ROLES = {
+    tv: { name: "Thành viên chính thức", vote: "yes" },
+    bcn: { name: "Ban chủ nhiệm", vote: "yes" },
+    g12: { name: "Junior Gen12", vote: "g12" },
+    bcv: { name: "Ban cố vấn", vote: "no" },
+    khach: { name: "Khách mời", vote: "no" }
+  };
+  var ROLE_ORDER = ["tv", "bcn", "g12", "bcv", "khach"];
+
+  var YN3 = ["Đồng ý", "Không đồng ý", "Không ý kiến"];
+  var AB_MASCOT = ["Đồng ý", "Cần chỉnh sửa"];
+
+  // el: "all" = mọi người có quyền (Junior Gen12 theo kết quả chọn đầu buổi); "official" = không tính Junior Gen12.
+  // max: số lựa chọn tối đa mỗi người (1 = chọn một).
+  function it(id, title, q, opts, extra) {
+    var o = { id: id, title: title, q: q, opts: opts.slice(), max: 1, el: "all" };
+    for (var k in (extra || {})) o[k] = extra[k];
+    return o;
+  }
+  var DEFAULT_ITEMS = [
+    it("q01", "Chương trình và quy chế", "Đồng ý với chương trình và quy chế đại hội?", YN3, { el: "official", part: "Khai mạc" }),
+    it("q02", "Quyền của Junior Gen12", "Junior Gen12 có quyền biểu quyết hay chỉ góp ý?", ["A. Có quyền biểu quyết", "B. Chỉ góp ý"], { el: "official", part: "Khai mạc" }),
+    it("nd1", "ND1. Logo CLB", "Có đổi logo không? Có thêm dòng “Since 2015” vào chuôi kim không?", ["A. Giữ nguyên, không thêm", "B. Giữ nguyên và thêm “Since 2015”", "C. Thiết kế lại logo"], { part: "Phần A · Nhận diện" }),
+    it("nd2", "ND2. 6 giá trị cốt lõi", "Đồng ý với 6 giá trị cốt lõi đã chốt: Chuyên nghiệp (Thanh Long), Trách nhiệm (Huyền Vũ), Biết ơn (Kỳ Lân), Bản lĩnh (Bạch Hổ), Đồng hành (Song Ngư), Liêm chính (Chu Tước)?", ["Đồng ý", "Không đồng ý", "Đồng ý nhưng góp ý câu chữ"], { part: "Phần A · Nhận diện", note: "6 giá trị đã chốt theo poster tuyển quân Gen12 (18/12). Phiếu này lấy ý kiến thành viên." }),
+    it("nd3", "ND3. Câu chuyện CLB", "Lấy “Đón nhận – Trưởng thành – Trao lại” làm câu chuyện chính thức, gắn với Junior, Senior, Master?", ["Đồng ý", "Không đồng ý", "Đồng ý nhưng sửa câu chữ"], { part: "Phần A · Nhận diện" }),
+    it("nd4a", "ND4. Mascot nhà Thanh Long", "Thông qua mascot 3 cấp của nhà Thanh Long?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
+    it("nd4b", "ND4. Mascot nhà Chu Tước", "Thông qua mascot 3 cấp của nhà Chu Tước?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
+    it("nd4c", "ND4. Mascot nhà Bạch Hổ", "Thông qua mascot 3 cấp của nhà Bạch Hổ?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
+    it("nd4d", "ND4. Mascot nhà Huyền Vũ", "Thông qua mascot 3 cấp của nhà Huyền Vũ?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
+    it("nd4e", "ND4. Mascot nhà Kỳ Lân", "Thông qua mascot 3 cấp của nhà Kỳ Lân?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
+    it("nd4f", "ND4. Mascot nhà Song Ngư", "Thông qua mascot 3 cấp của nhà Song Ngư?", AB_MASCOT, { part: "Phần A · Nhận diện" }),
+    it("nd4g", "ND4. Bộ 7 quy tắc dùng mascot", "Thông qua bộ 7 quy tắc dùng mascot?", YN3, { part: "Phần A · Nhận diện" }),
+    it("nd5", "ND5. Bộ nhận diện CLB", "Thông qua bộ nhận diện: logo, bảng màu, font chữ và các mẫu ứng dụng?", YN3, { part: "Phần A · Nhận diện" }),
+    it("nd5m", "ND5. Cách dùng bảng màu", "Dùng ba bộ màu theo mục đích, hay chọn một bộ làm màu chính?", ["A. Dùng cả ba bộ theo mục đích", "B. Chọn một bộ chính, hai bộ phụ"], { part: "Phần A · Nhận diện" }),
+    it("nd6a", "ND6a. Tiêu chuẩn Senior", "Thông qua tiêu chuẩn để được công nhận là Senior?", YN3, { part: "Phần B · Nội quy" }),
+    it("nd6b", "ND6b. Ban cố vấn", "Thông qua tiêu chuẩn vào Ban cố vấn và quyền hạn của Ban?", YN3, { part: "Phần B · Nội quy" }),
+    it("nd6c", "ND6c. Hủy tư cách thành viên", "Thông qua các trường hợp và quy trình hủy tư cách thành viên?", YN3, { part: "Phần B · Nội quy" }),
+    it("nd6d", "ND6d. Chi tiêu nội bộ", "Thông qua quy chế thu chi theo bản nháp 2025–2026, có chỉnh sửa?", YN3, { part: "Phần B · Nội quy" }),
+    it("nd6e", "ND6e. Đóng quỹ", "Mức quỹ hằng tháng?", ["A. 30.000 đồng một tháng", "B. Mức khác"], { part: "Phần B · Nội quy" }),
+    it("nd6f", "ND6f. Tiêu chuẩn Super Group", "Thông qua cách tính điểm, chu kỳ xét và phần thưởng Super Group?", YN3, { part: "Phần B · Nội quy" }),
+    it("nd6g", "ND6g. Lịch sinh hoạt và nghỉ lễ", "Bạn đồng ý với lịch sinh hoạt và việc nghỉ các Chủ nhật trùng lễ, Tết?", YN3, { part: "Phần B · Nội quy", note: "Sinh hoạt Chủ nhật hằng tuần; HK1 17 buổi (06/09–27/12/2026), HK2 26 buổi (10/01–25/07/2027); nghỉ 03/01, 07/02, 18/04, 02/05/2027." }),
+    it("nd7", "ND7. Xin nghỉ sinh hoạt", "Thông qua quy định xin nghỉ buổi sinh hoạt Chủ nhật?", YN3, { part: "Phần B · Nội quy" }),
+    it("nd8", "ND8. Minh chứng khi xin nghỉ", "Khi nào cần minh chứng khi xin nghỉ?", ["A. Chỉ khi nghỉ đột xuất hoặc dài hạn", "B. Mọi lần nghỉ đều cần"], { part: "Phần B · Nội quy" }),
+    it("nd9", "ND9. Kênh liên lạc, thông báo", "Chọn kênh thông báo chính thức?", ["A. Chỉ Group Facebook CLB", "B. Group Facebook + Discord/nhóm chat nhắc nhanh", "C. Phương án khác"], { part: "Phần C · Vận hành" }),
+    it("nd10", "ND10. Có lập web CLB không", "CLB có lập web riêng không, và ở mức nào?", ["A. Không lập, dùng fanpage và group", "B. Web giới thiệu gọn", "C. Web và app thành viên đầy đủ"], { part: "Phần C · Vận hành" })
+  ];
+
+  var CONCLUSIONS = {
+    tq: "Thông qua",
+    tqs: "Thông qua có chỉnh sửa",
+    pak: "Chọn phương án khác",
+    giao: "Giao hoàn thiện"
+  };
+
+  var DEFAULT_META = {
+    title: "Đại hội CLB Ngoại khoa Trưng Vương · 20/12/2026",
+    totalEligible: 0,      // số thành viên có quyền biểu quyết của CLB (mẫu số túc số)
+    qNum: 2, qDen: 3,      // túc số: có mặt / tổng có quyền
+    pNum: 2, pDen: 3,      // mốc đồng thuận
+    basis: "present",      // "present" = chia cho số có mặt có quyền (người không bấm tính như chưa đồng ý); "voted" = chia cho số đã bấm
+    g12: false,            // Junior Gen12 có quyền biểu quyết?
+    regOpen: true,         // còn nhận khai báo mới
+    presentSrc: "qr",      // "qr" = số đã quét QR; "list" = số trong danh sách điểm danh; "manual" = số Thư ký chốt
+    presentManual: 0,
+    liveResults: false     // màn chiếu hiện số phiếu ngay khi đang mở
+  };
+
+  function norm(s) {
+    return String(s || "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d").replace(/Đ/g, "d")
+      .toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function meta(m) {
+    var o = {};
+    for (var k in DEFAULT_META) o[k] = DEFAULT_META[k];
+    for (var j in (m || {})) o[j] = m[j];
+    return o;
+  }
+
+  // Người này có quyền biểu quyết câu hỏi này không?
+  function canVote(member, item, m) {
+    if (!member || member.x) return false; // x = Thư ký đã loại
+    var r = ROLES[member.r];
+    if (!r || r.vote === "no") return false;
+    if (r.vote === "g12") {
+      if (item && item.el === "official") return false;
+      return !!meta(m).g12;
+    }
+    return true;
+  }
+
+  function isMemberEligibleGeneral(member, m) {
+    // dùng cho đếm "có mặt có quyền biểu quyết" (theo câu hỏi thường, el = all)
+    return canVote(member, { el: "all" }, m);
+  }
+
+  function roleOfListRow(row, m) {
+    return row.r && ROLES[row.r] ? row.r : (Number(row.g) === 12 ? "g12" : "tv");
+  }
+
+  // Đếm có mặt. members: {uid: member}; list: [{n,h,g,r}] danh sách điểm danh đã nhập.
+  function presence(members, list, m, item) {
+    m = meta(m);
+    item = item || { el: "all" };
+    var qr = 0, qrAll = 0;
+    for (var u in (members || {})) {
+      var mb = members[u];
+      if (!mb || mb.x) continue;
+      qrAll++;
+      if (canVote(mb, item, m)) qr++;
+    }
+    var lst = 0, lstAll = 0;
+    (list || []).forEach(function (row) {
+      lstAll++;
+      if (canVote({ r: roleOfListRow(row, m) }, item, m)) lst++;
+    });
+    var present;
+    if (m.presentSrc === "manual" && m.presentManual > 0) present = Number(m.presentManual);
+    else if (m.presentSrc === "list" && lstAll > 0) present = lst;
+    else present = qr;
+    var quorumNeed = m.totalEligible > 0 ? Math.ceil(m.totalEligible * m.qNum / m.qDen - 1e-9) : null;
+    return {
+      qr: qr, qrAll: qrAll, list: lst, listAll: lstAll, present: present,
+      total: Number(m.totalEligible) || 0,
+      quorumNeed: quorumNeed,
+      quorumOk: quorumNeed == null ? null : present >= quorumNeed
+    };
+  }
+
+  function parseVote(v) {
+    if (v == null || v === "") return [];
+    return String(v).split(",").map(function (x) { return parseInt(x, 10); })
+      .filter(function (x) { return !isNaN(x); });
+  }
+
+  // Kiểm phiếu một câu hỏi. votes: {uid: "0" | "0,3,5"}; chỉ tính phiếu của người còn quyền.
+  function tally(item, votes, members, m, presentCount) {
+    m = meta(m);
+    var n = item.opts.length;
+    var counts = new Array(n).fill(0);
+    var voters = 0, ignored = 0;
+    for (var u in (votes || {})) {
+      var mb = members ? members[u] : null;
+      if (members && !canVote(mb, item, m)) { ignored++; continue; }
+      var ch = parseVote(votes[u]).filter(function (i, k, a) { return i >= 0 && i < n && a.indexOf(i) === k; });
+      if (ch.length === 0 || ch.length > (item.max || 1)) { ignored++; continue; }
+      voters++;
+      ch.forEach(function (i) { counts[i]++; });
+    }
+    var denom = m.basis === "voted" ? voters : (presentCount || 0);
+    var need = denom > 0 ? Math.ceil(denom * m.pNum / m.pDen - 1e-9) : null;
+    var rows = counts.map(function (c, i) {
+      return {
+        i: i, label: item.opts[i], count: c,
+        pct: denom > 0 ? c / denom : 0,
+        reach: need != null && c >= need
+      };
+    });
+    var sorted = rows.slice().sort(function (a, b) { return b.count - a.count; });
+    return {
+      rows: rows, voters: voters, ignored: ignored, denom: denom, need: need,
+      notVoted: m.basis === "present" ? Math.max(0, (presentCount || 0) - voters) : null,
+      top2: sorted.slice(0, 2).map(function (r) { return r.i; }),
+      anyReach: rows.some(function (r) { return r.reach; })
+    };
+  }
+
+  // Đọc danh sách điểm danh dán từ Excel/CSV. Nhận dạng cột theo tiêu đề.
+  function parseAttendance(text) {
+    var lines = String(text || "").replace(/\r/g, "").split("\n").filter(function (l) { return l.trim() !== ""; });
+    if (!lines.length) return { rows: [], cols: {}, warn: ["Chưa có dữ liệu."] };
+    var sep = lines[0].indexOf("\t") >= 0 ? "\t" : (lines[0].split(";").length > lines[0].split(",").length ? ";" : ",");
+    function split(l) {
+      var out = [], cur = "", q = false;
+      for (var i = 0; i < l.length; i++) {
+        var ch = l[i];
+        if (ch === '"') { if (q && l[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+        else if (ch === sep && !q) { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out.map(function (s) { return s.trim(); });
+    }
+    var head = split(lines[0]).map(norm);
+    var cols = {};
+    head.forEach(function (h, i) {
+      if (cols.n == null && /(ho va ten|ho ten|^ten$|ten thanh vien|full ?name|^name$|ho ten thanh vien)/.test(h)) cols.n = i;
+      else if (cols.h == null && /(^nha$|nhom|^house$|nha \/ nhom|nhom nha)/.test(h)) cols.h = i;
+      else if (cols.g == null && /(^gen|^khoa$|^the he)/.test(h)) cols.g = i;
+      else if (cols.r == null && /(vai tro|chuc vu|loai thanh vien|doi tuong|^role$)/.test(h)) cols.r = i;
+      else if (cols.id == null && /(mssv|ma thanh vien|ma tv|^ma$|^id$|ma so)/.test(h)) cols.id = i;
+    });
+    var warn = [];
+    var start = 1;
+    if (cols.n == null) { warn.push("Không thấy cột Họ và tên, em dùng cột đầu tiên."); cols.n = 0; start = /[0-9]/.test(lines[0]) ? 0 : 1; }
+    var rows = [];
+    for (var i = start; i < lines.length; i++) {
+      var c = split(lines[i]);
+      var name = c[cols.n] || "";
+      if (!name) continue;
+      rows.push({
+        n: name.slice(0, 60),
+        h: cols.h != null ? houseIndex(c[cols.h]) : -1,
+        g: cols.g != null ? (parseInt(String(c[cols.g]).replace(/[^0-9]/g, ""), 10) || 0) : 0,
+        r: cols.r != null ? roleFromText(c[cols.r]) : "",
+        id: cols.id != null ? String(c[cols.id] || "").slice(0, 30) : ""
+      });
+    }
+    return { rows: rows, cols: cols, warn: warn };
+  }
+
+  function houseIndex(s) {
+    var t = norm(s);
+    if (!t) return -1;
+    for (var i = 0; i < HOUSES.length; i++) if (t.indexOf(norm(HOUSES[i].name)) >= 0) return i;
+    var num = parseInt(t.replace(/[^0-9]/g, ""), 10);
+    if (num >= 1 && num <= 6) return num - 1;
+    return -1;
+  }
+
+  function roleFromText(s) {
+    var t = norm(s);
+    if (!t) return "";
+    if (/co van|bcv/.test(t)) return "bcv";
+    if (/chu nhiem|bcn/.test(t)) return "bcn";
+    if (/khach/.test(t)) return "khach";
+    if (/junior|gen ?12/.test(t)) return "g12";
+    if (/chinh thuc|thanh vien|tv/.test(t)) return "tv";
+    return "";
+  }
+
+  // Đối chiếu danh sách điểm danh với người đã quét QR.
+  function reconcile(members, list) {
+    var byKey = {};
+    (list || []).forEach(function (row, i) {
+      var k = norm(row.n);
+      (byKey[k] = byKey[k] || []).push(i);
+    });
+    var matchedRows = {}, qrNotInList = [], dup = {};
+    var seen = {};
+    for (var u in (members || {})) {
+      var mb = members[u];
+      if (!mb || mb.x) continue;
+      var k = norm(mb.n);
+      var kk = k + "|" + (mb.g || "");
+      if (seen[kk]) { dup[u] = true; dup[seen[kk]] = true; } else seen[kk] = u;
+      var cand = byKey[k];
+      if (cand && cand.length) {
+        var pick = cand.filter(function (i) { return !list[i].g || !mb.g || Number(list[i].g) === Number(mb.g); });
+        var i = (pick.length ? pick : cand).find(function (j) { return !matchedRows[j]; });
+        if (i != null) { matchedRows[i] = u; continue; }
+      }
+      if (list && list.length) qrNotInList.push(u);
+    }
+    var listNotQr = [];
+    (list || []).forEach(function (row, i) { if (!matchedRows[i]) listNotQr.push(i); });
+    return { matched: Object.keys(matchedRows).length, qrNotInList: qrNotInList, listNotQr: listNotQr, dup: dup };
+  }
+
+  function csvCell(v) {
+    var s = v == null ? "" : String(v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s; // tránh Excel hiểu là công thức
+    return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(rows) {
+    return "\ufeff" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+  }
+
+  function pctText(x) { return (Math.round(x * 1000) / 10).toLocaleString("vi-VN") + "%"; }
+
+  // ---- Cấu hình Firebase ----
+  function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function b64d(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return decodeURIComponent(escape(atob(s))); }
+
+  function parseFirebaseConfig(text) {
+    // Nhận cả đoạn "const firebaseConfig = {...};" chép từ Firebase lẫn JSON.
+    var t = String(text || "");
+    var s = t.indexOf("{"), e = t.lastIndexOf("}");
+    if (s < 0 || e < s) return null;
+    var body = t.slice(s, e + 1);
+    var out = {};
+    var re = /["']?([A-Za-z]+)["']?\s*:\s*["']([^"']+)["']/g, mm;
+    while ((mm = re.exec(body))) out[mm[1]] = mm[2];
+    if (!out.apiKey || !out.databaseURL) return null;
+    return pickCfg(out);
+  }
+  function pickCfg(c) {
+    var o = {};
+    ["apiKey", "authDomain", "databaseURL", "projectId", "appId"].forEach(function (k) { if (c && c[k]) o[k] = c[k]; });
+    return o;
+  }
+  function encodeCfg(c) { var p = pickCfg(c); return b64e(JSON.stringify([p.apiKey, p.databaseURL, p.projectId || "", p.authDomain || "", p.appId || ""])); }
+  function decodeCfg(s) {
+    try { var a = JSON.parse(b64d(s)); return pickCfg({ apiKey: a[0], databaseURL: a[1], projectId: a[2], authDomain: a[3], appId: a[4] }); }
+    catch (e) { return null; }
+  }
+
+  var BQ = {
+    HOUSES: HOUSES, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, DEFAULT_ITEMS: DEFAULT_ITEMS,
+    DEFAULT_META: DEFAULT_META, CONCLUSIONS: CONCLUSIONS, YN3: YN3,
+    norm: norm, meta: meta, canVote: canVote, isMemberEligibleGeneral: isMemberEligibleGeneral,
+    presence: presence, tally: tally, parseVote: parseVote, parseAttendance: parseAttendance,
+    reconcile: reconcile, toCSV: toCSV, pctText: pctText, houseIndex: houseIndex, roleFromText: roleFromText,
+    parseFirebaseConfig: parseFirebaseConfig, encodeCfg: encodeCfg, decodeCfg: decodeCfg, pickCfg: pickCfg
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = BQ;
+  else root.BQ = BQ;
+
+  // ---- Phần chỉ dùng trên trình duyệt ----
+  if (typeof window === "undefined") return;
+
+  BQ.qs = function (k) { return new URLSearchParams(location.search).get(k); };
+  BQ.esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  };
+  BQ.loadConfig = function () {
+    var k = BQ.qs("k");
+    if (k) { var c = BQ.decodeCfg(k); if (c && c.apiKey) { try { localStorage.setItem("bq_cfg", JSON.stringify(c)); } catch (e) {} return c; } }
+    var w = window.FIREBASE_CONFIG;
+    if (w && w.apiKey && w.databaseURL) return BQ.pickCfg(w);
+    try { var s = JSON.parse(localStorage.getItem("bq_cfg") || "null"); if (s && s.apiKey) return s; } catch (e) {}
+    return null;
+  };
+  BQ.saveConfig = function (c) { localStorage.setItem("bq_cfg", JSON.stringify(BQ.pickCfg(c))); };
+  BQ.init = function (cfg) {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    var emu = BQ.qs("emu"); // chỉ dùng khi chạy thử trên máy: ?emu=127.0.0.1
+    if (emu && !BQ._emu) {
+      BQ._emu = true;
+      firebase.auth().useEmulator("http://" + emu + ":9099");
+      firebase.database().useEmulator(emu, 9000);
+    }
+    return new Promise(function (res, rej) {
+      var off = firebase.auth().onAuthStateChanged(function (u) {
+        if (u) { off(); res(u); }
+      });
+      firebase.auth().signInAnonymously().catch(rej);
+    });
+  };
+  BQ.validRoom = function (r) { return /^[a-z0-9]{4,12}(-[a-z0-9]{4,12})?$/.test(r || ""); };
+  BQ.newRoom = function () {
+    var a = "abcdefghjkmnpqrstuvwxyz23456789", s = "";
+    var arr = new Uint32Array(6); crypto.getRandomValues(arr);
+    for (var i = 0; i < 6; i++) s += a[arr[i] % a.length];
+    return "dh20-" + s;
+  };
+})(typeof window !== "undefined" ? window : globalThis);
