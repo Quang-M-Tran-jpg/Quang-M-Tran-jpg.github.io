@@ -27,7 +27,7 @@ Người vận hành trang chủ trì là 1 thành viên Ban cố vấn, dùng m
 4. Nếu Thư ký muốn điều khiển bằng điện thoại: mở `chu-tri.html?p=<mã phòng>` trên điện thoại đó, gửi yêu cầu; trên máy chính vào **Cài đặt → Cho phép**.
 
 ## 3. Trong buổi họp
-1. **13:30**: bấm **Trình chiếu**, màn chiếu hiện mã QR. Mỗi người quét bằng điện thoại của mình, khai họ tên, nhà, gen, vai trò.
+1. **14:30**: bấm **Trình chiếu**, màn chiếu hiện mã QR. Mỗi người quét bằng điện thoại của mình, khai họ tên, nhà, gen, vai trò.
 2. **Sau khi điểm danh**: **Danh sách điểm danh** → dán bảng từ Excel (kể cả dòng tiêu đề) → Lưu. App đối chiếu và tô vàng người trùng tên hoặc không có trong danh sách. Vào **Người tham dự** để sửa vai trò hoặc bấm **Loại**.
 3. **Cài đặt → Số có mặt lấy theo**: chọn số quét QR, danh sách điểm danh, hoặc số Thư ký chốt. Bỏ chọn **Còn nhận khai báo mới** trước câu biểu quyết đầu tiên, để một người không khai hai lần.
 4. **Mỗi câu hỏi** (giải quyết từng câu một): chọn câu ở cột trái → **Mở biểu quyết**. Màn chiếu hiện câu hỏi, "Đã vote x/y", danh sách người chưa vote, tỉ lệ % cập nhật ngay, ai chọn gì và ý kiến kèm tên. Khi mọi người có mặt có quyền đã vote, app chờ 3 giây rồi tự đóng câu; nếu có người không vote, Chủ trì bấm **Đóng biểu quyết**. Câu sau chỉ bắt đầu khi Chủ trì bấm mở. Hẹn giờ là tuỳ chọn: **Đặt giờ**, **+30 giây**, hoặc đặt sẵn trong **Cài đặt**. Chủ trì kết luận, Thư ký chọn loại kết luận, ghi chú, **Lưu kết luận**.
