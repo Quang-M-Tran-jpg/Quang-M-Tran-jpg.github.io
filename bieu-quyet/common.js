@@ -383,7 +383,7 @@
       'table.hd{width:100%;border-collapse:collapse;margin-bottom:6pt}table.hd td{vertical-align:top;text-align:center;font-size:12pt;padding:0;white-space:nowrap}' +
       '.hr{display:block;width:40%;margin:4pt auto 5pt;border-top:1px solid #000}.it{font-style:italic}' +
       'h1{font-size:14pt;text-align:center;margin:14pt 0 0;font-weight:700}.sub{text-align:center;font-weight:700;margin:0}.ln{text-align:center;margin:0 0 6pt;font-weight:700;font-size:10pt}' +
-      'h2{font-size:13pt;margin:12pt 0 4pt;font-weight:700}h3{font-size:13pt;margin:8pt 0 3pt;font-weight:700}p{margin:3pt 0;text-align:justify}' +
+      'h2{font-size:13pt;margin:12pt 0 4pt;font-weight:700}h3{font-size:13pt;margin:8pt 0 3pt;font-weight:700}p{margin:3pt 0;text-align:justify}p.l{text-align:left}' +
       'table.g{width:100%;border-collapse:collapse;margin:4pt 0;font-size:11.5pt}table.g th,table.g td{border:1px solid #000;padding:3pt 4pt;vertical-align:top;text-align:left}' +
       'table.g th{text-align:center;font-weight:700}table.g td.c{text-align:center}tr{page-break-inside:avoid}' +
       'table.sg{width:100%;border-collapse:collapse;margin-top:12pt}table.sg td{width:50%;text-align:center;vertical-align:top;padding:0 4pt 10pt}' +
@@ -487,6 +487,8 @@
     h.push('</tbody></table>');
     h.push('<p class="sm it">Danh sách lấy từ dữ liệu xác nhận trên web app (mã phòng ' + e(d.room || "") + '), xuất lúc ' + e(hhmmVN(d.now || Date.now())) + '. Phụ lục có thông tin cá nhân, chỉ lưu nội bộ Ban tổ chức và Ban cố vấn.</p>');
     h.push('</div></body></html>');
+    // Dòng có ô ghi tay canh trái, để khoảng trắng không bị giãn khi canh đều.
+    h = h.map(function (x) { return /^<p>/.test(x) && x.indexOf('class="dot"') >= 0 ? '<p class="l">' + x.slice(3) : x; });
     return h.join("\n");
   }
 
