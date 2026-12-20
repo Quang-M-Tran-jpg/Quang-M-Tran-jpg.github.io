@@ -42,7 +42,12 @@
     it("nd1", "ND1. Logo CLB", "Có đổi logo CLB, thêm dòng “Since 2015” vào chuôi kim không?", ["A. Giữ nguyên, không thêm", "B. Thêm “Since 2015” vào chuôi kim", "C. Thiết kế lại logo"], { part: "Phần A · Nhận diện", note: "Hỏi ngay trong buổi, khớp slide ND1. Nếu chọn B: chốt cỡ chữ, vị trí và hạn Artgroup nộp tệp gốc. C: lập tổ thiết kế, trình Ban cố vấn. Chủ trì sửa câu chữ tại chỗ bằng Sửa nội dung, không có phiếu in. Chủ trì sửa câu chữ tại chỗ bằng nút Sửa nội dung." }),
     it("nd2", "ND2. 6 giá trị cốt lõi", "Bạn đồng ý với 6 giá trị cốt lõi đã chốt?", ["Đồng ý", "Không đồng ý", "Đồng ý nhưng góp ý câu chữ"], { part: "Phần A · Nhận diện", note: "Chuyên nghiệp, Trách nhiệm, Biết ơn, Bản lĩnh, Đồng hành, Liêm chính. Đây là giá trị chung của cả CLB, không riêng nhà nào." }),
     it("nd3", "ND3. Câu chuyện CLB", "Câu chuyện CLB là 3 từ: Đón nhận – Trưởng thành – Trao lại?", ["Đồng ý", "Không đồng ý", "Ý kiến khác"], { part: "Phần A · Nhận diện" }),
-    it("nd4", "ND4. Mascot 6 nhà (bổ sung tại buổi)", "Bạn đồng ý với mascot 6 nhà?", ["Đồng ý", "Không đồng ý", "Ý kiến khác"], { part: "Phần A · Nhận diện", note: "Câu giữ chỗ. Chủ trì sửa câu chữ tại buổi bằng nút Sửa nội dung." }),
+    it("nd4a", "ND4a. Mascot nhà Byakko", "Chốt mascot nhà Byakko (bản Junior, Senior, Master và bảng màu)?", ["Đồng ý chốt", "Chốt, cần chỉnh nhỏ", "Chưa chốt, làm lại"], { part: "Phần A · Nhận diện", note: "Mascot nhà Byakko theo thư mục Mascot (đã chỉnh). Nếu chỉnh nhỏ: ghi ý cần chỉnh vào ô ý kiến." }),
+    it("nd4b", "ND4b. Mascot nhà Genbu", "Chốt mascot nhà Genbu (bản Junior, Senior, Master và bảng màu)?", ["Đồng ý chốt", "Chốt, cần chỉnh nhỏ", "Chưa chốt, làm lại"], { part: "Phần A · Nhận diện", note: "Mascot nhà Genbu theo thư mục Mascot (đã chỉnh). Nếu chỉnh nhỏ: ghi ý cần chỉnh vào ô ý kiến." }),
+    it("nd4c", "ND4c. Mascot nhà Kirin", "Chốt mascot nhà Kirin (bản Junior, Senior, Master và bảng màu)?", ["Đồng ý chốt", "Chốt, cần chỉnh nhỏ", "Chưa chốt, làm lại"], { part: "Phần A · Nhận diện", note: "Mascot nhà Kirin theo thư mục Mascot (đã chỉnh). Nếu chỉnh nhỏ: ghi ý cần chỉnh vào ô ý kiến." }),
+    it("nd4d", "ND4d. Mascot nhà Seiryu", "Chốt mascot nhà Seiryu (bản Junior, Senior, Master và bảng màu)?", ["Đồng ý chốt", "Chốt, cần chỉnh nhỏ", "Chưa chốt, làm lại"], { part: "Phần A · Nhận diện", note: "Mascot nhà Seiryu theo thư mục Mascot (đã chỉnh). Nếu chỉnh nhỏ: ghi ý cần chỉnh vào ô ý kiến." }),
+    it("nd4e", "ND4e. Mascot nhà Suzaku", "Chốt mascot nhà Suzaku (bản Junior, Senior, Master và bảng màu)?", ["Đồng ý chốt", "Chốt, cần chỉnh nhỏ", "Chưa chốt, làm lại"], { part: "Phần A · Nhận diện", note: "Mascot nhà Suzaku theo thư mục Mascot (đã chỉnh). Nếu chỉnh nhỏ: ghi ý cần chỉnh vào ô ý kiến." }),
+    it("nd4f", "ND4f. Mascot nhà Yin Yang Kois", "Chốt mascot nhà Yin Yang Kois (bản Junior, Senior, Master và bảng màu)?", ["Đồng ý chốt", "Chốt, cần chỉnh nhỏ", "Chưa chốt, làm lại"], { part: "Phần A · Nhận diện", note: "Mascot nhà Yin Yang Kois theo thư mục Mascot (đã chỉnh). Nếu chỉnh nhỏ: ghi ý cần chỉnh vào ô ý kiến." }),
     it("nd5a", "ND5a. Font và bộ màu chung", "Bạn đồng ý dùng font và bộ màu chung này?", YN3, { part: "Phần A · Nhận diện", note: "Dùng chung font Be Vietnam Pro và bộ màu của CLB như trên webapp CLB cho mọi sản phẩm." }),
     it("nd5b", "ND5b. Bộ mẫu nhận diện cần làm thêm", "CLB cần làm thêm những mẫu nào?", ["Mẫu bài đăng Facebook", "Mẫu slide trình bày", "Mẫu poster sự kiện", "Mẫu giấy chứng nhận", "Chưa cần làm thêm"], { max: 5, part: "Phần A · Nhận diện", note: "Được chọn nhiều ô." }),
     it("nd6a", "ND6a. Tiêu chuẩn Senior", "Bạn đồng ý với tiêu chuẩn Senior?", YN3, { part: "Phần B · Nội quy" }),
@@ -59,7 +64,7 @@
     it("nd6m", "ND6m. Quy chế: đại hội, kiến nghị và hiệu lực (Chương VIII–IX)", "Bạn đồng ý với Chương VIII–IX?", YN3, { part: "Phần B · Nội quy", note: "BCV quyết định tập thể, nêu lý do khi khác đa số; dưới 2/3 có mặt vẫn lấy ý kiến, Chủ trì và BCV kết luận; kiến nghị xem xét lại trong 14 ngày; từ 1/2 thành viên được đề nghị đại hội bất thường; hiệu lực khi BCV ký." }),
     it("nd7", "ND7. Xin nghỉ sinh hoạt", "Mức nghỉ có phép tối đa mỗi học kỳ?", ["A. 20% số buổi (HK1 3 buổi, HK2 5 buổi)", "B. 15% số buổi (HK1 2 buổi, HK2 3 buổi)", "Không ý kiến"], { part: "Phần B · Nội quy", note: "Đơn trên app quản lý thành viên trước 12:00 thứ Sáu; nhóm trưởng và Ban Nhân sự ghi nhận, BCV duyệt; không duyệt tính vắng không phép. Đột xuất báo trong 24 giờ. Nghỉ dài hạn thì bảo lưu (ND6i). Mức nghỉ là mức lấy ý kiến, BCV duyệt chốt." }),
     it("nd8", "ND8. Minh chứng khi xin nghỉ", "Khi nào cần minh chứng?", ["A. Chỉ khi nghỉ đột xuất hoặc dài hạn", "B. Mọi lần nghỉ đều cần"], { part: "Phần B · Nội quy" }),
-    it("nd10", "ND10. Có lập web CLB không", "CLB có lập web riêng không?", ["A. Không, dùng các kênh hiện có", "B. Web giới thiệu gọn, dẫn vào các công cụ", "C. Web gộp với webapp thành viên"], { part: "Phần C · Vận hành", note: "Nếu chọn B: trang tĩnh GitHub Pages miễn phí trên GitHub của BS Long; tên miền riêng để sau (trước đó dùng github.io), nếu mua thì chốt người đứng tên và gia hạn. ND9 chỉ thông báo: Discord là kênh chính thức." })
+    it("nd10", "ND10. Web CLB: chọn mẫu giao diện", "Chọn mẫu giao diện web CLB (xem trang demo)", ["Không lập web, dùng các kênh hiện có", "Mẫu 01 · Tạp chí học thuật", "Mẫu 02 · Lưới Bento", "Mẫu 03 · Phòng đọc phim", "Mẫu 04 · Thư viện tối giản", "Mẫu 05 · Sổ tay minh họa", "Mẫu 06 · Sổ tay sáu nhà", "Mẫu 07 · Ngoại khoa lâm sàng", "Mẫu 08 · Nhịp đập ngoại khoa", "Mẫu 09 · Dấu ấn NKTV"], { part: "Phần C · Vận hành", note: "Các mẫu ở trang demo nktv-demo (bấm số 01–09 góc dưới). Web là trang tĩnh GitHub Pages miễn phí trên GitHub của BS Long; tên miền riêng để sau." })
   ];
 
   var CONCLUSIONS = {
@@ -304,6 +309,34 @@
     if (/^[=+\-@]/.test(s)) s = "'" + s; // tránh Excel hiểu là công thức
     return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
+  // Bổ sung câu mặc định mới vào phòng đang chạy, không đụng phiếu.
+  // Câu đã có giữ nguyên (kể cả chỗ Chủ trì đã sửa), trừ ND10 chưa có phiếu được cập nhật;
+  // câu giữ chỗ cũ (nd4) chưa có phiếu bị bỏ; câu thêm tay giữ lại, xếp cuối.
+  var UPDATABLE = { nd10: true }; // chỉ những câu này được thay nội dung khi chưa có phiếu
+  function syncItems(items, votes, defs) {
+    items = items || {}; votes = votes || {};
+    var up = {}, added = [], changed = [], removed = [], ids = Object.keys(defs), n = 0;
+    function hasVotes(id) { return votes[id] && Object.keys(votes[id]).length > 0; }
+    function same(a, b) { return JSON.stringify([a.title, a.q, a.opts, a.note || "", a.part || ""]) === JSON.stringify([b.title, b.q, b.opts, b.note || "", b.part || ""]); }
+    ids.forEach(function (id) {
+      var d = defs[id], cur = items[id];
+      if (!cur) { up[id] = d; added.push(d.title.split(".")[0]); }
+      else if (UPDATABLE[id] && !hasVotes(id) && !same(cur, d)) { var c = JSON.parse(JSON.stringify(d)); if (typeof cur.g12 === "boolean") c.g12 = cur.g12; up[id] = c; changed.push(d.title.split(".")[0]); }
+    });
+    var extra = Object.keys(items).filter(function (id) { return !defs[id]; });
+    extra.forEach(function (id) { if (id === "nd4" && !hasVotes(id)) { up[id] = null; removed.push("ND4 giữ chỗ"); } });
+    n = added.length + changed.length + removed.length;
+    if (!n) return { n: 0, up: {}, msg: "" };
+    // xếp lại thứ tự: theo bản mặc định, câu thêm tay đứng sau
+    var k = 0;
+    ids.forEach(function (id) { if (up[id]) up[id].o = k; else up[id + "/o"] = k; k++; });
+    extra.forEach(function (id) { if (up[id] !== null) up[id + "/o"] = k++; });
+    var parts = [];
+    if (added.length) parts.push("thêm " + added.join(", "));
+    if (changed.length) parts.push("cập nhật " + changed.join(", "));
+    if (removed.length) parts.push("bỏ " + removed.join(", "));
+    return { n: n, up: up, msg: parts.join("; ") };
+  }
   function toCSV(rows) {
     return "\ufeff" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
   }
@@ -497,7 +530,7 @@
     DEFAULT_META: DEFAULT_META, CONCLUSIONS: CONCLUSIONS, YN3: YN3,
     norm: norm, meta: meta, canVote: canVote, isMemberEligibleGeneral: isMemberEligibleGeneral,
     presence: presence, tally: tally, parseVote: parseVote, parseAttendance: parseAttendance,
-    reconcile: reconcile, toCSV: toCSV, pctText: pctText, remain: remain, fmtCd: fmtCd, notVoted: notVoted, hashStr: hashStr, houseIndex: houseIndex, roleFromText: roleFromText,
+    reconcile: reconcile, toCSV: toCSV, pctText: pctText, syncItems: syncItems, remain: remain, fmtCd: fmtCd, notVoted: notVoted, hashStr: hashStr, houseIndex: houseIndex, roleFromText: roleFromText,
     parseFirebaseConfig: parseFirebaseConfig, encodeCfg: encodeCfg, decodeCfg: decodeCfg, pickCfg: pickCfg,
     ANNOUNCE: ANNOUNCE, BB_FIELDS: BB_FIELDS, buildMinutes: buildMinutes, splitTitle: splitTitle
   };
