@@ -46,5 +46,12 @@ Người vận hành trang chủ trì là 1 thành viên Ban cố vấn, dùng m
 ## Chạy thử trên máy (cho người kỹ thuật)
 Dùng Firebase Emulator, mở trang với `?emu=127.0.0.1`.
 
+## Biên bản cuối buổi
+Bấm **Biên bản** trên thanh công cụ của trang chủ trì.
+1. Thư ký điền các ô: số biên bản, giờ bắt đầu và bế mạc, Thư ký, Kỹ thuật, Ban cố vấn và Ban chủ nhiệm có mặt, người đại diện ký, kết luận chung về Quy chế, ý kiến phát biểu đáng chú ý, việc giao thêm, giờ đọc biên bản, số bản. Ô nào để trống thì bản in có đường chấm để ghi tay. Các ô này lưu vào phòng, nên mở lại vẫn còn.
+2. Bấm **Lưu và mở biên bản để in**. Biên bản mở ở cửa sổ mới, theo thể thức văn bản hành chính (A4, Times New Roman): quốc hiệu, tên đơn vị, số …/BB-NKTV, mục I đến VI, 4 ô ký và phụ lục danh sách xác nhận. App tự điền số có mặt theo Senior, Junior, BCV, kết quả và kết luận từng câu, các mục chỉ thông báo (ND6d, ND6e, ND9) và số người đã xác nhận.
+3. Bấm **In / Lưu PDF**, chọn khổ A4. Nếu trình duyệt chặn cửa sổ mới, cho phép cửa sổ bật lên cho trang này rồi bấm lại.
+Nút **Xuất file** vẫn giữ để lấy các file .csv chi tiết.
+
 ## Logo
 Logo là file `logo.png` trong thư mục bieu-quyet (logo gốc của CLB, 512 px, nền trong). App đặt logo trên nền tròn trắng để nét đen và chữ xanh vẫn rõ khi màn chiếu nền tối. Muốn đổi logo thì thay file này bằng file mới cùng tên rồi tải lại trang.

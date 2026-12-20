@@ -337,13 +337,144 @@
     catch (e) { return null; }
   }
 
+
+  // ---------- Biên bản đại hội (trang in A4, thể thức văn bản hành chính) ----------
+  // Các mục chỉ thông báo, không lấy ý kiến trên web app; chèn vào bảng sau câu "after".
+  var ANNOUNCE = [
+    { after: "nd6c", code: "ND6d", name: "Chi tiêu nội bộ", text: "Chỉ thông báo: theo Quy chế thu chi đã được duyệt chính thức." },
+    { after: "nd6c", code: "ND6e", name: "Đóng quỹ", text: "Chỉ thông báo: 30.000 đồng/tháng theo Quy chế thu chi đã được duyệt chính thức." },
+    { after: "nd8", code: "ND9", name: "Kênh liên lạc", text: "Chỉ thông báo: Discord CLB là kênh thông báo, liên lạc nội bộ chính thức; trang Facebook để thông tin thêm, giao lưu, quảng bá hình ảnh; lưu trữ tại Storehouse; quản lý thành viên qua app thành viên CLB." }
+  ];
+  // Ô Thư ký điền trên trang chủ trì, lưu ở concl/_bb_<khoá>.
+  var BB_FIELDS = [
+    ["so", "Số biên bản (để trống nếu ghi tay)", 10], ["bd", "Giờ bắt đầu thực tế", 20], ["kth", "Giờ bế mạc", 20],
+    ["tk", "Thư ký (họ tên)", 60], ["ktv", "Kỹ thuật (họ tên)", 60],
+    ["bcv", "Thành viên Ban cố vấn có mặt (để trống thì lấy theo khai báo BCV)", 300], ["bcn", "Ban chủ nhiệm có mặt", 300],
+    ["dbcv", "Đại diện Ban cố vấn ký", 60], ["dbcn", "Đại diện Ban chủ nhiệm ký", 60],
+    ["qcn", "Quy chế: các điều thông qua có chỉnh sửa", 300],
+    ["yk", "Ý kiến phát biểu đáng chú ý", 500], ["viec", "Việc giao thêm (mỗi dòng: việc | phụ trách | hạn)", 500],
+    ["doc", "Giờ đọc biên bản", 20], ["sb", "Số bản lập", 10]
+  ];
+  // Ô trống để ghi tay: một đường chấm có bề rộng cố định, không làm vỡ dòng.
+  function dots(v, n) { v = v == null ? "" : String(v).trim(); return v ? escHtml(v) : '<span class="dot" style="width:' + Math.min(85, Math.max(12, (n || 12) * 2.2)) + 'mm"></span>'; }
+  function escHtml(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function splitTitle(t, k) { var m = /^\s*(ND[0-9]+[a-z0-9]*|Q[0-9]+)\.\s*(.*)$/i.exec(t || ""); return m ? { code: m[1].replace(/^nd/i, "ND").replace(/^q/i, "Q"), name: m[2] } : { code: String(k + 1), name: t || "" }; }
+  function hhmmVN(ts) { if (!ts) return ""; var d = new Date(ts); function z(n) { return (n < 10 ? "0" : "") + n; } return z(d.getHours()) + ":" + z(d.getMinutes()) + " ngày " + z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear(); }
+
+  // d: { room, now, bb:{}, qcK, meta, counts:{senior,junior,bcv,total}, presentEligible, bcvNames:[], g12Items:[],
+  //      rows:[{id,title,q,res:[{label,count,pct}],voters,denom,k,note}], confirmed:[{n,house,role,ts}], attendees, stale, cmtCount }
+  function buildMinutes(d) {
+    var bb = d.bb || {}, m = d.meta || DEFAULT_META, e = escHtml;
+    var now = new Date(d.now || Date.now());
+    var dd = now.getDate(), mm = now.getMonth() + 1, yy = now.getFullYear();
+    var wd = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"][now.getDay()];
+    var dateText = (dd < 10 ? "0" : "") + dd + "/" + (mm < 10 ? "0" : "") + mm + "/" + yy;
+    var tot = Number(m.totalEligible) || 0, pe = d.presentEligible || 0;
+    var qRatio = (Number(m.qNum) || 2) / (Number(m.qDen) || 3);
+    var c = d.counts || {};
+    var h = [];
+    h.push('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Biên bản Đại hội CLB NKTV · ' + e(d.room || "") + '</title><style>' +
+      '@page{size:A4;margin:20mm 15mm 20mm 30mm}' +
+      'body{font-family:"Times New Roman",Times,serif;font-size:13pt;line-height:1.4;color:#000;margin:0;background:#e9e9e9}' +
+      '.page{background:#fff;width:210mm;min-height:297mm;box-sizing:border-box;padding:20mm 15mm 20mm 30mm;margin:12px auto;box-shadow:0 1px 6px rgba(0,0,0,.2)}' +
+      '.bar{position:sticky;top:0;background:#384E41;color:#fff;padding:10px 16px;font-family:Arial,sans-serif;font-size:14px;display:flex;gap:12px;align-items:center;z-index:2}' +
+      '.bar button{font:inherit;font-weight:700;padding:8px 16px;border:0;border-radius:8px;background:#fff;color:#384E41;cursor:pointer}' +
+      'table.hd{width:100%;border-collapse:collapse;margin-bottom:6pt}table.hd td{vertical-align:top;text-align:center;font-size:12pt;padding:0;white-space:nowrap}' +
+      '.hd b{font-weight:700}.hr{display:block;width:40%;margin:4pt auto 5pt;border-top:1px solid #000}.it{font-style:italic}' +
+      'h1{font-size:14pt;text-align:center;margin:14pt 0 0;font-weight:700}.sub{text-align:center;font-weight:700;margin:0}' +
+      'h2{font-size:13pt;margin:12pt 0 4pt;font-weight:700}p{margin:3pt 0;text-align:justify}' +
+      'table.g{width:100%;border-collapse:collapse;margin:4pt 0;font-size:11.5pt}table.g th,table.g td{border:1px solid #000;padding:3pt 4pt;vertical-align:top;text-align:left}' +
+      'table.g th{text-align:center;font-weight:700}table.g td.c{text-align:center}tr{page-break-inside:avoid}' +
+      'table.sg{width:100%;border-collapse:collapse;margin-top:12pt}table.sg td{width:50%;text-align:center;vertical-align:top;padding:0 4pt 8pt}' +
+      '.sg .sp{height:24mm}.dot{display:inline-block;max-width:100%;height:1em;vertical-align:baseline;border-bottom:1px dotted #000}.nb{page-break-before:always}.sm{font-size:11.5pt}' +
+      '@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}}' +
+      '</style></head><body>');
+    h.push('<div class="bar"><button onclick="window.print()">In / Lưu PDF</button><span>Chỗ có đường chấm là để Thư ký điền tay. Khi in, chọn khổ A4, lề mặc định.</span></div>');
+    h.push('<div class="page">');
+    h.push('<table class="hd"><tr><td style="width:41%">HỘI SINH VIÊN TRƯỜNG ĐẠI HỌC<br>Y KHOA PHẠM NGỌC THẠCH<br><b>CLB NGOẠI KHOA TRƯNG VƯƠNG</b><span class="hr"></span>Số: ' + (bb.so ? e(bb.so) : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;") + '/BB-NKTV</td>' +
+      '<td><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b style="font-size:13pt">Độc lập - Tự do - Hạnh phúc</b><span class="hr"></span><span class="it">TP. Hồ Chí Minh, ngày ' + dd + ' tháng ' + mm + ' năm ' + yy + '</span></td></tr></table>');
+    h.push('<h1>BIÊN BẢN</h1><p class="sub">Đại hội Câu lạc bộ Ngoại khoa Trưng Vương năm học 2026–2027</p><p class="sub">và kết quả lấy ý kiến thành viên</p><p style="text-align:center;margin:0">________________</p>');
+
+    h.push('<h2>I. THỜI GIAN, ĐỊA ĐIỂM, THÀNH PHẦN</h2>');
+    h.push('<p><b>1. Thời gian:</b> ' + wd + ', ngày ' + dateText + ', theo chương trình từ 15 giờ 00 đến 18 giờ 00. Bắt đầu thực tế: ' + dots(bb.bd, 8) + '; bế mạc: ' + dots(bb.kth, 8) + '.</p>');
+    h.push('<p><b>2. Địa điểm:</b> Phòng 302, khu A2.</p>');
+    h.push('<p><b>3. Hình thức:</b> họp trực tiếp, không tổ chức trực tuyến, không nhận ủy quyền. Ý kiến lấy trên web app biểu quyết trực tiếp (mã phòng ' + e(d.room || "") + '); lựa chọn và ý kiến ghi kèm tên, hiện công khai trên màn chiếu.</p>');
+    h.push('<p><b>4. Thành phần:</b></p>');
+    var bcvList = bb.bcv || (d.bcvNames || []).join(", ");
+    h.push('<p>a) Chủ trì: ThS.BS. Lê Kim Long và Ban cố vấn Câu lạc bộ. Thành viên Ban cố vấn có mặt: ' + dots(bcvList, 30) + '.</p>');
+    h.push('<p>b) Điều hành chương trình (MC): BS. Nguyễn Hồng Hưng, thay mặt Ban cố vấn.</p>');
+    h.push('<p>c) Thư ký: ' + dots(bb.tk, 20) + '.</p>');
+    h.push('<p>d) Kỹ thuật (thành viên Ban cố vấn): ' + dots(bb.ktv, 20) + '.</p>');
+    h.push('<p>đ) Ban chủ nhiệm có mặt: ' + dots(bb.bcn, 30) + '.</p>');
+
+    h.push('<h2>II. SỐ THÀNH VIÊN CÓ MẶT</h2>');
+    h.push('<p>1. Đã khai báo tham dự trên web app: <b>' + (c.total || 0) + '</b> người, gồm Senior ' + (c.senior || 0) + ', Junior ' + (c.junior || 0) + ', Ban cố vấn ' + (c.bcv || 0) + '.</p>');
+    h.push('<p>2. Tổng số thành viên có quyền biểu quyết của Câu lạc bộ: ' + (tot ? "<b>" + tot + "</b>" : dots("", 6)) + '. Có mặt có quyền biểu quyết: <b>' + pe + '</b>' +
+      (tot ? ', đạt ' + pctText(pe / tot) + ' so với tổng, ' + (pe / tot + 1e-9 >= qRatio ? "đạt" : "chưa đạt") + ' mốc ' + (m.qNum || 2) + '/' + (m.qDen || 3) + ' (tham khảo).' : ".") + '</p>');
+    h.push('<p>3. Junior mặc định chỉ góp ý. Nội dung Junior được biểu quyết theo quyết định của Chủ trì và Ban cố vấn: ' + (d.g12Items && d.g12Items.length ? e(d.g12Items.join(", ")) : "không có") + '.</p>');
+    h.push('<p>4. Tỉ lệ ý kiến tính trên ' + (m.basis === "voted" ? "số người đã gửi ý kiến ở từng nội dung" : "số thành viên có mặt có quyền biểu quyết ở từng nội dung") + '; mốc ' + (m.pNum || 2) + '/' + (m.pDen || 3) + ' chỉ để tham khảo.</p>');
+
+    h.push('<h2>III. NGUYÊN TẮC GHI KẾT QUẢ</h2>');
+    h.push('<p>Kết quả lấy ý kiến là ý kiến tham vấn của thành viên. Chủ trì và Ban cố vấn quyết định phương án cuối cùng sau khi lắng nghe ý kiến; nội dung nào kết luận khác ý kiến đa số, biên bản ghi rõ lý do. Quy chế thu chi (ND6d, ND6e) đã được duyệt chính thức trước Đại hội.</p>');
+
+    h.push('<h2>IV. KẾT QUẢ TỪNG NỘI DUNG</h2>');
+    h.push('<table class="g"><thead><tr><th style="width:9%">Mã</th><th style="width:22%">Nội dung</th><th>Kết quả ý kiến<br>(số người và tỉ lệ)</th><th style="width:11%">Đã gửi /<br>mẫu số</th><th style="width:25%">Kết luận của Chủ trì và Ban cố vấn</th></tr></thead><tbody>');
+    var rows = (d.rows || []).slice(), out = [];
+    rows.forEach(function (r, k) {
+      out.push({ r: r, k: k });
+      ANNOUNCE.forEach(function (a) { if (a.after === r.id) out.push({ a: a }); });
+    });
+    ANNOUNCE.forEach(function (a) { if (!rows.some(function (r) { return r.id === a.after; })) out.push({ a: a }); });
+    out.forEach(function (o) {
+      if (o.a) { h.push('<tr><td class="c">' + e(o.a.code) + '</td><td>' + e(o.a.name) + '</td><td colspan="3">' + e(o.a.text) + '</td></tr>'); return; }
+      var r = o.r, st = splitTitle(r.title, o.k);
+      var res = r.voters ? (r.res || []).map(function (x) { return e(x.label) + ": " + x.count + (r.denom ? " (" + pctText(x.pct) + ")" : ""); }).join("<br>") : "Không lấy ý kiến trên web app";
+      var conc = r.k ? "<b>" + e(CONCLUSIONS[r.k] || "") + "</b>" : (r.voters ? dots("", 14) : "");
+      if (r.note) conc += (conc ? "<br>" : "") + e(r.note);
+      h.push('<tr><td class="c">' + e(st.code) + '</td><td>' + e(st.name) + '</td><td>' + res + '</td><td class="c">' + (r.voters ? r.voters + " / " + (r.denom || "–") : "") + '</td><td>' + conc + '</td></tr>');
+    });
+    h.push('</tbody></table>');
+    h.push('<p class="sm"><i>Ghi chú kết luận nêu lý do khi Chủ trì và Ban cố vấn kết luận khác ý kiến đa số.</i></p>');
+
+    h.push('<h2>V. KẾT LUẬN CHUNG VÀ VIỆC GIAO LẠI</h2>');
+    var qk = d.qcK || "";
+    h.push('<p><b>1. Quy chế hoạt động Câu lạc bộ:</b> ' + (qk === "tq" ? "☒" : "☐") + ' Thông qua toàn văn&nbsp;&nbsp;&nbsp; ' + (qk === "tqs" ? "☒" : "☐") + ' Thông qua có chỉnh sửa ở các điều: ' + dots(bb.qcn, 20) + '. Ban chủ nhiệm hoàn thiện câu chữ trước ngày 27/12/2026; Quy chế có hiệu lực khi Ban cố vấn ký ban hành.</p>');
+    h.push('<p><b>2. Ý kiến đáng chú ý:</b> ' + (bb.yk ? e(bb.yk) : dots("", 40)) + '</p>');
+    h.push('<p class="sm">Toàn bộ ' + (d.cmtCount || 0) + ' ý kiến bằng chữ của thành viên lưu ở file ý kiến xuất từ web app.</p>');
+    h.push('<p><b>3. Việc giao lại:</b></p><table class="g"><thead><tr><th>Việc</th><th style="width:25%">Phụ trách</th><th style="width:16%">Hạn</th></tr></thead><tbody>' +
+      '<tr><td>Hoàn thiện câu chữ Quy chế, trình Ban cố vấn ký ban hành</td><td>Ban chủ nhiệm</td><td class="c">27/12/2026</td></tr>' +
+      '<tr><td>Công bố kết quả Đại hội</td><td>Ban chủ nhiệm</td><td class="c">27/12/2026</td></tr>');
+    var vl = String(bb.viec || "").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!vl.length) vl = ["", ""];
+    vl.forEach(function (line) { var p = line.split("|"); h.push('<tr><td>' + dots(p[0], 20) + '</td><td>' + dots(p[1], 10) + '</td><td class="c">' + dots(p[2], 6) + '</td></tr>'); });
+    h.push('</tbody></table>');
+
+    h.push('<h2>VI. XÁC NHẬN BIÊN BẢN</h2>');
+    h.push('<p>1. Biên bản được đọc tại Đại hội lúc ' + dots(bb.doc, 8) + '. Thành viên xem lại toàn bộ kết quả và kết luận trên web app rồi bấm xác nhận. Số thành viên có mặt đã xác nhận: <b>' + ((d.confirmed || []).length) + ' / ' + (d.attendees || 0) + '</b> người (danh sách kèm giờ ở Phụ lục).' +
+      (d.stale ? ' Có ' + d.stale + ' người xác nhận trước khi kết luận được sửa, cần xác nhận lại.' : "") + '</p>');
+    h.push('<p>2. Ban chủ nhiệm và Ban cố vấn ký xác nhận. Biên bản lập thành ' + dots(bb.sb, 4) + ' bản, có giá trị như nhau.</p>');
+    function sig(t, name) { return '<td><b>' + t + '</b><br><i>(Ký, ghi rõ họ tên)</i><div class="sp"></div>' + dots(name, 18) + '</td>'; }
+    h.push('<table class="sg"><tr>' + sig("CHỦ TRÌ ĐẠI HỘI", "ThS.BS. Lê Kim Long") + sig("ĐẠI DIỆN BAN CỐ VẤN", bb.dbcv) + '</tr><tr>' + sig("THƯ KÝ", bb.tk) + sig("ĐẠI DIỆN BAN CHỦ NHIỆM", bb.dbcn) + '</tr></table>');
+
+    h.push('<div class="nb"></div><h2 style="text-align:center">PHỤ LỤC. DANH SÁCH THÀNH VIÊN XÁC NHẬN TRÊN WEB APP</h2>');
+    h.push('<table class="g"><thead><tr><th style="width:8%">STT</th><th>Họ và tên</th><th style="width:20%">Nhà</th><th style="width:15%">Vai trò</th><th style="width:26%">Giờ xác nhận</th></tr></thead><tbody>');
+    (d.confirmed || []).forEach(function (x, i) { h.push('<tr><td class="c">' + (i + 1) + '</td><td>' + e(x.n) + '</td><td>' + e(x.house || "") + '</td><td>' + e(x.role || "") + '</td><td class="c">' + e(hhmmVN(x.ts)) + '</td></tr>'); });
+    if (!(d.confirmed || []).length) h.push('<tr><td colspan="5" class="c"><i>Chưa có thành viên xác nhận.</i></td></tr>');
+    h.push('</tbody></table>');
+    h.push('<p class="sm">Chi tiết ai chọn gì, ý kiến bằng chữ và người tham dự ở các file .csv xuất từ nút Xuất file trên web app (mã phòng ' + e(d.room || "") + '). Phụ lục và các file này có thông tin cá nhân, chỉ lưu nội bộ Ban tổ chức và Ban cố vấn.</p>');
+    h.push('<p class="sm" style="text-align:right"><i>Xuất từ web app lúc ' + e(hhmmVN(d.now || Date.now())) + '</i></p>');
+    h.push('</div></body></html>');
+    return h.join("\n");
+  }
+
   var BQ = {
     HOUSES: HOUSES, HOUSE_ORDER: HOUSE_ORDER, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, DEFAULT_ITEMS: DEFAULT_ITEMS,
     DEFAULT_META: DEFAULT_META, CONCLUSIONS: CONCLUSIONS, YN3: YN3,
     norm: norm, meta: meta, canVote: canVote, isMemberEligibleGeneral: isMemberEligibleGeneral,
     presence: presence, tally: tally, parseVote: parseVote, parseAttendance: parseAttendance,
     reconcile: reconcile, toCSV: toCSV, pctText: pctText, remain: remain, fmtCd: fmtCd, notVoted: notVoted, hashStr: hashStr, houseIndex: houseIndex, roleFromText: roleFromText,
-    parseFirebaseConfig: parseFirebaseConfig, encodeCfg: encodeCfg, decodeCfg: decodeCfg, pickCfg: pickCfg
+    parseFirebaseConfig: parseFirebaseConfig, encodeCfg: encodeCfg, decodeCfg: decodeCfg, pickCfg: pickCfg,
+    ANNOUNCE: ANNOUNCE, BB_FIELDS: BB_FIELDS, buildMinutes: buildMinutes, splitTitle: splitTitle
   };
   if (typeof module !== "undefined" && module.exports) module.exports = BQ;
   else root.BQ = BQ;
