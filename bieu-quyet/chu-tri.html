@@ -7,7 +7,7 @@
 <title>Chủ trì · Biểu quyết Đại hội CLB NKTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 <style>
   body { min-height: 100vh; }
   .wrap { max-width: 1400px; margin: 0 auto; padding: 14px; }
@@ -66,7 +66,7 @@
 </head>
 <body>
 <div class="top">
-  <span class="logo" style="width:40px;height:40px;box-shadow:0 0 0 2px rgba(255,255,255,.5)"><img src="logo.png?v=23" alt="Logo CLB Ngoại khoa Trưng Vương"></span>
+  <span class="logo" style="width:40px;height:40px;box-shadow:0 0 0 2px rgba(255,255,255,.5)"><img src="logo.png?v=24" alt="Logo CLB Ngoại khoa Trưng Vương"></span>
   <div class="ttl"><span class="clb">CLB Ngoại khoa Trưng Vương · NKTV</span><span id="ttl">Biểu quyết Đại hội CLB NKTV</span></div>
   <button class="btn sm hidden" id="bQR">Mã QR</button>
   <button class="btn sm hidden" id="bProj">Trình chiếu</button>
@@ -124,7 +124,7 @@
 <!-- Trình chiếu -->
 <div id="proj" class="hidden">
   <button class="btn sm alt exit" id="projExit">Thoát (Esc)</button>
-  <div class="ph"><span class="logo" style="width:8vh;height:8vh"><img src="logo.png?v=23" alt="Logo CLB Ngoại khoa Trưng Vương"></span><div class="t"><div class="pclb">CLB Ngoại khoa Trưng Vương · NKTV</div><div id="pTitle"></div></div><div class="pf" id="pFoot"></div></div>
+  <div class="ph"><span class="logo" style="width:8vh;height:8vh"><img src="logo.png?v=24" alt="Logo CLB Ngoại khoa Trưng Vương"></span><div class="t"><div class="pclb">CLB Ngoại khoa Trưng Vương · NKTV</div><div id="pTitle"></div></div><div class="pf" id="pFoot"></div></div>
   <div class="pm"><div id="pMain"></div><div class="pqr" id="pQR"></div></div>
 </div>
 
@@ -134,8 +134,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="config.js?v=23"></script>
-<script src="common.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="common.js?v=24"></script>
 <script>
 (function () {
   "use strict";
@@ -500,7 +500,7 @@
       $("pMain").innerHTML = hc; return;
     }
     var it = S.cur && S.items[S.cur.id];
-    if (!it) { $("pMain").innerHTML = '<span class="logo" style="width:20vh;height:20vh;margin-bottom:2vh"><img src="logo.png?v=23" alt="Logo CLB Ngoại khoa Trưng Vương"></span><h1>Mời các thành viên quét mã QR để khai báo tham dự</h1><p class="pq">Điền họ tên, nhà, gen và vai trò. Câu hỏi biểu quyết sẽ hiện trên điện thoại khi Chủ trì mở.</p><div class="big">' + p.qrAll + '</div><div class="pq">người đã khai báo</div><div style="font-size:2.6vh;font-weight:700;color:var(--p2);letter-spacing:.04em">Đón nhận – Trưởng thành – Trao lại</div>'; return; }
+    if (!it) { $("pMain").innerHTML = '<span class="logo" style="width:20vh;height:20vh;margin-bottom:2vh"><img src="logo.png?v=24" alt="Logo CLB Ngoại khoa Trưng Vương"></span><h1>Mời các thành viên quét mã QR để khai báo tham dự</h1><p class="pq">Điền họ tên, nhà, gen và vai trò. Câu hỏi biểu quyết sẽ hiện trên điện thoại khi Chủ trì mở.</p><div class="big">' + p.qrAll + '</div><div class="pq">người đã khai báo</div><div style="font-size:2.6vh;font-weight:700;color:var(--p2);letter-spacing:.04em">Đón nhận – Trưởng thành – Trao lại</div>'; return; }
     it.id = S.cur.id; it.opts = it.opts || [];
     var t = result(it), open = S.cur.st === "open";
     var h = '<span class="pill ' + (open ? "open" : "closed") + '" style="font-size:2vh">' + (open ? "Đang biểu quyết" : "Đã đóng") + "</span><h1>" + esc(it.title) + '</h1><p class="pq">' + esc(it.q) + (it.max > 1 ? " (chọn tối đa " + it.max + ")" : "") + "</p>";
@@ -756,7 +756,7 @@
       room: room, now: Date.now() + (tOff || 0), bb: bb, qcK: (S.concl._bb_qc || {}).k || "", meta: S.meta, counts: counts, bcvNames: bcvNames,
       presentEligible: pres({ g12: false }).present,
       g12Items: items.filter(function (it) { return it.g12; }).map(function (it) { return BQ.splitTitle(it.title, 0).code; }),
-      rows: items.map(function (it) { var t = result(it), c = S.concl[it.id] || {}; return { id: it.id, title: it.title, q: it.q, res: t.rows, voters: t.voters, denom: t.denom, k: c.k || "", note: c.note || "" }; }),
+      rows: items.map(function (it) { var t = result(it), c = S.concl[it.id] || {}; return { id: it.id, title: it.title, part: it.part || "", q: it.q, res: t.rows, voters: t.voters, denom: t.denom, k: c.k || "", note: c.note || "" }; }),
       confirmed: valid.map(function (u) { var x = S.members[u]; return { n: x.n, house: (BQ.HOUSES[x.h] || {}).name || "", role: (BQ.ROLES[x.r] || {}).name || "", ts: S.cf[u].ts }; })
         .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }),
       attendees: attendees().length, stale: stale, cmtCount: cmtCount
@@ -780,13 +780,14 @@
       '<p class="muted small">App tự điền số có mặt, kết quả và kết luận từng câu, danh sách xác nhận. Thư ký điền thêm các ô dưới đây (để trống thì bản in có đường chấm để ghi tay), bấm Lưu, rồi mở biên bản để in hoặc lưu PDF.</p><div class="stack">';
     BQ.BB_FIELDS.forEach(function (f) {
       var v = esc(bbVal(f[0]));
-      if (f[2] > 100) h += '<div><label class="f" for="bb_' + f[0] + '">' + esc(f[1]) + '</label><textarea id="bb_' + f[0] + '" rows="' + (f[2] > 300 ? 3 : 2) + '" maxlength="' + f[2] + '">' + v + '</textarea></div>';
-      else h += '<div><label class="f" for="bb_' + f[0] + '">' + esc(f[1]) + '</label><input type="text" id="bb_' + f[0] + '" maxlength="' + f[2] + '" value="' + v + '"></div>';
-      if (f[0] === "dbcn") {
+      if (f[0] === "qcn") {
         var qk = (S.concl._bb_qc || {}).k || "";
         h += '<div><label class="f" for="bb_qc">Kết luận chung về Quy chế</label><select id="bb_qc"><option value=""' + (qk ? "" : " selected") + '>Chưa kết luận (để trống ô đánh dấu)</option>' +
-          '<option value="tq"' + (qk === "tq" ? " selected" : "") + '>Thông qua toàn văn</option><option value="tqs"' + (qk === "tqs" ? " selected" : "") + '>Thông qua có chỉnh sửa</option></select></div>';
+          [["tq", "Thông qua"], ["tqs", "Thông qua có chỉnh sửa"], ["giao", "Giao hoàn thiện"]].map(function (o) { return '<option value="' + o[0] + '"' + (qk === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select></div>';
       }
+      if (f[2] > 100) h += '<div><label class="f" for="bb_' + f[0] + '">' + esc(f[1]) + '</label><textarea id="bb_' + f[0] + '" rows="' + (f[2] > 300 ? 3 : 2) + '" maxlength="' + f[2] + '">' + v + '</textarea></div>';
+      else h += '<div><label class="f" for="bb_' + f[0] + '">' + esc(f[1]) + '</label><input type="text" id="bb_' + f[0] + '" maxlength="' + f[2] + '" value="' + v + '"></div>';
+
     });
     h += '<div id="bbMsg" class="small muted"></div><div class="row"><button class="btn" id="bbSave">Lưu</button><button class="btn alt" id="bbOpen">Lưu và mở biên bản để in</button></div></div>';
     modal(h);

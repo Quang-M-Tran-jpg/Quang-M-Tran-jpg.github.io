@@ -48,8 +48,8 @@ Dùng Firebase Emulator, mở trang với `?emu=127.0.0.1`.
 
 ## Biên bản cuối buổi
 Bấm **Biên bản** trên thanh công cụ của trang chủ trì.
-1. Thư ký điền các ô: số biên bản, giờ bắt đầu và bế mạc, Thư ký, Kỹ thuật, Ban cố vấn và Ban chủ nhiệm có mặt, người đại diện ký, kết luận chung về Quy chế, ý kiến phát biểu đáng chú ý, việc giao thêm, giờ đọc biên bản, số bản. Ô nào để trống thì bản in có đường chấm để ghi tay. Các ô này lưu vào phòng, nên mở lại vẫn còn.
-2. Bấm **Lưu và mở biên bản để in**. Biên bản mở ở cửa sổ mới, theo thể thức văn bản hành chính (A4, Times New Roman): quốc hiệu, tên đơn vị, số …/BB-NKTV, mục I đến VI, 4 ô ký và phụ lục danh sách xác nhận. App tự điền số có mặt theo Senior, Junior, BCV, kết quả và kết luận từng câu, các mục chỉ thông báo (ND6d, ND6e, ND9) và số người đã xác nhận.
+1. Thư ký điền các ô: số biên bản, giờ bắt đầu và bế mạc, Thư ký, Kỹ thuật, Ban cố vấn, Ban chủ nhiệm và khách mời có mặt, giờ trình bày Quy chế, kết luận chung về Quy chế, ý kiến phát biểu đáng chú ý (mỗi dòng một ý), việc giao hoàn thiện, giờ đọc biên bản, số trang, số bản, người đại diện ký. Ô nào để trống thì bản in có đường chấm để ghi tay. Các ô này lưu vào phòng, nên mở lại vẫn còn.
+2. Bấm **Lưu và mở biên bản để in**. Biên bản mở ở cửa sổ mới, theo mẫu Biên bản Đại hội dạng văn bản (A4, Times New Roman): quốc hiệu, tên đơn vị, số …/BB-NKTV, mục I đến VI, bảng kết quả từng phần có ô kết luận và cột lý do khi khác đa số, 4 ô ký (Thư ký, Chủ trì, đại diện Ban chủ nhiệm, đại diện Ban cố vấn) và phụ lục danh sách xác nhận. App tự điền số có mặt theo Senior, Junior, BCV, kết quả và kết luận từng câu, các mục chỉ thông báo (ND4 nếu chưa lấy ý kiến, ND6d, ND6e, ND9) và số người đã xác nhận.
 3. Bấm **In / Lưu PDF**, chọn khổ A4. Nếu trình duyệt chặn cửa sổ mới, cho phép cửa sổ bật lên cho trang này rồi bấm lại.
 Nút **Xuất file** vẫn giữ để lấy các file .csv chi tiết.
 
