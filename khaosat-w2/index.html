@@ -202,7 +202,7 @@ footer b{color:#fff}
 
   <section class="group-card" id="groupCard" style="display:none">
     <h2>Nhóm nghiên cứu của tôi</h2>
-    <p>Đăng nhập bằng email trường (<b>@uhsvnu.edu.vn</b>) để xem các chủ đề Thầy/Cô và Anh/Chị đã chọn cùng thông tin liên hệ của thành viên chung chủ đề.</p>
+    <p>Nhập email trường (<b>@uhsvnu.edu.vn</b>) hoặc email đã cung cấp cho BTC, nhận mã xác nhận 6 số qua email rồi nhập mã để xem các chủ đề Thầy/Cô và Anh/Chị đã chọn cùng thông tin liên hệ của thành viên chung chủ đề.</p>
     <a class="btn" id="groupBtn" href="#" target="_blank" rel="noopener">Xem nhóm của tôi</a>
     <small>🔒 Mỗi người chỉ xem được nhóm của chính mình. Thông tin liên hệ chỉ dùng để trao đổi công việc nghiên cứu, vui lòng không chia sẻ ra ngoài.</small>
   </section>
@@ -245,9 +245,9 @@ footer b{color:#fff}
    Khi chạy trong Apps Script: để trống, form tự gửi qua google.script.run. */
 var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby_ukVv03NZugK8X3HsMalwqQvd81pezyGaCEV9oqrAfF4qDe5euT0ceB6OolHLdcR4/exec';
 
-/* Link web app tra cứu nhóm nghiên cứu (Apps Script, chỉ mở cho tài khoản @uhsvnu.edu.vn).
+/* Link web app tra cứu nhóm nghiên cứu (Apps Script, đăng nhập bằng mã 6 số gửi qua email).
    Để trống thì ô "Nhóm nghiên cứu của tôi" tự ẩn. */
-var NHOM_URL = 'https://script.google.com/a/macros/uhsvnu.edu.vn/s/AKfycbx6QKVWf4CqT-WDWFF0wZun_ZsaXL_HpKweH8UO_ZFNStbvmqdyGhIzC-z_ZS0WLtLHmw/exec';
+var NHOM_URL = 'https://script.google.com/macros/s/AKfycbx6QKVWf4CqT-WDWFF0wZun_ZsaXL_HpKweH8UO_ZFNStbvmqdyGhIzC-z_ZS0WLtLHmw/exec';
 (function(){ if (NHOM_URL){ var c=document.getElementById('groupCard'); document.getElementById('groupBtn').href=NHOM_URL; c.style.display='block'; } })();
 
 var OTHER = 'Khác';
