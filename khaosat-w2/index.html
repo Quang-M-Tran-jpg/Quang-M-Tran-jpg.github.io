@@ -150,6 +150,18 @@ footer b{color:#fff}
   .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+/* cam on + nhom nghien cuu */
+.gallery{margin-top:22px; background:#fff; border-radius:26px; box-shadow:var(--card-shadow); overflow:hidden}
+.gallery img{display:block; width:100%; height:auto}
+.gallery .cap{padding:18px 20px 20px; color:var(--ink); font-size:15px; line-height:1.6}
+.gallery .cap h2{margin:0 0 8px; font-size:24px; color:var(--navy)}
+.gallery .cap .sign{margin-top:10px; font-weight:700; color:var(--navy)}
+.group-card{margin-top:22px; padding:20px; border-radius:26px; background:rgba(6,20,88,.62); border:1px solid rgba(255,255,255,.22); color:#fff}
+.group-card h2{margin:0 0 6px; font-size:22px; color:var(--gold)}
+.group-card p{margin:0 0 14px; font-size:15px; line-height:1.55; color:#D6EAFB}
+.group-card .btn{text-decoration:none}
+.group-card small{display:block; margin-top:12px; font-size:12.5px; color:#BFE3F2; line-height:1.5}
 </style>
 </head>
 <body>
@@ -177,6 +189,23 @@ footer b{color:#fff}
       <path d="M0 52 C160 32 320 82 480 60 S720 38 800 56" fill="none" stroke="#fff" stroke-width="1.6" stroke-opacity=".55"/>
     </svg>
   </header>
+
+
+  <section class="gallery" aria-label="Ảnh tập thể Workshop 2">
+    <img src="anh-tap-the-w2.jpg" alt="Ảnh tập thể Workshop 2 ngày 18/12/2026" loading="lazy">
+    <div class="cap">
+      <h2>Lời cảm ơn từ Ban Tổ chức</h2>
+      Ban Tổ chức trân trọng cảm ơn Quý Thầy/Cô và Anh/Chị đã tham dự và đồng hành cùng <b>Workshop 2 · Hướng dẫn các năng lực cần thiết cho xuất bản quốc tế</b> ngày 18/12/2026. Sự nhiệt tình chia sẻ ý tưởng và kết nối của mọi người đã giúp hình thành những nhóm nghiên cứu đầu tiên. Ban Tổ chức mong tiếp tục đồng hành cùng các nhóm trên chặng đường hướng tới công bố quốc tế.
+      <div class="sign">Ban Tổ chức Workshop Nâng cao năng lực công bố quốc tế</div>
+    </div>
+  </section>
+
+  <section class="group-card" id="groupCard" style="display:none">
+    <h2>Nhóm nghiên cứu của tôi</h2>
+    <p>Đăng nhập bằng email trường (<b>@uhsvnu.edu.vn</b>) để xem các chủ đề Thầy/Cô và Anh/Chị đã chọn cùng thông tin liên hệ của thành viên chung chủ đề.</p>
+    <a class="btn" id="groupBtn" href="#" target="_blank" rel="noopener">Xem nhóm của tôi</a>
+    <small>🔒 Mỗi người chỉ xem được nhóm của chính mình. Thông tin liên hệ chỉ dùng để trao đổi công việc nghiên cứu, vui lòng không chia sẻ ra ngoài.</small>
+  </section>
 
   <form id="form" novalidate></form>
 
@@ -215,6 +244,11 @@ footer b{color:#fff}
    Khi đăng lên GitHub Pages: dán link web app Apps Script (kết thúc bằng /exec) vào WEB_APP_URL.
    Khi chạy trong Apps Script: để trống, form tự gửi qua google.script.run. */
 var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby_ukVv03NZugK8X3HsMalwqQvd81pezyGaCEV9oqrAfF4qDe5euT0ceB6OolHLdcR4/exec';
+
+/* Link web app tra cứu nhóm nghiên cứu (Apps Script, chỉ mở cho tài khoản @uhsvnu.edu.vn).
+   Để trống thì ô "Nhóm nghiên cứu của tôi" tự ẩn. */
+var NHOM_URL = '';
+(function(){ if (NHOM_URL){ var c=document.getElementById('groupCard'); document.getElementById('groupBtn').href=NHOM_URL; c.style.display='block'; } })();
 
 var OTHER = 'Khác';
 var QUESTIONS = [
