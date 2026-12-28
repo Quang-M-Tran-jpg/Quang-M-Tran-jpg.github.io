@@ -162,6 +162,23 @@ footer b{color:#fff}
 .group-card p{margin:0 0 14px; font-size:15px; line-height:1.55; color:#D6EAFB}
 .group-card .btn{text-decoration:none}
 .group-card small{display:block; margin-top:12px; font-size:12.5px; color:#BFE3F2; line-height:1.5}
+.group-card label{display:block; margin:0 0 6px; font-size:14px; font-weight:700; color:#fff}
+.group-card input{width:100%; padding:13px 14px; margin:0 0 12px; font:600 16px 'Be Vietnam Pro',sans-serif; border:2px solid rgba(255,255,255,.35); border-radius:14px; outline:none; color:var(--navy); background:#fff}
+.group-card input:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,198,41,.3)}
+.group-card input#gCode{letter-spacing:8px; text-align:center; font-size:22px}
+.g-msg{margin-top:12px; font-size:14px; font-weight:600; line-height:1.5; color:#D6EAFB}
+.g-msg.err{color:#FFD7DA}
+.g-hide{display:none!important}
+.g-back{display:block; margin:10px auto 0}
+.g-hello{margin:0 0 12px; font-size:15px; color:#D6EAFB}
+.g-topic{margin-top:12px; background:#fff; border-radius:18px; overflow:hidden; color:var(--ink)}
+.g-topic h3{margin:0; padding:12px 16px; font-size:16px; color:#fff; background:linear-gradient(100deg,#0A1D9E,#03528D 60%,#066B89)}
+.g-topic h3 span{font-weight:600; font-size:13px; color:#BFE3F2}
+.g-mem{padding:11px 16px; border-top:1px solid var(--line); font-size:14.5px; line-height:1.55}
+.g-mem:first-of-type{border-top:0}
+.g-mem b{display:block; color:var(--navy)}
+.g-mem a{color:var(--blue); font-weight:600; text-decoration:none; word-break:break-all}
+.g-empty{padding:12px 16px; font-size:14px; color:var(--muted)}
 </style>
 </head>
 <body>
@@ -200,10 +217,22 @@ footer b{color:#fff}
     </div>
   </section>
 
-  <section class="group-card" id="groupCard" style="display:none">
+  <section class="group-card" id="groupCard" style="display:none" aria-live="polite">
     <h2>Nhóm nghiên cứu của tôi</h2>
-    <p>Nhập email trường (<b>@uhsvnu.edu.vn</b>) hoặc email đã cung cấp cho BTC, nhận mã xác nhận 6 số qua email rồi nhập mã để xem các chủ đề Thầy/Cô và Anh/Chị đã chọn cùng thông tin liên hệ của thành viên chung chủ đề.</p>
-    <a class="btn" id="groupBtn" href="#" target="_blank" rel="noopener">Xem nhóm của tôi</a>
+    <p>Nhập email trường (<b>@uhsvnu.edu.vn</b>) hoặc email đã cung cấp cho BTC, nhận mã xác nhận 6 số qua email rồi nhập mã để xem các chủ đề Thầy/Cô và Anh/Chị đã chọn cùng thông tin liên hệ của thành viên cùng nhóm.</p>
+    <form id="gF1" novalidate>
+      <label for="gEmail">Email</label>
+      <input id="gEmail" type="email" autocomplete="email" inputmode="email" placeholder="ten@uhsvnu.edu.vn" required>
+      <button class="btn" id="gB1" type="submit"><span class="spin"></span>Gửi mã xác nhận</button>
+    </form>
+    <form id="gF2" class="g-hide" novalidate>
+      <label for="gCode">Mã xác nhận 6 số (đã gửi tới email của bạn)</label>
+      <input id="gCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <button class="btn" id="gB2" type="submit"><span class="spin"></span>Xem nhóm của tôi</button>
+      <button class="link-btn g-back" id="gBack" type="button" style="color:#BFE3F2">Đổi email / gửi lại mã</button>
+    </form>
+    <div class="g-msg" id="gMsg"></div>
+    <div id="gResult"></div>
     <small>🔒 Mỗi người chỉ xem được nhóm của chính mình. Thông tin liên hệ chỉ dùng để trao đổi công việc nghiên cứu, vui lòng không chia sẻ ra ngoài.</small>
   </section>
 
@@ -246,9 +275,58 @@ footer b{color:#fff}
 var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby_ukVv03NZugK8X3HsMalwqQvd81pezyGaCEV9oqrAfF4qDe5euT0ceB6OolHLdcR4/exec';
 
 /* Link web app tra cứu nhóm nghiên cứu (Apps Script, đăng nhập bằng mã 6 số gửi qua email).
+   Trang này gọi web app đó để gửi mã và xem nhóm; dữ liệu thành viên chỉ nằm trong Google Sheet riêng tư.
    Để trống thì ô "Nhóm nghiên cứu của tôi" tự ẩn. */
 var NHOM_URL = 'https://script.google.com/macros/s/AKfycbx6QKVWf4CqT-WDWFF0wZun_ZsaXL_HpKweH8UO_ZFNStbvmqdyGhIzC-z_ZS0WLtLHmw/exec';
-(function(){ if (NHOM_URL){ var c=document.getElementById('groupCard'); document.getElementById('groupBtn').href=NHOM_URL; c.style.display='block'; } })();
+(function(){
+  if (!NHOM_URL) return;
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(x){ return String(x||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var cur = '';
+  $('groupCard').style.display = 'block';
+  try { var saved = localStorage.getItem('nckh_w2_email'); if (saved) $('gEmail').value = saved; } catch(e) {}
+  function msg(t, err){ $('gMsg').textContent = t || ''; $('gMsg').className = 'g-msg' + (err ? ' err' : ''); }
+  function busy(b, on){ $(b).disabled = on; $(b).classList.toggle('busy', on); }
+  function call(d){
+    return fetch(NHOM_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(d)})
+      .then(function(r){ return r.json(); });
+  }
+  $('gF1').addEventListener('submit', function(e){
+    e.preventDefault(); cur = $('gEmail').value.trim(); if (!cur) return msg('Vui lòng nhập email.', true);
+    busy('gB1', true); msg('Đang gửi mã...');
+    call({action:'request', email:cur}).then(function(r){
+      busy('gB1', false); msg(r.msg, !r.ok);
+      if (r.ok){ try { localStorage.setItem('nckh_w2_email', cur); } catch(e) {}
+        $('gF1').classList.add('g-hide'); $('gF2').classList.remove('g-hide'); $('gCode').value = ''; $('gCode').focus(); }
+    }).catch(function(){ busy('gB1', false); msg('Chưa kết nối được, vui lòng thử lại.', true); });
+  });
+  $('gCode').addEventListener('input', function(){ var v = $('gCode').value.replace(/\D/g,'').slice(0,6); $('gCode').value = v; if (v.length === 6) $('gF2').requestSubmit(); });
+  $('gBack').addEventListener('click', function(){ $('gF2').classList.add('g-hide'); $('gF1').classList.remove('g-hide'); msg(''); });
+  $('gF2').addEventListener('submit', function(e){
+    e.preventDefault(); if ($('gB2').disabled) return;
+    busy('gB2', true); msg('Đang kiểm tra...');
+    call({action:'verify', email:cur, code:$('gCode').value}).then(function(r){
+      busy('gB2', false);
+      if (!r.ok) return msg(r.msg, true);
+      msg(''); $('gF2').classList.add('g-hide'); render(r);
+    }).catch(function(){ busy('gB2', false); msg('Chưa kết nối được, vui lòng thử lại.', true); });
+  });
+  function render(d){
+    var h = '<p class="g-hello">Xin chào <b>' + esc(d.name) + '</b> · ' + esc(d.email) + '</p>';
+    (d.groups || []).forEach(function(g){
+      h += '<div class="g-topic"><h3>' + esc(g.topic) + ' <span>(' + (g.members.length + 1) + ' người)</span></h3>';
+      if (!g.members.length) h += '<div class="g-empty">Chưa có thành viên khác chọn chủ đề này.</div>';
+      g.members.forEach(function(m){
+        h += '<div class="g-mem"><b>' + esc(m.name) + '</b>'
+          + (m.phone ? '📞 <a href="tel:' + esc(m.phone) + '">' + esc(m.phone) + '</a><br>' : '')
+          + (m.mail ? '✉️ <a href="mailto:' + esc(m.mail) + '">' + esc(m.mail) + '</a>' : '') + '</div>';
+      });
+      h += '</div>';
+    });
+    if (!(d.groups || []).length) h += '<p class="g-hello">Chưa có chủ đề nào gắn với email này. Vui lòng liên hệ Ban Tổ chức.</p>';
+    $('gResult').innerHTML = h;
+  }
+})();
 
 var OTHER = 'Khác';
 var QUESTIONS = [

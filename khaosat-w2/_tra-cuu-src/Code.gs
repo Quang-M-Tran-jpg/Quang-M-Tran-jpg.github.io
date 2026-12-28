@@ -1,4 +1,4 @@
-// Tra cứu nhóm NCKH – Workshop 2 (v3: đăng nhập bằng mã gửi qua email; ghi lỗi khi gửi mail thất bại)
+// Tra cứu nhóm NCKH – Workshop 2 (v4: mã gửi qua email; trang GitHub Pages gọi qua doPost)
 // Triển khai: Execute as = Me; Who has access = Anyone
 const SHEET_NAME = 'DuLieu';
 const CODE_TTL = 600;          // mã có hiệu lực 10 phút
@@ -9,6 +9,21 @@ function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('Nhóm nghiên cứu của tôi')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// Trang khảo sát W2 trên GitHub Pages gọi vào đây (POST, nội dung JSON dạng text/plain)
+function doPost(e) {
+  let r;
+  try {
+    const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.action === 'request') r = requestCode(d.email);
+    else if (d.action === 'verify') r = verifyCode(d.email, d.code);
+    else r = { ok: false, msg: 'Yêu cầu không hợp lệ.' };
+  } catch (err) {
+    console.error('doPost: ' + err);
+    r = { ok: false, msg: 'Có lỗi, vui lòng thử lại.' };
+  }
+  return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function rows_() {
