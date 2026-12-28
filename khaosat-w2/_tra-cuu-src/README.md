@@ -5,6 +5,7 @@
 - `Code.gs`: gửi mã xác nhận 6 số qua email (hiệu lực 10 phút, tối đa 3 lần/email/giờ, sai tối đa 5 lần/mã) và trả về nhóm của người đã xác nhận.
 - `Index.html`: giao diện cũ chạy ngay trên Apps Script (link /exec mở bằng trình duyệt vẫn dùng được).
 - Từ bản 4, ô "Nhóm nghiên cứu của tôi" trên trang khaosat-w2 gọi thẳng web app qua `doPost` (JSON `{action: 'request'|'verify', email, code}`), nên thành viên tra cứu ngay trên GitHub Pages.
+- Từ bản 5, email không có trong danh sách sẽ thấy thông báo rõ (không gửi mã), thay cho câu chung.
 
 Triển khai: Execute as = Me, Who has access = Anyone. Sửa dữ liệu trực tiếp trong tab `DuLieu` của Sheet, không cần triển khai lại.
 

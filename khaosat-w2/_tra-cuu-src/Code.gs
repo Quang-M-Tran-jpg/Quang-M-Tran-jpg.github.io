@@ -1,9 +1,10 @@
-// Tra cứu nhóm NCKH – Workshop 2 (v4: mã gửi qua email; trang GitHub Pages gọi qua doPost)
+// Tra cứu nhóm NCKH – Workshop 2 (v5: mã gửi qua email; trang GitHub Pages gọi qua doPost; báo rõ khi email không có trong danh sách)
 // Triển khai: Execute as = Me; Who has access = Anyone
 const SHEET_NAME = 'DuLieu';
 const CODE_TTL = 600;          // mã có hiệu lực 10 phút
 const MAX_SEND_PER_HOUR = 3;   // tối đa 3 mã/email/giờ
 const MAX_TRIES = 5;           // nhập sai tối đa 5 lần/mã
+const NOT_FOUND_MSG = 'Email không nằm trong danh sách thành viên được xếp nhóm. Nếu bạn có tham gia ghép nhóm và cung cấp thông tin cho BTC, vui lòng sử dụng email đã cung cấp cho BTC hoặc liên hệ lại BTC chương trình.';
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
@@ -41,7 +42,7 @@ function findMe_(rows, email) {
 
 function requestCode(emailRaw) {
   const email = norm_(emailRaw);
-  const generic = { ok: true, msg: 'Nếu email có trong danh sách, mã xác nhận đã được gửi. Vui lòng kiểm tra hộp thư (cả mục Spam).' };
+  const generic = { ok: true, msg: 'Mã xác nhận đã được gửi tới email của bạn. Vui lòng kiểm tra hộp thư (cả mục Spam).' };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, msg: 'Email chưa đúng định dạng.' };
   const cache = CacheService.getScriptCache();
   const cntKey = 'cnt_' + email;
@@ -49,7 +50,7 @@ function requestCode(emailRaw) {
   if (cnt >= MAX_SEND_PER_HOUR) return { ok: false, msg: 'Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau 1 giờ.' };
   cache.put(cntKey, String(cnt + 1), 3600);
   const me = findMe_(rows_(), email);
-  if (!me) return generic;
+  if (!me) return { ok: false, msg: NOT_FOUND_MSG };
   const code = String(Math.floor(100000 + Math.random() * 900000));
   cache.put('code_' + email, JSON.stringify({ code: code, tries: 0 }), CODE_TTL);
   try {

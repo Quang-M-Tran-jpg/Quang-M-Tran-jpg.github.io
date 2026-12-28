@@ -167,7 +167,7 @@ footer b{color:#fff}
 .group-card input:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,198,41,.3)}
 .group-card input#gCode{letter-spacing:8px; text-align:center; font-size:22px}
 .g-msg{margin-top:12px; font-size:14px; font-weight:600; line-height:1.5; color:#D6EAFB}
-.g-msg.err{color:#FFD7DA}
+.g-msg.g-err{color:#FFD7DA}
 .g-hide{display:none!important}
 .g-back{display:block; margin:10px auto 0}
 .g-hello{margin:0 0 12px; font-size:15px; color:#D6EAFB}
@@ -285,7 +285,7 @@ var NHOM_URL = 'https://script.google.com/macros/s/AKfycbx6QKVWf4CqT-WDWFF0wZun_
   var cur = '';
   $('groupCard').style.display = 'block';
   try { var saved = localStorage.getItem('nckh_w2_email'); if (saved) $('gEmail').value = saved; } catch(e) {}
-  function msg(t, err){ $('gMsg').textContent = t || ''; $('gMsg').className = 'g-msg' + (err ? ' err' : ''); }
+  function msg(t, err){ $('gMsg').textContent = t || ''; $('gMsg').className = 'g-msg' + (err ? ' g-err' : ''); }
   function busy(b, on){ $(b).disabled = on; $(b).classList.toggle('busy', on); }
   function call(d){
     return fetch(NHOM_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(d)})
