@@ -185,7 +185,7 @@ footer b{color:#fff}
 <div class="wrap">
   <div class="progress" id="progress" aria-hidden="true">
     <div class="bar"><div class="fill" id="pfill"></div></div>
-    <div class="txt"><span id="ptext">Đã trả lời 0/7 câu bắt buộc</span><span>Khoảng 2 phút</span></div>
+    <div class="txt"><span id="ptext">Đã trả lời 0/4 câu bắt buộc</span><span>Khoảng 2 phút</span></div>
   </div>
 
   <header class="hero">
@@ -197,7 +197,7 @@ footer b{color:#fff}
     <p class="topic">Chủ đề: <b>Hướng dẫn các năng lực cần thiết cho xuất bản quốc tế</b> · 18/12/2026</p>
     <div class="intro">
       Cảm ơn Thầy/Cô và Anh/Chị đã tham dự chương trình. Khảo sát chỉ mất <b>2 phút</b> và là cơ sở trực tiếp để Ban Tổ chức thiết kế các hoạt động hỗ trợ công bố quốc tế sát với nhu cầu thực tế nhất.
-      <div class="chips"><span class="chip">⏱ 2 phút</span><span class="chip">8 câu hỏi</span><span class="chip">🔒 Ẩn danh</span></div>
+      <div class="chips"><span class="chip">⏱ 2 phút</span><span class="chip">5 câu hỏi</span><span class="chip">🔒 Ẩn danh</span></div>
     </div>
     <svg class="staff" viewBox="0 0 800 70" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 22 C160 2 320 52 480 30 S720 8 800 26" fill="none" stroke="#3FE0C0" stroke-width="2.5" stroke-opacity=".85"/>
@@ -336,38 +336,20 @@ var QUESTIONS = [
   {part:2, partTitle:'ĐÁNH GIÁ CHẤT LƯỢNG & CẤU TRÚC WORKSHOP 2', id:'q2', no:'Câu 2.', type:'scale', required:true, hint:'Chọn 1 mức',
    text:'Mức độ hài lòng của Anh/Chị về các nội dung và khâu tổ chức trong Buổi 2?',
    labels:['Rất không hài lòng','Không hài lòng','Bình thường','Hài lòng','Rất hài lòng']},
-  {part:2, id:'q3', no:'Câu 3.', type:'check', required:true, max:2, hint:'Chọn tối đa 2',
-   text:'Ở phần trình bày peer-review của TS. Trương Hoàng Việt, điểm nào giúp ích trực tiếp nhất cho Anh/Chị?',
-   options:['Cách đọc, hiểu và phân loại các nhận xét từ phản biện (reviewer)',
-            'Cách phản hồi / giải trình phản biện một cách thuyết phục, đúng trọng tâm',
-            'Góc nhìn từ góc độ người làm phản biện để tự rà soát bản thảo trước khi nộp',
-            'Các lưu ý thực tế về quy trình peer-review trên tạp chí quốc tế', OTHER], otherLabel:'Điểm khác'},
-  {part:2, id:'q4', no:'Câu 4.', type:'check', required:true, max:2, hint:'Chọn tối đa 2',
-   text:'Ở phiên Tọa đàm Panel đa lĩnh vực, chia sẻ nào tạo ấn tượng hoặc giá trị nhất với Anh/Chị?',
-   options:['Kinh nghiệm thực tế khi xuất bản nghiên cứu quốc tế và vượt qua khó khăn/thử thách',
-            'Cách tiếp cận và xử lý quá trình peer-review từ góc nhìn đa dạng của các diễn giả',
-            'Góc nhìn về nghiên cứu liên ngành (kết nối các chuyên ngành/bộ môn trong và ngoài trường)',
-            'Cách kết nối và làm việc với các nhà khoa học đa lĩnh vực / hợp tác quốc tế', OTHER], otherLabel:'Chia sẻ khác'},
-  {part:2, id:'q5', no:'Câu 5.', type:'check', required:true, max:2, hint:'Chọn tối đa 2',
-   text:'Với các phần trao đổi/thảo luận tương tự trong buổi tới, Anh/Chị mong muốn Ban Tổ chức cải thiện điều gì?',
-   options:['Dành thêm thời lượng hỏi – đáp (Q&A / Slido) và trao đổi sâu với diễn giả Panel',
-            'Có ví dụ / case study thực tế cụ thể (từ bản thảo, thư phản hồi reviewer hoặc đề tài liên ngành)',
-            'Điều phối thời gian chặt chẽ hơn để các phiên trao đổi không bị dồn hoặc cắt ngắn',
-            'Gửi trước tài liệu/gợi ý câu hỏi thảo luận để người tham dự chuẩn bị trước']},
-  {part:3, partTitle:'NHU CẦU CHO CÁC BUỔI TIẾP THEO', id:'q6', no:'Câu 6.', type:'check', required:true, max:3, hint:'Chọn tối đa 3',
+  {part:3, partTitle:'NHU CẦU CHO CÁC BUỔI TIẾP THEO', id:'q6', no:'Câu 3.', type:'check', required:true, max:3, hint:'Chọn tối đa 3',
    text:'Trong các chương trình tiếp theo, Anh/Chị muốn tập trung sâu vào chủ đề nào?',
    options:['Tìm ý tưởng, viết đề cương & xây dựng đề tài nghiên cứu liên ngành',
             'Thiết kế nghiên cứu & Phân tích thống kê phục vụ công bố quốc tế',
             'Lựa chọn tạp chí phù hợp & quy trình nộp/xuất bản quốc tế',
             'Viết bài báo khoa học, sử dụng AI đúng chuẩn & tránh đạo văn',
             'Thực hành phản hồi phản biện (Response to Reviewers) & hoàn thiện bản thảo sau phản biện', OTHER], otherLabel:'Chủ đề khác'},
-  {part:3, id:'q7', no:'Câu 7.', type:'radio', required:true, hint:'Chọn 1',
+  {part:3, id:'q7', no:'Câu 4.', type:'radio', required:true, hint:'Chọn 1',
    text:'Hình thức tổ chức nào phù hợp nhất với Anh/Chị cho các buổi tiếp theo?',
    options:['Workshop chuyên đề tập trung vào thực hành / case study thực tế (peer-review, viết, phân tích)',
             'Tọa đàm / thảo luận chuyên sâu với diễn giả & Q&A mở rộng',
             'Chuỗi buổi ngắn (60–90 phút), trực tiếp hoặc kết hợp trực tuyến',
             'Sinh hoạt nhóm / câu lạc bộ trao đổi học thuật định kỳ theo chủ đề']},
-  {part:3, id:'q8', no:'Câu 8.', type:'text', required:false, hint:'Không bắt buộc', maxLen:1500,
+  {part:3, id:'q8', no:'Câu 5.', type:'text', required:false, hint:'Không bắt buộc', maxLen:1500,
    text:'Góp ý cụ thể của Anh/Chị để Ban Tổ chức thiết kế các buổi tiếp theo sát nhu cầu hơn:'}
 ];
 
