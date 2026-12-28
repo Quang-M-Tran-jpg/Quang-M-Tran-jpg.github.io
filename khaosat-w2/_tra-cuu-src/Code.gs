@@ -1,4 +1,4 @@
-// Tra cứu nhóm NCKH – Workshop 2 (v5: mã gửi qua email; trang GitHub Pages gọi qua doPost; báo rõ khi email không có trong danh sách)
+// Tra cứu nhóm NCKH – Workshop 2 (v6: mã gửi qua email; trang GitHub Pages gọi qua doPost; báo rõ khi email không có trong danh sách; nhóm = Nhóm lớn » Chủ đề, cột G NhomChuDe)
 // Triển khai: Execute as = Me; Who has access = Anyone
 const SHEET_NAME = 'DuLieu';
 const CODE_TTL = 600;          // mã có hiệu lực 10 phút
@@ -32,7 +32,8 @@ function rows_() {
     .getDataRange().getDisplayValues().slice(1)
     .filter(r => r[0])
     .map(r => ({ name: r[1], login: norm_(r[2]), phone: r[3], mail: r[4], mailNorm: norm_(r[4]),
-                 topics: r[5].split('·').map(s => s.trim()).filter(Boolean) }));
+                 topics: r[5].split('·').map(s => s.trim()).filter(Boolean),
+                 subs: String(r[6] || '').split(';').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean) }));
 }
 function norm_(s) { return String(s || '').trim().toLowerCase(); }
 function findMe_(rows, email) {
@@ -85,9 +86,15 @@ function verifyCode(emailRaw, codeRaw) {
   const rows = rows_();
   const me = findMe_(rows, email);
   if (!me) return { ok: false, msg: 'Không tìm thấy thông tin. Vui lòng liên hệ Ban Tổ chức.' };
+  const card = r => ({ name: r.name, phone: r.phone, mail: r.login || r.mail });
+  // Cột G (NhomChuDe): mỗi mục "Nhóm X · ... » Chủ đề", cách nhau bằng dấu ;
+  // Thành viên cùng nhóm = cùng nhóm lớn VÀ cùng chủ đề.
+  if (me.subs.length) return { ok: true, name: me.name, email: email, groups: me.subs.map(s => {
+    const i = s.indexOf('»');
+    return { group: i < 0 ? '' : s.slice(0, i).trim(), topic: i < 0 ? s : s.slice(i + 1).trim(),
+      members: rows.filter(r => r !== me && r.subs.includes(s)).map(card) };
+  }) };
   return { ok: true, name: me.name, email: email, groups: me.topics.map(t => ({
-    topic: t,
-    members: rows.filter(r => r !== me && r.topics.includes(t))
-      .map(r => ({ name: r.name, phone: r.phone, mail: r.login || r.mail }))
+    topic: t, members: rows.filter(r => r !== me && r.topics.includes(t)).map(card)
   })) };
 }

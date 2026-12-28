@@ -179,6 +179,7 @@ footer b{color:#fff}
 .g-mem b{display:block; color:var(--navy)}
 .g-mem a{color:var(--blue); font-weight:600; text-decoration:none; word-break:break-all}
 .g-empty{padding:12px 16px; font-size:14px; color:var(--muted)}
+.g-big{margin:18px 0 0; font-size:16px; font-weight:800; color:#FFD24A}
 </style>
 </head>
 <body>
@@ -313,9 +314,11 @@ var NHOM_URL = 'https://script.google.com/macros/s/AKfycbx6QKVWf4CqT-WDWFF0wZun_
   });
   function render(d){
     var h = '<p class="g-hello">Xin chào <b>' + esc(d.name) + '</b> · ' + esc(d.email) + '</p>';
+    var lastBig = null;
     (d.groups || []).forEach(function(g){
+      if (g.group && g.group !== lastBig) { h += '<div class="g-big">' + esc(g.group) + '</div>'; lastBig = g.group; }
       h += '<div class="g-topic"><h3>' + esc(g.topic) + ' <span>(' + (g.members.length + 1) + ' người)</span></h3>';
-      if (!g.members.length) h += '<div class="g-empty">Chưa có thành viên khác chọn chủ đề này.</div>';
+      if (!g.members.length) h += '<div class="g-empty">Chưa có thành viên khác ' + (g.group ? 'trong nhóm này ' : '') + 'chọn chủ đề này.</div>';
       g.members.forEach(function(m){
         h += '<div class="g-mem"><b>' + esc(m.name) + '</b>'
           + (m.phone ? '📞 <a href="tel:' + esc(m.phone) + '">' + esc(m.phone) + '</a><br>' : '')

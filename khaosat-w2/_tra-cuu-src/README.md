@@ -12,3 +12,4 @@ Triển khai: Execute as = Me, Who has access = Anyone. Sửa dữ liệu trực
 Dự án cần được cấp quyền gửi email (`script.send_mail`). Nếu thiếu quyền này, trang báo "Hệ thống chưa gửi được email" và lỗi được ghi trong mục Thực thi của Apps Script.
 
 Thư mục bắt đầu bằng dấu gạch dưới nên GitHub Pages không đăng các file này thành trang web.
+- Từ bản 6, nhóm = nhóm lớn kèm chủ đề (cột G `NhomChuDe` trong tab DuLieu, mỗi mục dạng `Nhóm X · ... » Chủ đề`, cách nhau bằng dấu `;`). Thành viên chỉ thấy người cùng nhóm lớn và cùng chủ đề. Nếu cột G trống, trang dùng cột F (chỉ theo chủ đề) như trước.
