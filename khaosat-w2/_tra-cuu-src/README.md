@@ -7,4 +7,6 @@
 
 Triển khai: Execute as = Me, Who has access = Anyone. Sửa dữ liệu trực tiếp trong tab `DuLieu` của Sheet, không cần triển khai lại.
 
+Dự án cần được cấp quyền gửi email (`script.send_mail`). Nếu thiếu quyền này, trang báo "Hệ thống chưa gửi được email" và lỗi được ghi trong mục Thực thi của Apps Script.
+
 Thư mục bắt đầu bằng dấu gạch dưới nên GitHub Pages không đăng các file này thành trang web.

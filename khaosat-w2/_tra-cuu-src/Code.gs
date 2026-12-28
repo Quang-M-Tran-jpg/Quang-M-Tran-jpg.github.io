@@ -1,4 +1,4 @@
-// Tra cứu nhóm NCKH – Workshop 2 (v2: đăng nhập bằng mã gửi qua email)
+// Tra cứu nhóm NCKH – Workshop 2 (v3: đăng nhập bằng mã gửi qua email; ghi lỗi khi gửi mail thất bại)
 // Triển khai: Execute as = Me; Who has access = Anyone
 const SHEET_NAME = 'DuLieu';
 const CODE_TTL = 600;          // mã có hiệu lực 10 phút
@@ -37,13 +37,19 @@ function requestCode(emailRaw) {
   if (!me) return generic;
   const code = String(Math.floor(100000 + Math.random() * 900000));
   cache.put('code_' + email, JSON.stringify({ code: code, tries: 0 }), CODE_TTL);
-  MailApp.sendEmail({
-    to: email,
-    subject: 'Mã xác nhận tra cứu nhóm nghiên cứu – Workshop 2: ' + code,
-    htmlBody: 'Chào ' + me.name + ',<br><br>Mã xác nhận để xem nhóm nghiên cứu của bạn là: <b style="font-size:20px">' + code +
-      '</b><br>Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu, vui lòng bỏ qua email này.<br><br>Ban Tổ chức Workshop Nâng cao năng lực công bố quốc tế – Khoa Y',
-    name: 'BTC Workshop – Khoa Y'
-  });
+  try {
+    MailApp.sendEmail({
+      to: email,
+      subject: 'Mã xác nhận tra cứu nhóm nghiên cứu – Workshop 2: ' + code,
+      htmlBody: 'Chào ' + me.name + ',<br><br>Mã xác nhận để xem nhóm nghiên cứu của bạn là: <b style="font-size:20px">' + code +
+        '</b><br>Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu, vui lòng bỏ qua email này.<br><br>Ban Tổ chức Workshop Nâng cao năng lực công bố quốc tế – Khoa Y',
+      name: 'BTC Workshop – Khoa Y'
+    });
+  } catch (e) {
+    console.error('requestCode: gui email that bai: ' + e);
+    cache.remove('code_' + email);
+    return { ok: false, msg: 'Hệ thống chưa gửi được email lúc này. Vui lòng thử lại sau ít phút hoặc liên hệ Ban Tổ chức.' };
+  }
   return generic;
 }
 
