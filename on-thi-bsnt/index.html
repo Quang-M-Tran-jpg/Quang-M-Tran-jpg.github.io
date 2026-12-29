@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b6b">
+<meta name="robots" content="noindex, nofollow">
+<title>Ôn thi BSNT – bản chạy thử</title>
+<meta name="claude:search" content="Ứng dụng ôn thi trắc nghiệm trên điện thoại: ôn theo môn và chủ đề, thi thử tính giờ, ôn lại câu sai, câu đánh dấu, thẻ ôn nội dung và thống kê tiến độ. Giao diện xanh lục lam, chữ tiếng Việt, giống một ứng dụng luyện đề.">
+<style>
+:root{--bg:#f4f7f7;--card:#fff;--ink:#17312f;--muted:#5d7472;--line:#d9e4e3;--pri:#0f6b6b;--pri2:#e3f2f1;--ok:#1d7a3e;--okbg:#e5f5ea;--bad:#b3261e;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fff4d6;--r:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1716;--card:#182322;--ink:#e6efee;--muted:#9db1af;--line:#2a3a38;--pri:#4fb3ad;--pri2:#1d3331;--ok:#6fcf8f;--okbg:#17301f;--bad:#f28b82;--badbg:#3a1d1b;--warn:#f2c46b;--warnbg:#3a2f14}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Be Vietnam Pro",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:6px 10px;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:var(--r);padding:10px 12px;font-size:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;color:var(--ink);font-size:15px;cursor:pointer}
+.tile b{display:block;font-size:16px;margin-bottom:2px}
+.tile:active{background:var(--pri2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--pri2);border-radius:12px;padding:8px 4px}
+.stats b{display:block;font-size:20px;color:var(--pri)}
+label.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+label.row:last-child{border-bottom:0}
+label.row span{flex:1}
+select,input[type=number]{font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:600;background:var(--pri);color:#fff;margin-top:10px;cursor:pointer}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn:disabled{opacity:.5}
+.btnrow{display:flex;gap:10px}.btnrow .btn{flex:1}
+.qmeta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--pri2);color:var(--pri)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.stem{font-size:17px;margin:4px 0 12px;white-space:pre-wrap}
+.opt{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:16px;cursor:pointer}
+.opt .k{font-weight:700;min-width:20px}
+.opt.sel{border-color:var(--pri);background:var(--pri2)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.expl{border-left:4px solid var(--pri);background:var(--pri2);padding:10px 12px;border-radius:0 12px 12px 0;margin-top:8px;font-size:15px;white-space:pre-wrap}
+.src{font-size:13px;color:var(--muted);margin-top:6px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:var(--pri)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.markbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 10px;font-size:13px}
+.markbtn.on{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+.navdots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.navdots button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px}
+.navdots button.done{background:var(--pri2);border-color:var(--pri)}
+.navdots button.cur{outline:2px solid var(--pri)}
+.navdots button.ok{background:var(--okbg);border-color:var(--ok)}
+.navdots button.bad{background:var(--badbg);border-color:var(--bad)}
+.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;font-size:17px}
+.flash .back{white-space:pre-wrap;text-align:left}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+.hide{display:none}
+:root[data-theme=dark]{--bg:#0f1716;--card:#182322;--ink:#e6efee;--muted:#9db1af;--line:#2a3a38;--pri:#4fb3ad;--pri2:#1d3331;--ok:#6fcf8f;--okbg:#17301f;--bad:#f28b82;--badbg:#3a1d1b;--warn:#f2c46b;--warnbg:#3a2f14}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw;z-index:20;display:none}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+#modal .card{max-width:420px;width:100%}
+@media (prefers-reduced-motion:no-preference){.opt,.tile{transition:background .15s}}
+</style>
+</head>
+<body>
+<header><button id="backBtn" class="hide" onclick="go('home')">‹ Về</button><h1 id="title">Ôn thi BSNT</h1><span id="hdrRight"></span></header>
+<main id="app"></main>
+<div id="toast"></div>
+<div id="modal"><div class="card"><p id="mText"></p><div class="btnrow"><button class="btn sec" id="mNo">Hủy</button><button class="btn" id="mYes">Đồng ý</button></div></div></div>
+
+<script>
+/* =========================================================
+   NGÂN HÀNG CÂU HỎI
+   trang_thai: "mau" = câu mẫu để xem giao diện, CHƯA được duyệt
+               "cho_duyet" = Claude soạn, chờ anh Quang duyệt
+               "da_duyet" = đã duyệt
+   Thay mảng này bằng bộ câu hỏi thật, hoặc nhập CSV trong mục "Dữ liệu".
+   ========================================================= */
+const SAMPLE_BANK = [
+ {id:"M01",mon:"Ngoại",chude:"Viêm ruột thừa",
+  cau:"Thang điểm Alvarado (MANTRELS) có tổng điểm tối đa là bao nhiêu và những tiêu chí nào được tính 2 điểm?",
+  lc:["8 điểm; sốt và bạch cầu tăng","9 điểm; ấn đau hố chậu phải và phản ứng dội","10 điểm; ấn đau hố chậu phải và bạch cầu tăng","10 điểm; đau di chuyển và chuyển trái","12 điểm; ấn đau hố chậu phải và sốt"],
+  da:2,giai:"Alvarado gồm 8 tiêu chí, tổng 10 điểm. Ấn đau hố chậu phải (2 điểm) và bạch cầu tăng (2 điểm); các tiêu chí còn lại 1 điểm: đau di chuyển, chán ăn, buồn nôn/nôn, phản ứng dội, sốt, chuyển trái.",
+  nguon:"Alvarado A. Ann Emerg Med. 1986 (bài gốc thang điểm Alvarado)",trang_thai:"mau"},
+ {id:"M02",mon:"Ngoại",chude:"Đường mật",
+  cau:"Ngũ chứng Reynolds gồm tam chứng Charcot cộng thêm hai dấu hiệu nào?",
+  lc:["Tụt huyết áp và rối loạn tri giác","Gan to và túi mật to","Ngứa và phân bạc màu","Tràn dịch màng phổi và thiểu niệu","Xuất huyết tiêu hóa và sốc"],
+  da:0,giai:"Tam chứng Charcot: sốt (và/hoặc lạnh run), đau hạ sườn phải, vàng da. Ngũ chứng Reynolds thêm tụt huyết áp và rối loạn tri giác, gợi ý viêm đường mật nặng.",
+  nguon:"Tokyo Guidelines 2018 (TG18), viêm đường mật cấp",trang_thai:"mau"},
+ {id:"M03",mon:"Ngoại",chude:"Chấn thương",
+  cau:"Thang điểm hôn mê Glasgow (GCS) có giá trị thấp nhất và cao nhất là?",
+  lc:["0 và 15","1 và 15","3 và 15","3 và 12","0 và 10"],
+  da:2,giai:"GCS gồm mắt (1–4), lời nói (1–5), vận động (1–6). Tổng thấp nhất 3, cao nhất 15.",
+  nguon:"Teasdale G, Jennett B. Lancet. 1974",trang_thai:"mau"},
+ {id:"M04",mon:"Nội",chude:"Hô hấp",
+  cau:"Tiêu chí nào KHÔNG thuộc thang điểm CURB-65 trong viêm phổi cộng đồng?",
+  lc:["Lú lẫn","Urê máu > 7 mmol/L","Nhịp thở ≥ 30 lần/phút","SpO2 < 90%","Tuổi ≥ 65"],
+  da:3,giai:"CURB-65: Confusion (lú lẫn), Urea > 7 mmol/L, Respiratory rate ≥ 30/phút, Blood pressure (HA tâm thu < 90 hoặc tâm trương ≤ 60 mmHg), tuổi ≥ 65. SpO2 không thuộc thang điểm.",
+  nguon:"Lim WS và cs. Thorax. 2003 (bài gốc CURB-65)",trang_thai:"mau"},
+ {id:"M05",mon:"Nội",chude:"Gan mật",
+  cau:"Trong đánh giá MASLD, ngưỡng FIB-4 nào thường được dùng để xếp nguy cơ xơ hóa tiến triển thấp?",
+  lc:["< 0,5","< 1,3","< 2,67","< 3,25","< 5,0"],
+  da:1,giai:"FIB-4 < 1,3 thường xếp nguy cơ thấp; > 2,67 nguy cơ cao; vùng giữa cần thêm đánh giá (ví dụ đo độ đàn hồi gan).",
+  nguon:"EASL–EASD–EASO 2024 và AASLD 2023, hướng dẫn MASLD",trang_thai:"mau"},
+ {id:"M06",mon:"Sản",chude:"Chuyển dạ",
+  cau:"Chỉ số Bishop gồm các thành phần nào?",
+  lc:["Độ mở, độ xóa, độ lọt, mật độ, tư thế cổ tử cung","Độ mở, cơn co, tim thai, độ lọt, ối","Độ xóa, ngôi, kiểu thế, cơn co, ối","Độ mở, độ xóa, cơn co, tim thai, tuổi thai","Độ lọt, ngôi, ối, mật độ, tuổi thai"],
+  da:0,giai:"Bishop đánh giá cổ tử cung trước khởi phát chuyển dạ: độ mở, độ xóa, độ lọt của ngôi, mật độ và tư thế cổ tử cung.",
+  nguon:"Bishop EH. Obstet Gynecol. 1964",trang_thai:"mau"},
+ {id:"M07",mon:"Nhi",chude:"Sơ sinh",
+  cau:"Chỉ số Apgar đánh giá những yếu tố nào?",
+  lc:["Màu da, nhịp tim, phản xạ, trương lực cơ, nhịp thở","Cân nặng, nhịp tim, nhịp thở, thân nhiệt, màu da","Nhịp tim, SpO2, phản xạ, thân nhiệt, tiếng khóc","Màu da, cân nặng, chiều dài, vòng đầu, nhịp thở","Nhịp thở, thân nhiệt, đường huyết, trương lực cơ, màu da"],
+  da:0,giai:"Apgar gồm 5 yếu tố, mỗi yếu tố 0–2 điểm, tổng 10: màu da, nhịp tim, phản xạ (đáp ứng kích thích), trương lực cơ, nhịp thở.",
+  nguon:"Apgar V. Curr Res Anesth Analg. 1953",trang_thai:"mau"}
+];
+
+/* Thẻ ôn nội dung (mặt trước / mặt sau) */
+const SAMPLE_CARDS = [
+ {id:"T01",mon:"Ngoại",chude:"Viêm ruột thừa",truoc:"Alvarado: 8 tiêu chí, tổng 10 điểm",sau:"2 điểm: ấn đau hố chậu phải, bạch cầu tăng.\n1 điểm: đau di chuyển, chán ăn, buồn nôn/nôn, phản ứng dội, sốt, chuyển trái.",nguon:"Alvarado A. Ann Emerg Med. 1986",trang_thai:"mau"},
+ {id:"T02",mon:"Ngoại",chude:"Đường mật",truoc:"Tam chứng Charcot và ngũ chứng Reynolds",sau:"Charcot: sốt, đau hạ sườn phải, vàng da.\nReynolds: Charcot + tụt huyết áp + rối loạn tri giác.",nguon:"Tokyo Guidelines 2018",trang_thai:"mau"},
+ {id:"T03",mon:"Nhi",chude:"Sơ sinh",truoc:"Apgar: 5 yếu tố",sau:"Màu da, nhịp tim, phản xạ, trương lực cơ, nhịp thở. Mỗi yếu tố 0–2, tổng 10.",nguon:"Apgar V. 1953",trang_thai:"mau"}
+];
+
+/* ================= KẾT NỐI MÁY CHỦ =================
+   API_URL: link /exec của Apps Script (Sheet riêng). Để trống = chế độ xem thử với câu mẫu. */
+const API_URL = "https://script.google.com/macros/s/AKfycbxhe65YxJf216wznQH7AEVJcAsupVduWtnmabNBUq1cVHfgZBTwJbfcmrr2ClW2duYS/exec";
+const DKEY = "onthi_bsnt_data";
+let BANK = SAMPLE_BANK, CARDS = SAMPLE_CARDS, USER = null;
+if (API_URL) { try { const d = JSON.parse(localStorage.getItem(DKEY) || "null"); if (d && d.code) { BANK = d.q; CARDS = d.c; USER = d } } catch (e) {} }
+async function api(code) {
+  const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", code }) });
+  return r.json();
+}
+async function doLogin(code, silent) {
+  code = String(code || "").trim().toUpperCase();
+  if (!code) { toast("Anh/chị nhập mã truy cập trước."); return }
+  const b = document.querySelector("#loginBtn"); if (b) { b.disabled = true; b.textContent = "Đang kiểm tra..." }
+  try {
+    const d = await api(code);
+    if (!d.ok) { toast(d.msg || "Mã không đúng."); if (silent) logout(); return }
+    USER = { code, ten: d.ten, q: d.questions, c: d.cards, cfg: d.cfg || {}, t: d.t }; BANK = USER.q; CARDS = USER.c;
+    try { localStorage.setItem(DKEY, JSON.stringify(USER)) } catch (e) {}
+    go("home"); toast(`Đã tải ${BANK.length} câu hỏi, ${CARDS.length} thẻ.`);
+  } catch (e) { toast("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.") }
+  finally { if (b) { b.disabled = false; b.textContent = "Vào ôn tập" } }
+}
+function logout() { try { localStorage.removeItem(DKEY) } catch (e) {} USER = null; BANK = SAMPLE_BANK; CARDS = SAMPLE_CARDS; go("login") }
+
+/* ================= LƯU TIẾN ĐỘ ================= */
+const KEY="onthi_bsnt_v1";
+let S=load();
+function load(){try{return Object.assign({ans:{},mark:[],exams:[],custom:[]},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return{ans:{},mark:[],exams:[],custom:[]}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function allQ(){return BANK.concat(S.custom||[])}
+function record(q,choice){const a=S.ans[q.id]||{n:0,ok:0,wrong:false};a.n++;const ok=choice===q.da;if(ok)a.ok++;a.wrong=!ok;a.last=Date.now();S.ans[q.id]=a;save();return ok}
+function isMarked(id){return S.mark.includes(id)}
+function toggleMark(id){S.mark=isMarked(id)?S.mark.filter(x=>x!==id):S.mark.concat(id);save()}
+
+/* ================= TIỆN ÍCH ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const L="ABCDEFGH";
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function uniq(a){return[...new Set(a)]}
+function statusTag(t){return t==="chua_co_dap_an"?'<span class="tag warn">Chưa có đáp án</span>':t==="da_duyet"?'<span class="tag">Đã duyệt</span>':t==="cho_duyet"?'<span class="tag warn">Chờ duyệt</span>':'<span class="tag warn">Câu mẫu · chưa duyệt</span>'}
+let timerId=null;
+function setHeader(t,back,right=""){$("#title").textContent=t;$("#backBtn").classList.toggle("hide",!back);$("#hdrRight").innerHTML=right}
+function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3000)}
+function ask(m,yes){$("#mText").textContent=m;$("#modal").style.display="flex";$("#mNo").onclick=()=>$("#modal").style.display="none";$("#mYes").onclick=()=>{$("#modal").style.display="none";yes()}}
+function go(v,arg){clearInterval(timerId);window.scrollTo(0,0);V[v](arg)}
+
+/* ================= MÀN HÌNH ================= */
+const V={};
+V.login=()=>{
+ setHeader("Ôn thi BSNT",false);
+ $("#app").innerHTML=`<div class="card" style="margin-top:24px"><h2>Đăng nhập</h2>
+ <p class="muted">Nhập mã truy cập được cấp để tải câu hỏi.</p>
+ <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã truy cập" style="width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);letter-spacing:2px">
+ <button class="btn" id="loginBtn" onclick="doLogin($('#code').value)">Vào ôn tập</button></div>`;
+ $("#code").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin(e.target.value)});
+};
+V.home=()=>{
+ setHeader("Ôn thi BSNT",false);
+ const qs=allQ(),done=qs.filter(q=>S.ans[q.id]).length,okN=qs.filter(q=>S.ans[q.id]&&!S.ans[q.id].wrong).length,wrong=qs.filter(q=>S.ans[q.id]&&S.ans[q.id].wrong).length;
+ const pct=done?Math.round(okN/done*100):0;
+ $("#app").innerHTML=`
+ ${USER?`<div class="card"><b>Xin chào ${esc(USER.ten||"")}</b><div class="muted">${BANK.length} câu hỏi, ${CARDS.length} thẻ · tải lúc ${new Date(USER.t).toLocaleString("vi-VN")}</div>
+  <div class="btnrow"><button class="btn sec" onclick="doLogin(USER.code,true)">Cập nhật câu hỏi</button><button class="btn sec" onclick="ask('Đăng xuất khỏi máy này? Tiến độ vẫn giữ.',logout)">Đăng xuất</button></div></div>`:
+  `<div class="banner">Bản chạy thử. Các câu hiện có là <b>câu mẫu</b> để xem giao diện, chưa được duyệt, chưa dùng để học.</div>`}
+ ${planCard()}
+ <div class="card"><div class="stats">
+  <div><b>${done}/${qs.length}</b>Đã làm</div><div><b>${pct}%</b>Đúng</div><div><b>${wrong}</b>Câu sai</div></div></div>
+ <div class="grid">
+  <button class="tile" onclick="go('setup','practice')"><b>Ôn theo chủ đề</b><span class="muted">Xem đáp án ngay</span></button>
+  <button class="tile" onclick="go('setup','exam')"><b>Thi thử</b><span class="muted">Tính giờ, chấm cuối</span></button>
+  <button class="tile" onclick="startList('wrong')"><b>Ôn câu sai</b><span class="muted">${wrong} câu</span></button>
+  <button class="tile" onclick="startList('mark')"><b>Câu đánh dấu</b><span class="muted">${S.mark.length} câu</span></button>
+  <button class="tile" onclick="F.list=CARDS;F.i=0;F.flip=false;go('flash')"><b>Thẻ ôn nội dung</b><span class="muted">${CARDS.length} thẻ</span></button>
+  <button class="tile" onclick="go('stats')"><b>Thống kê</b><span class="muted">Theo môn, lịch sử thi</span></button>
+  <button class="tile" onclick="go('plan')"><b>Lịch ôn tập</b><span class="muted">${examDate()?"Xem lịch theo ngày":"Nhập ngày thi để xếp lịch"}</span></button>
+ </div>
+ <button class="btn sec" onclick="go('data')">Dữ liệu: nhập câu hỏi, sao lưu</button>`;
+};
+
+let setupMode="practice";
+V.setup=(mode)=>{
+ setupMode=mode;
+ setHeader(mode==="exam"?"Thi thử":"Ôn theo chủ đề",true);
+ const qs=allQ(),mons=uniq(qs.map(q=>q.mon));
+ $("#app").innerHTML=`<div class="card">
+  <label class="row"><span>Môn</span><select id="sMon" onchange="fillTopics()"><option value="">Tất cả</option>${mons.map(m=>`<option>${esc(m)}</option>`).join("")}</select></label>
+  <label class="row"><span>Chủ đề</span><select id="sTop"></select></label>
+  <label class="row"><span>Số câu</span><input type="number" id="sN" min="1" value="${mode==="exam"?Math.min(40,qs.length):10}" style="width:90px"></label>
+  ${mode==="exam"?`<label class="row"><span>Thời gian (phút)</span><input type="number" id="sT" min="1" value="${Math.max(1,Math.round(Math.min(40,qs.length)*1.2))}" style="width:90px"></label>`:""}
+  <label class="row"><span>Chỉ câu chưa làm</span><input type="checkbox" id="sNew"></label>
+  <p class="muted" id="sCount"></p>
+  <button class="btn" onclick="startSetup()">Bắt đầu</button></div>`;
+ fillTopics();
+};
+function pool(){const m=$("#sMon").value,t=$("#sTop").value,nw=$("#sNew").checked;return allQ().filter(q=>(!m||q.mon===m)&&(!t||q.chude===t)&&(!nw||!S.ans[q.id]))}
+function fillTopics(){const m=$("#sMon").value;const tops=uniq(allQ().filter(q=>!m||q.mon===m).map(q=>q.chude));$("#sTop").innerHTML=`<option value="">Tất cả</option>`+tops.map(t=>`<option>${esc(t)}</option>`).join("");["sTop","sNew"].forEach(i=>$("#"+i).onchange=()=>$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`);$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`}
+function startSetup(){const p=shuffle(pool().filter(q=>setupMode!=="exam"||hasAns(q)));if(!p.length){toast("Không có câu nào phù hợp.");return}const n=Math.max(1,Math.min(+$("#sN").value||10,p.length));const qs=p.slice(0,n);if(setupMode==="exam")startQuiz(qs,"exam",(+$("#sT").value||n)*60);else startQuiz(qs,"practice")}
+function hasAns(q){return q.da!==null&&q.da!==undefined&&q.da>=0}
+function startList(kind){const qs=allQ().filter(q=>kind==="wrong"?(S.ans[q.id]&&S.ans[q.id].wrong):isMarked(q.id));if(!qs.length){toast(kind==="wrong"?"Chưa có câu sai nào.":"Chưa đánh dấu câu nào.");return}startQuiz(shuffle(qs),"practice")}
+
+/* ---------- Làm bài ---------- */
+let Q=null;
+function startQuiz(qs,mode,secs){Q={qs,mode,i:0,pick:{},shown:{},end:mode==="exam"?Date.now()+secs*1000:0,secs,start:Date.now()};V.quiz()}
+V.quiz=()=>{
+ const q=Q.qs[Q.i],exam=Q.mode==="exam",pk=Q.pick[q.id],shown=!exam&&Q.shown[q.id];
+ setHeader(exam?"Thi thử":"Ôn tập",true,exam?`<span class="timer" id="tm"></span>`:"");
+ const opts=q.lc.map((t,k)=>{let c="opt";if(shown){if(!hasAns(q)){if(k===pk)c+=" sel"}else if(k===q.da)c+=" ok";else if(k===pk)c+=" bad"}else if(k===pk)c+=" sel";return`<button class="${c}" onclick="pick(${k})" ${shown?"disabled":""}><span class="k">${L[k]}.</span><span>${esc(t)}</span></button>`}).join("");
+ $("#app").innerHTML=`
+ <div class="bar"><i style="width:${(Q.i+1)/Q.qs.length*100}%"></i></div>
+ <div class="card">
+  <div class="qmeta"><span>Câu ${Q.i+1}/${Q.qs.length} · ${esc(q.mon)} · ${esc(q.chude)}</span>
+   <button class="markbtn ${isMarked(q.id)?"on":""}" onclick="toggleMark('${q.id}');V.quiz()">${isMarked(q.id)?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div>
+  <div>${statusTag(q.trang_thai)}</div>
+  <div class="stem">${esc(q.cau)}</div>${opts}
+  ${shown?`<div class="expl">${hasAns(q)?`<b>${pk===q.da?"Đúng.":"Chưa đúng."} Đáp án ${q.trang_thai==="cho_duyet"?"đề xuất (chờ duyệt)":""} ${L[q.da]}.</b>`:`<b>Câu này chưa có đáp án trong nguồn, nên không chấm.</b>`}\n${esc(q.giai)}</div><div class="src">Nguồn: ${esc(q.nguon||"chưa ghi")}</div>`:""}
+ </div>
+ <div class="btnrow">
+  <button class="btn sec" onclick="mv(-1)" ${Q.i===0?"disabled":""}>‹ Trước</button>
+  ${!exam&&!shown?`<button class="btn" onclick="check()" ${pk===undefined?"disabled":""}>Kiểm tra</button>`:
+   Q.i<Q.qs.length-1?`<button class="btn" onclick="mv(1)">Tiếp ›</button>`:`<button class="btn" onclick="${exam?"submitExam()":"finishPractice()"}">${exam?"Nộp bài":"Xong"}</button>`}
+ </div>
+ ${exam?`<div class="card" style="margin-top:12px"><div class="muted">Chuyển nhanh</div><div class="navdots">${Q.qs.map((x,j)=>`<button class="${Q.pick[x.id]!==undefined?"done":""} ${j===Q.i?"cur":""}" onclick="Q.i=${j};V.quiz()">${j+1}</button>`).join("")}</div>
+   <button class="btn sec" onclick="submitExam()">Nộp bài sớm</button></div>`:""}`;
+ if(exam){tick();clearInterval(timerId);timerId=setInterval(tick,1000)}
+};
+function tick(){const left=Math.max(0,Math.round((Q.end-Date.now())/1000));const el=$("#tm");if(el)el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;if(left<=0){clearInterval(timerId);toast("Hết giờ, bài được nộp tự động.");submitExam(true)}}
+function pick(k){const q=Q.qs[Q.i];Q.pick[q.id]=k;V.quiz()}
+function check(){const q=Q.qs[Q.i];if(hasAns(q))record(q,Q.pick[q.id]);Q.shown[q.id]=true;V.quiz()}
+function mv(d){Q.i=Math.max(0,Math.min(Q.qs.length-1,Q.i+d));V.quiz()}
+function finishPractice(){const n=Object.keys(Q.shown).length,ok=Q.qs.filter(q=>Q.shown[q.id]&&Q.pick[q.id]===q.da).length;go("home");toast(`Đã kiểm tra ${n} câu, đúng ${ok}.`)}
+function submitExam(auto){
+ const left=Q.qs.length-Object.keys(Q.pick).length;
+ if(!auto&&left>0){ask(`Còn ${left} câu chưa chọn. Nộp bài?`,()=>doSubmit());return}
+ doSubmit();
+}
+function doSubmit(){
+ clearInterval(timerId);
+ let ok=0;Q.qs.forEach(q=>{if(Q.pick[q.id]!==undefined){if(record(q,Q.pick[q.id]))ok++}else{const a=S.ans[q.id]||{n:0,ok:0};a.n++;a.wrong=true;a.last=Date.now();S.ans[q.id]=a}});
+ const used=Math.round((Date.now()-Q.start)/1000);
+ S.exams.unshift({d:Date.now(),n:Q.qs.length,ok,used});S.exams=S.exams.slice(0,50);save();
+ Q.done=true;V.result({ok,used});
+}
+V.result=({ok,used})=>{
+ setHeader("Kết quả thi thử",true);
+ const n=Q.qs.length,diem=(ok/n*10).toFixed(1);
+ $("#app").innerHTML=`<div class="card" style="text-align:center"><h2>${ok}/${n} câu đúng</h2><div style="font-size:32px;font-weight:700;color:var(--pri)">${diem} điểm</div><div class="muted">Thời gian làm: ${Math.floor(used/60)} phút ${used%60} giây</div></div>
+ <div class="card"><h3>Xem lại từng câu</h3><div class="navdots">${Q.qs.map((q,j)=>`<button class="${Q.pick[q.id]===q.da?"ok":"bad"}" onclick="review(${j})">${j+1}</button>`).join("")}</div></div>
+ <button class="btn" onclick="go('home')">Về trang chính</button>`;
+};
+function review(j){Q.mode="practice";Q.i=j;Q.qs.forEach(q=>Q.shown[q.id]=true);V.quiz()}
+
+/* ---------- Thẻ ôn nội dung ---------- */
+let F={i:0,flip:false,list:[]};
+V.flash=()=>{
+ setHeader("Thẻ ôn nội dung",true);
+ if(!F.list.length){$("#app").innerHTML=`<div class="card"><p class="muted">Chưa có thẻ ôn nào.</p></div>`;return}
+ const c=F.list[F.i];
+ $("#app").innerHTML=`<div class="qmeta"><span>Thẻ ${F.i+1}/${F.list.length} · ${esc(c.mon)} · ${esc(c.chude)}</span>${statusTag(c.trang_thai)}</div>
+ <div class="card flash" onclick="F.flip=!F.flip;V.flash()">${F.flip?`<div class="back">${esc(c.sau)}</div><div class="src">Nguồn: ${esc(c.nguon)}</div>`:`<b>${esc(c.truoc)}</b><div class="muted" style="margin-top:8px">Chạm để lật thẻ</div>`}</div>
+ <div class="btnrow"><button class="btn sec" onclick="F.i=(F.i-1+F.list.length)%F.list.length;F.flip=false;V.flash()">‹ Trước</button><button class="btn" onclick="F.i=(F.i+1)%F.list.length;F.flip=false;V.flash()">Tiếp ›</button></div>
+ <button class="btn sec" onclick="F.list=shuffle(CARDS);F.i=0;F.flip=false;V.flash()">Xáo thẻ</button>`;
+};
+
+/* ---------- Lịch ôn tập ---------- */
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function pd(s){const [y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)}
+function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function dDiff(a,b){return Math.round((pd(ymd(b))-pd(ymd(a)))/864e5)}
+function fmt(d){return d.toLocaleDateString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit"})}
+function topics(){const m=new Map();allQ().forEach(q=>{const k=q.mon+"|"+q.chude;m.set(k,(m.get(k)||0)+1)});CARDS.forEach(c=>{const k=c.mon+"|"+c.chude;m.set(k,(m.get(k)||0)+0.5)});return[...m].map(([k,n])=>{const[mon,chude]=k.split("|");return{mon,chude,n}})}
+function examDate(){return (S.plan&&S.plan.exam)||(USER&&USER.cfg&&/^\d{4}-\d{2}-\d{2}$/.test(USER.cfg.ngay_thi||"")?USER.cfg.ngay_thi:"")}
+function buildPlan(){
+ const P=Object.assign({},S.plan||{},{exam:examDate()});if(!P.exam)return null;
+ const start=pd(P.start||ymd(new Date())),exam=pd(P.exam),rv=Math.max(0,+P.review||0);
+ const total=dDiff(start,exam);if(total<=0)return{err:"Ngày thi phải sau ngày bắt đầu."};
+ const days=total-rv;if(days<=0)return{err:"Số ngày ôn tổng hợp nhiều hơn số ngày còn lại."};
+ const tp=topics();const T=tp.reduce((s,x)=>s+x.n,0);if(!T)return{err:"Chưa có chủ đề nào để xếp."};
+ let cb=0;const rows=tp.map(x=>{const s=Math.floor(cb*days/T);cb+=x.n;const e=Math.max(s,Math.ceil(cb*days/T)-1);return{...x,from:addD(start,s),to:addD(start,e)}});
+ if(rv)rows.push({mon:"Tổng hợp",chude:"Ôn tổng hợp và thi thử",n:0,from:addD(start,days),to:addD(exam,-1),review:true});
+ return{rows,start,exam,days,rv};
+}
+function todayRows(pl){const t=pd(ymd(new Date()));return pl.rows.filter(r=>r.from<=t&&t<=r.to)}
+function planCard(){
+ const ex=examDate();if(!ex)return"";
+ const left=dDiff(new Date(),pd(ex));const pl=buildPlan();
+ const td=pl&&!pl.err?todayRows(pl):[];
+ return`<div class="card" style="text-align:center"><div class="muted">${left>0?"Còn":left===0?"Hôm nay là":"Đã qua"}</div>
+  <div style="font-size:40px;font-weight:800;color:var(--pri);line-height:1.1">${left>0?left+" ngày":left===0?"ngày thi":Math.abs(left)+" ngày"}</div>
+  <div class="muted">đến ${esc((USER&&USER.cfg&&USER.cfg.ten_ky_thi)||"ngày thi")} (${pd(ex).toLocaleDateString("vi-VN")})</div>
+  ${td.length?`<div style="margin-top:8px;text-align:left"><b>Hôm nay ôn:</b> ${td.map(r=>esc(r.mon+" · "+r.chude)).join("; ")}</div>`:""}</div>`;
+}
+function savePlan(){const e=$("#pExam").value;if(!e){toast("Anh/chị chọn ngày thi trước.");return}S.plan={exam:e,start:$("#pStart").value||ymd(new Date()),review:+$("#pRv").value||0};save();V.plan();toast("Đã xếp lịch.")}
+function studyTopic(mon,chude){setupMode="practice";const qs=shuffle(allQ().filter(q=>q.mon===mon&&q.chude===chude));if(qs.length)startQuiz(qs,"practice");else{F.list=CARDS.filter(c=>c.mon===mon&&c.chude===chude);F.i=0;F.flip=false;if(F.list.length)go("flash");else toast("Chủ đề này chưa có câu hỏi.")}}
+V.plan=()=>{
+ setHeader("Lịch ôn tập",true);
+ const P=Object.assign({},S.plan||{});if(!P.exam)P.exam=examDate();const pl=buildPlan();const t=pd(ymd(new Date()));
+ $("#app").innerHTML=`${planCard()}<div class="card"><h3>Thiết lập</h3>
+  <label class="row"><span>Ngày thi</span><input type="date" id="pExam" value="${esc(P.exam||"")}"></label>
+  <label class="row"><span>Bắt đầu ôn từ</span><input type="date" id="pStart" value="${esc(P.start||ymd(new Date()))}"></label>
+  <label class="row"><span>Số ngày cuối để ôn tổng hợp, thi thử</span><input type="number" id="pRv" min="0" value="${P.rv??P.review??7}" style="width:80px"></label>
+  <p class="muted">Lịch chia các chủ đề theo số câu hỏi của từng chủ đề. Khi bộ câu hỏi cập nhật, lịch tự chia lại.</p>
+  <button class="btn" onclick="savePlan()">Xếp lịch</button></div>
+  ${pl&&pl.err?`<div class="banner">${esc(pl.err)}</div>`:""}
+  ${pl&&!pl.err?`<div class="card"><h3>Lịch theo chủ đề (${pl.days} ngày ôn${pl.rv?` + ${pl.rv} ngày tổng hợp`:""})</h3>
+   <table>${pl.rows.map(r=>{const now=r.from<=t&&t<=r.to,past=r.to<t;return`<tr style="${now?"background:var(--pri2);font-weight:600":past?"opacity:.55":""}"><td style="white-space:nowrap">${fmt(r.from)}${+r.to!==+r.from?" – "+fmt(r.to):""}</td><td>${esc(r.mon)} · ${esc(r.chude)}</td><td>${r.review?`<button class="markbtn" onclick="go('setup','exam')">Thi thử</button>`:`<button class="markbtn" onclick="studyTopic('${esc(r.mon).replace(/'/g,"\\'")}','${esc(r.chude).replace(/'/g,"\\'")}')">Ôn</button>`}</td></tr>`}).join("")}</table></div>`:""}`;
+};
+
+/* ---------- Thống kê ---------- */
+V.stats=()=>{
+ setHeader("Thống kê",true);
+ const qs=allQ(),mons=uniq(qs.map(q=>q.mon));
+ const rows=mons.map(m=>{const g=qs.filter(q=>q.mon===m),d=g.filter(q=>S.ans[q.id]),o=d.filter(q=>!S.ans[q.id].wrong);return`<tr><td>${esc(m)}</td><td>${d.length}/${g.length}</td><td>${d.length?Math.round(o.length/d.length*100)+"%":"–"}</td></tr>`}).join("");
+ $("#app").innerHTML=`<div class="card"><h3>Theo môn</h3><table><tr><th>Môn</th><th>Đã làm</th><th>Đúng (lần gần nhất)</th></tr>${rows}</table></div>
+ <div class="card"><h3>Lịch sử thi thử</h3>${S.exams.length?`<table><tr><th>Ngày</th><th>Kết quả</th><th>Điểm</th></tr>${S.exams.map(e=>`<tr><td>${new Date(e.d).toLocaleDateString("vi-VN")}</td><td>${e.ok}/${e.n}</td><td>${(e.ok/e.n*10).toFixed(1)}</td></tr>`).join("")}</table>`:`<p class="muted">Chưa có lần thi thử nào.</p>`}</div>
+ <button class="btn sec" onclick="ask('Xóa toàn bộ tiến độ (giữ câu hỏi đã nhập)?',()=>{S.ans={};S.mark=[];S.exams=[];save();go('stats')})">Xóa tiến độ</button>`;
+};
+
+/* ---------- Dữ liệu ---------- */
+const CSV_HEAD="mon,chude,cau,A,B,C,D,E,dap_an,giai_thich,nguon,trang_thai";
+V.data=()=>{
+ setHeader("Dữ liệu",true);
+ $("#app").innerHTML=`<div class="card"><h3>Nhập câu hỏi từ CSV</h3>
+ <p class="muted">Cột: <code>${CSV_HEAD}</code>. Đáp án ghi A–E, để trống nếu nguồn chưa có đáp án (câu đó vẫn ôn được nhưng không chấm, không vào thi thử). Trạng thái: da_duyet, cho_duyet hoặc để trống. Có thể xuất từ Excel hoặc Google Sheets dạng CSV (UTF-8).</p>
+ <input type="file" id="csvF" accept=".csv,text/csv"><button class="btn" onclick="importCSV()">Nhập file</button>
+ <button class="btn sec" onclick="dl('mau-cau-hoi.csv','\\ufeff'+CSV_HEAD+'\\n')">Tải file mẫu CSV</button>
+ <p class="muted">Đang có ${S.custom.length} câu nhập thêm.</p>
+ ${S.custom.length?`<button class="btn sec" onclick="ask('Xóa ${S.custom.length} câu đã nhập?',()=>{S.custom=[];save();go('data')})">Xóa câu đã nhập</button>`:""}</div>
+ <div class="card"><h3>Sao lưu tiến độ</h3><p class="muted">Tiến độ lưu trong trình duyệt của máy này. Sao lưu để chuyển sang máy khác.</p>
+ <button class="btn sec" onclick="dl('sao-luu-on-thi.json',JSON.stringify(S))">Tải file sao lưu</button>
+ <input type="file" id="bkF" accept=".json" style="margin-top:10px"><button class="btn sec" onclick="restore()">Khôi phục từ file</button></div>
+ <div class="card hide" id="dlBox"><h3>Nội dung <b></b></h3><p class="muted">Nếu trình duyệt chặn tải file, anh chép nội dung dưới đây và lưu lại.</p><textarea readonly></textarea><button class="btn sec" onclick="copyDl()">Chép nội dung</button></div>`;
+};
+function dl(name,text){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click()}catch(e){}
+ const box=$("#dlBox");if(box){box.classList.remove("hide");box.querySelector("textarea").value=text;box.querySelector("b").textContent=name}}
+function copyDl(){const v=$("#dlBox textarea").value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Đã chép."),()=>{$("#dlBox textarea").select();toast("Chọn sẵn nội dung, anh bấm Chép.")})}
+function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>y.trim()))}
+function importCSV(){const f=$("#csvF").files[0];if(!f)return toast("Chọn file CSV trước.");const rd=new FileReader();rd.onload=()=>{const rows=parseCSV(rd.result.replace(/^\ufeff/,""));const h=rows.shift().map(x=>x.trim().toLowerCase());const ix=k=>h.indexOf(k);let added=0,bad=0;rows.forEach((r,n)=>{const lc=["a","b","c","d","e"].map(k=>(r[ix(k)]||"").trim()).filter(Boolean);const dr=(r[ix("dap_an")]||"").trim().toUpperCase();let da=dr?L.indexOf(dr):null;if(!r[ix("cau")]||lc.length<2||(da!==null&&(da<0||da>=lc.length))){bad++;return}S.custom.push({id:"U"+Date.now().toString(36)+n,mon:r[ix("mon")]||"Chưa phân môn",chude:r[ix("chude")]||"Chung",cau:r[ix("cau")],lc,da,giai:r[ix("giai_thich")]||"",nguon:r[ix("nguon")]||"",trang_thai:da===null?"chua_co_dap_an":(r[ix("trang_thai")]||"cho_duyet").trim()});added++});save();go("data");toast(`Đã nhập ${added} câu${bad?`, bỏ qua ${bad} dòng thiếu thông tin`:""}.`)};rd.readAsText(f,"utf-8")}
+function restore(){const f=$("#bkF").files[0];if(!f)return toast("Chọn file sao lưu trước.");const rd=new FileReader();rd.onload=()=>{try{S=Object.assign({ans:{},mark:[],exams:[],custom:[]},JSON.parse(rd.result));save();go("home");toast("Đã khôi phục.")}catch(e){toast("File không đúng định dạng.")}};rd.readAsText(f)}
+
+go(API_URL&&!USER?"login":"home");
+</script>
+</body>
+</html>
