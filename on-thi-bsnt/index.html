@@ -68,6 +68,7 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-siz
 #modal .card{max-width:420px;width:100%}
 @media (prefers-reduced-motion:no-preference){.opt,.tile{transition:background .15s}}
 .selfbox{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+textarea.dyMc{font-family:inherit;font-size:15px;min-height:80px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -166,7 +167,10 @@ function byYear(a){return a.sort((x,y)=>yr(y)-yr(x))}
 /* Theo bài: các bài xếp theo đề mới nhất có trong bài; trong mỗi bài, câu có năm từ mới đến cũ, rồi câu không rõ năm của chính bài đó. */
 function byLesson(a){const top={};a.forEach(q=>{const k=q.mon+"|"+q.chude;top[k]=Math.max(top[k]||0,yr(q))});
  return a.sort((x,y)=>{const kx=x.mon+"|"+x.chude,ky=y.mon+"|"+y.chude;if(kx!==ky)return (top[ky]-top[kx])||kx.localeCompare(ky,"vi");return yr(y)-yr(x)})}
-function sortBank(a) { const co=byLesson(a.filter(hasAns)),chua=byLesson(a.filter(q=>!hasAns(q))); return co.concat(chua) }
+/* Duyệt đáp án: quyết định mới nhất cho từng câu lấy từ tab DuyetDapAn (USER.duyet). Không sửa đáp án nguồn (da0). */
+function dmap(){return (USER&&USER.duyet)||{}}
+function applyD(q){if(q.da0===undefined){q.da0=q.da;q.tt0=q.trang_thai}const r=dmap()[q.id];q.dy=r||null;if(r){q.da=r.da;q.trang_thai=r.qd}else{q.da=q.da0;q.trang_thai=q.tt0}}
+function sortBank(a) { a.forEach(applyD); const co=byLesson(a.filter(hasAns)),chua=byLesson(a.filter(q=>!hasAns(q))); return co.concat(chua) }
 async function loadLocal() { try { const parts = await IDB.all(); BANK = sortBank(parts.flatMap(p => p.q || [])) } catch (e) { BANK = (USER && USER.q) || [] } }
 if (API_URL) { try { const d = JSON.parse(localStorage.getItem(DKEY) || "null"); if (d && d.code) { USER = d; CARDS = d.c || []; BANK = d.q || [] } } catch (e) {} }
 async function post(body) {
@@ -181,13 +185,15 @@ async function doLogin(code, silent) {
   try {
     const d = await post({ action: "login", code });
     if (!d.ok) { toast(d.msg || "Mã không đúng."); if (silent) logout(); return }
-    USER = { code, ten: d.ten, c: d.cards || [], cfg: d.cfg || {}, t: d.t, mons: d.mons || [] }; CARDS = USER.c;
+    USER = { code, ten: d.ten, c: d.cards || [], cfg: d.cfg || {}, t: d.t, mons: d.mons || [], duyet: d.duyet || {} }; CARDS = USER.c;
+    keepPending();
     if (!d.questions && (BANK === SAMPLE_BANK || !USER.mons.length)) BANK = [];
     if (d.questions) { USER.q = d.questions; BANK = sortBank(d.questions.slice()) } /* máy chủ bản 1: câu hỏi đi kèm khi đăng nhập */
     try { localStorage.setItem(DKEY, JSON.stringify(USER)) } catch (e) {}
     go("home");
     if (!d.questions) await download();
     else toast(`Đã tải ${BANK.length} câu hỏi, ${CARDS.length} thẻ.`);
+    if ((S.dyCho || []).length) flushDuyet();
   } catch (e) { toast("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.") }
   finally { if (b) { b.disabled = false; b.textContent = "Vào ôn tập" } }
 }
@@ -234,7 +240,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const L="ABCDEFGH";
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function uniq(a){return[...new Set(a)]}
-function statusTag(t){return t==="chua_co_dap_an"?'<span class="tag warn">Chưa có đáp án</span>':t==="da_duyet"?'<span class="tag">Đã duyệt</span>':t==="cho_duyet"?'<span class="tag warn">Chờ duyệt</span>':t==="theo_tai_lieu"?'<span class="tag warn">Đáp án theo tài liệu, chưa duyệt</span>':'<span class="tag warn">Câu mẫu · chưa duyệt</span>'}
+function statusTag(t){return t==="chua_co_dap_an"?'<span class="tag warn">Chưa có đáp án</span>':t==="da_duyet"?'<span class="tag">Đã duyệt</span>':t==="cho_duyet"?'<span class="tag warn">Chờ duyệt</span>':t==="theo_tai_lieu"?'<span class="tag warn">Đáp án theo tài liệu, chưa duyệt</span>':t==="dong_y"?'<span class="tag">Đã đồng ý đáp án</span>':t==="cap_nhat"?'<span class="tag">Đáp án đã cập nhật</span>':'<span class="tag warn">Câu mẫu · chưa duyệt</span>'}
 let timerId=null;
 function setHeader(t,back,right=""){$("#title").textContent=t;$("#backBtn").classList.toggle("hide",!back);$("#hdrRight").innerHTML=right}
 function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3000)}
@@ -270,7 +276,7 @@ V.home=()=>{
   <button class="tile" onclick="startList('mark')"><b>Câu đánh dấu</b><span class="muted">${S.mark.length} câu</span></button>
   <button class="tile" onclick="F.list=CARDS;F.i=0;F.flip=false;go('flash')"><b>Thẻ ôn nội dung</b><span class="muted">${CARDS.length} thẻ</span></button>
   <button class="tile" onclick="go('stats')"><b>Thống kê</b><span class="muted">Theo môn, lịch sử thi</span></button>
-  <button class="tile" onclick="go('setup','read')"><b>Đọc câu chưa có đáp án</b><span class="muted">${BANK.filter(q=>!hasAns(q)).length} câu, không chấm · ${Object.keys(S.self||{}).length} câu tự đánh dấu</span></button>
+  <button class="tile" onclick="go('setup','read')"><b>Đọc câu chưa có đáp án</b><span class="muted">${BANK.filter(q=>!hasAns(q)).length} câu, không chấm · ${BANK.filter(q=>q.da0===null&&hasAns(q)).length} câu đã được ghi đáp án</span></button>
   <button class="tile" onclick="go('plan')"><b>Lịch ôn tập</b><span class="muted">${examDate()?"Xem lịch theo ngày":"Nhập ngày thi để xếp lịch"}</span></button>
  </div>
  <button class="btn sec" onclick="go('data')">Dữ liệu: nhập câu hỏi, sao lưu</button>`;
@@ -288,7 +294,7 @@ V.setup=(mode)=>{
   <label class="row"><span>Thứ tự</span><select id="sOrd"><option value="bai">Theo bài: đề mới đến cũ, câu không năm ngay sau</option><option value="moi">Đề gần nhất trước (mọi bài)</option><option value="ngau">Ngẫu nhiên</option></select></label>
   <label class="row"><span>Số câu</span><input type="number" id="sN" min="1" value="${mode==="exam"?Math.min(40,qs.length):10}" style="width:90px"></label>
   ${mode==="exam"?`<label class="row"><span>Thời gian (phút)</span><input type="number" id="sT" min="1" value="${Math.max(1,Math.round(Math.min(40,qs.length)*1.2))}" style="width:90px"></label>`:""}
-  ${mode==="read"?`<p class="muted">Các câu này chưa có đáp án trong tài liệu nguồn nên không chấm điểm. Nên ôn hết câu có đáp án trước. Sau khi bấm Kiểm tra, anh/chị có thể tự đánh dấu đáp án đúng, app sẽ nhớ cho lần ôn sau.</p><label class="row"><span>Lọc</span><select id="sSelf"><option value="">Tất cả</option><option value="chua">Chưa tự đánh dấu</option><option value="co">Đã tự đánh dấu (${Object.keys(S.self||{}).length})</option></select></label><input type="checkbox" id="sNew" class="hide">`:`<label class="row"><span>Chỉ câu chưa làm</span><input type="checkbox" id="sNew"></label>`}
+  ${mode==="read"?`<p class="muted">Các câu này chưa có đáp án trong tài liệu nguồn nên không chấm điểm. Nên ôn hết câu có đáp án trước. Sau khi bấm Kiểm tra, anh/chị bấm Ghi đáp án đúng, chọn đáp án và ghi minh chứng. Đáp án lưu lên Sheet, câu đó chuyển sang phần có đáp án và được chấm ở các lần ôn sau.</p><label class="row"><span>Lọc</span><select id="sSelf"><option value="">Tất cả</option><option value="chua">Chưa tự đánh dấu</option><option value="co">Đã tự đánh dấu trên máy (${Object.keys(S.self||{}).length})</option></select></label><input type="checkbox" id="sNew" class="hide">`:`<label class="row"><span>Chỉ câu chưa làm</span><input type="checkbox" id="sNew"></label>`}
   <p class="muted" id="sCount"></p>
   <button class="btn" onclick="startSetup()">Bắt đầu</button></div>`;
  fillTopics();
@@ -315,7 +321,7 @@ V.quiz=()=>{
    <button class="markbtn ${isMarked(q.id)?"on":""}" onclick="toggleMark('${q.id}');V.quiz()">${isMarked(q.id)?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div>
   <div>${statusTag(q.trang_thai)}${!hasAns(q)&&selfAns(q)!==null?' <span class="tag">Đáp án tự đánh dấu</span>':""}</div>
   <div class="stem">${esc(q.cau)}</div>${opts}
-  ${shown?`<div class="expl">${hasAns(q)?`<b>${pk===q.da?"Đúng.":"Chưa đúng."} Đáp án ${q.trang_thai==="cho_duyet"?"đề xuất (chờ duyệt)":q.trang_thai==="theo_tai_lieu"?"theo tài liệu":""} ${L[q.da]}.</b>`:selfAns(q)!==null?`<b>${pk===selfAns(q)?"Khớp":"Không khớp"} với đáp án anh/chị tự đánh dấu: ${L[selfAns(q)]}.</b> Nguồn chưa có đáp án, nên câu này không tính điểm.`:`<b>Câu này chưa có đáp án trong nguồn, nên không chấm.</b> Anh/chị có thể tự đánh dấu đáp án đúng bên dưới để lần sau ôn lại.`}\n${esc(q.giai)}</div><div class="src">Nguồn: ${esc(q.nguon||"chưa ghi")}</div>${!hasAns(q)?`<div class="selfbox"><div class="muted">Tự đánh dấu đáp án đúng (chỉ lưu trên máy này, không tính điểm):</div><div class="btnrow">${q.lc.map((t,k)=>`<button class="btn ${selfAns(q)===k?"":"sec"}" onclick="markSelf(${k})">${L[k]}</button>`).join("")}${selfAns(q)!==null?`<button class="btn sec" onclick="markSelf(null)">Bỏ</button>`:""}</div></div>`:""}`:""}
+  ${shown?`<div class="expl">${hasAns(q)?`<b>${pk===q.da?"Đúng.":"Chưa đúng."} Đáp án ${q.trang_thai==="cho_duyet"?"đề xuất (chờ duyệt)":q.trang_thai==="theo_tai_lieu"?"theo tài liệu":q.trang_thai==="cap_nhat"?"đã cập nhật":q.trang_thai==="dong_y"?"đã đồng ý":""} ${L[q.da]}.</b>`:selfAns(q)!==null?`<b>${pk===selfAns(q)?"Khớp":"Không khớp"} với đáp án anh/chị tự đánh dấu: ${L[selfAns(q)]}.</b> Nguồn chưa có đáp án, nên câu này không tính điểm.`:`<b>Câu này chưa có đáp án trong nguồn, nên không chấm.</b> Anh/chị có thể ghi đáp án đúng kèm minh chứng bên dưới.`}\n${esc(q.giai)}</div><div class="src">Nguồn: ${esc(q.nguon||"chưa ghi")}</div>${exam?"":dyBox(q)}`:""}
  </div>
  <div class="btnrow">
   <button class="btn sec" onclick="mv(-1)" ${Q.i===0?"disabled":""}>‹ Trước</button>
@@ -326,6 +332,48 @@ V.quiz=()=>{
    <button class="btn sec" onclick="submitExam()">Nộp bài sớm</button></div>`:""}`;
  if(exam){tick();clearInterval(timerId);timerId=setInterval(tick,1000)}
 };
+let DY=null; /* biểu mẫu cập nhật đáp án đang mở: {id,k,mc} */
+function dyBox(q){
+ const r=q.dy,f=DY&&DY.id===q.id?DY:null;
+ let h='<div class="selfbox">';
+ if(r)h+=`<div class="muted"><b>${r.qd==="cap_nhat"?"Đáp án đã cập nhật":"Đã đồng ý đáp án"}: ${L[r.da]}</b>${r.ten?` · ${esc(r.ten)}`:""}${r.t?` · ${esc(r.t)}`:""}${r.cho?" · chưa gửi được, app sẽ gửi lại":""}</div>${r.mc?`<div class="muted">Minh chứng: ${esc(r.mc)}</div>`:""}${q.da0!==q.da?`<div class="muted">Đáp án trong tài liệu nguồn: ${q.da0===null||q.da0===undefined?"chưa có":L[q.da0]}</div>`:""}`;
+ if(!r&&!hasAns(q)&&selfAns(q)!==null&&!f)h+=`<div class="muted">Anh/chị đã tự đánh dấu ${L[selfAns(q)]} trên máy này, chưa ghi lên Sheet.</div>`;
+ if(f)h+=`<div class="muted">Chọn đáp án đúng:</div><div class="btnrow">${q.lc.map((t,k)=>`<button class="btn ${f.k===k?"":"sec"}" onclick="dyPick(${k})">${L[k]}</button>`).join("")}</div>
+  <textarea class="dyMc" id="dyMc" placeholder="Minh chứng: tên sách hoặc guideline, trang, năm, đường link...">${esc(f.mc||"")}</textarea>
+  <div class="btnrow"><button class="btn" onclick="dySave()">Lưu đáp án</button><button class="btn sec" onclick="dyCancel()">Huỷ</button></div>`;
+ else h+=`<div class="btnrow">${hasAns(q)&&!(r&&r.qd==="dong_y")?`<button class="btn sec" onclick="dyAgree()">Đồng ý đáp án ${L[q.da]}</button>`:""}<button class="btn sec" onclick="dyStart()">${hasAns(q)?"Cập nhật đáp án":"Ghi đáp án đúng"}</button></div>`;
+ return h+'</div>';
+}
+function dyStart(){const q=Q.qs[Q.i];const sa=selfAns(q),pk=Q.pick[q.id];DY={id:q.id,k:hasAns(q)?q.da:sa!==null?sa:pk!==undefined?pk:null,mc:""};V.quiz();const t=$("#dyMc");if(t&&t.focus)t.focus()}
+function dyPick(k){const t=$("#dyMc");if(t)DY.mc=t.value;DY.k=k;V.quiz()}
+function dyCancel(){DY=null;V.quiz()}
+function dySave(){const q=Q.qs[Q.i],t=$("#dyMc"),mc=(t?t.value:"").trim();if(t)DY.mc=t.value;
+ if(DY.k===null||DY.k===undefined){toast("Anh/chị chọn đáp án đúng trước.");return}
+ if(mc.length<3){toast("Anh/chị ghi minh chứng (nguồn, trang, guideline hoặc link) trước khi lưu.");return}
+ sendD({id:q.id,qd:"cap_nhat",da:L[DY.k],mc})}
+function dyAgree(){const q=Q.qs[Q.i];if(!hasAns(q))return;sendD({id:q.id,qd:"dong_y",da:L[q.da],mc:""})}
+function saveUser(){try{localStorage.setItem(DKEY,JSON.stringify(USER))}catch(e){}}
+function keepPending(){(S.dyCho||[]).forEach(it=>{USER.duyet[it.id]={qd:it.qd,da:L.indexOf(it.da),mc:it.mc,ten:USER.ten||"",t:"",cho:true}})}
+function refreshD(){if(USER)BANK=sortBank(BANK)}
+async function sendD(it){
+ if(!USER||!USER.code){toast("Cần đăng nhập bằng mã để lưu đáp án.");return}
+ USER.duyet=USER.duyet||{};S.dyCho=(S.dyCho||[]).filter(x=>x.id!==it.id).concat(it);save();keepPending();saveUser();
+ DY=null;refreshD();V.quiz();
+ const res=await flushDuyet();
+ toast(res==="ok"?(it.qd==="dong_y"?"Đã ghi lên Sheet: đồng ý đáp án.":"Đã lưu đáp án mới và minh chứng lên Sheet."):res==="mang"?"Chưa gửi được vì mất mạng. App sẽ gửi lại khi có mạng.":res);
+}
+let FLUSHING=false;
+async function flushDuyet(){
+ if(FLUSHING||!USER||!USER.code||!(S.dyCho||[]).length)return "ok";
+ FLUSHING=true;let msg="ok";
+ try{for(const it of S.dyCho.slice()){
+  let r;try{r=await post(Object.assign({action:"duyet",code:USER.code},it))}catch(e){msg="mang";break}
+  S.dyCho=S.dyCho.filter(x=>x!==it);save();
+  if(r&&r.ok){USER.duyet=r.duyet||USER.duyet;keepPending()}else{msg=(r&&r.msg)||"Không lưu được đáp án.";if(USER.duyet[it.id]&&USER.duyet[it.id].cho)delete USER.duyet[it.id]}
+ }}finally{FLUSHING=false}
+ saveUser();refreshD();if(Q&&!Q.done&&document.querySelector(".stem"))V.quiz();
+ return msg;
+}
 function tick(){const left=Math.max(0,Math.round((Q.end-Date.now())/1000));const el=$("#tm");if(el)el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;if(left<=0){clearInterval(timerId);toast("Hết giờ, bài được nộp tự động.");submitExam(true)}}
 function pick(k){const q=Q.qs[Q.i];Q.pick[q.id]=k;V.quiz()}
 function check(){const q=Q.qs[Q.i];if(hasAns(q))record(q,Q.pick[q.id]);Q.shown[q.id]=true;V.quiz()}
