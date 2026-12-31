@@ -163,7 +163,10 @@ function namDe(n){
 function yr(q){if(q._y===undefined)q._y=(+q.nam_de)||namDe(q.nguon);return q._y||0}
 /* Câu có đáp án trước; trong mỗi nhóm, đề gần nhất trước, câu không rõ năm sau cùng. */
 function byYear(a){return a.sort((x,y)=>yr(y)-yr(x))}
-function sortBank(a) { return a.sort((x, y) => (hasAns(y) - hasAns(x)) || (yr(y) - yr(x))) }
+/* Theo bài: các bài xếp theo đề mới nhất có trong bài; trong mỗi bài, câu có năm từ mới đến cũ, rồi câu không rõ năm của chính bài đó. */
+function byLesson(a){const top={};a.forEach(q=>{const k=q.mon+"|"+q.chude;top[k]=Math.max(top[k]||0,yr(q))});
+ return a.sort((x,y)=>{const kx=x.mon+"|"+x.chude,ky=y.mon+"|"+y.chude;if(kx!==ky)return (top[ky]-top[kx])||kx.localeCompare(ky,"vi");return yr(y)-yr(x)})}
+function sortBank(a) { const co=byLesson(a.filter(hasAns)),chua=byLesson(a.filter(q=>!hasAns(q))); return co.concat(chua) }
 async function loadLocal() { try { const parts = await IDB.all(); BANK = sortBank(parts.flatMap(p => p.q || [])) } catch (e) { BANK = (USER && USER.q) || [] } }
 if (API_URL) { try { const d = JSON.parse(localStorage.getItem(DKEY) || "null"); if (d && d.code) { USER = d; CARDS = d.c || []; BANK = d.q || [] } } catch (e) {} }
 async function post(body) {
@@ -282,7 +285,7 @@ V.setup=(mode)=>{
   <label class="row"><span>Môn</span><select id="sMon" onchange="fillTopics()"><option value="">Tất cả</option>${mons.map(m=>`<option>${esc(m)}</option>`).join("")}</select></label>
   <label class="row"><span>Chủ đề</span><select id="sTop"></select></label>
   <label class="row"><span>Năm đề</span><select id="sYear"><option value="">Tất cả</option>${uniq(qs.map(yr)).filter(Boolean).sort((a,b)=>b-a).map(y=>`<option value="${y}">Đề ${y}</option>`).join("")}<option value="0">Không rõ năm</option></select></label>
-  <label class="row"><span>Thứ tự</span><select id="sOrd"><option value="moi">Đề gần nhất trước</option><option value="ngau">Ngẫu nhiên</option></select></label>
+  <label class="row"><span>Thứ tự</span><select id="sOrd"><option value="bai">Theo bài: đề mới đến cũ, câu không năm ngay sau</option><option value="moi">Đề gần nhất trước (mọi bài)</option><option value="ngau">Ngẫu nhiên</option></select></label>
   <label class="row"><span>Số câu</span><input type="number" id="sN" min="1" value="${mode==="exam"?Math.min(40,qs.length):10}" style="width:90px"></label>
   ${mode==="exam"?`<label class="row"><span>Thời gian (phút)</span><input type="number" id="sT" min="1" value="${Math.max(1,Math.round(Math.min(40,qs.length)*1.2))}" style="width:90px"></label>`:""}
   ${mode==="read"?`<p class="muted">Các câu này chưa có đáp án trong tài liệu nguồn nên không chấm điểm. Nên ôn hết câu có đáp án trước. Sau khi bấm Kiểm tra, anh/chị có thể tự đánh dấu đáp án đúng, app sẽ nhớ cho lần ôn sau.</p><label class="row"><span>Lọc</span><select id="sSelf"><option value="">Tất cả</option><option value="chua">Chưa tự đánh dấu</option><option value="co">Đã tự đánh dấu (${Object.keys(S.self||{}).length})</option></select></label><input type="checkbox" id="sNew" class="hide">`:`<label class="row"><span>Chỉ câu chưa làm</span><input type="checkbox" id="sNew"></label>`}
@@ -293,7 +296,7 @@ V.setup=(mode)=>{
 function modeQ(){return allQ().filter(q=>setupMode==="read"?!hasAns(q):hasAns(q))}
 function pool(){const m=$("#sMon").value,t=$("#sTop").value,nw=$("#sNew").checked,sf=($("#sSelf")||{}).value||"",yv=($("#sYear")||{}).value||"";return modeQ().filter(q=>yv===""||yr(q)===+yv).filter(q=>!sf||(sf==="co")===(selfAns(q)!==null)).filter(q=>(!m||q.mon===m)&&(!t||q.chude===t)&&(!nw||!S.ans[q.id]))}
 function fillTopics(){const m=$("#sMon").value;const tops=uniq(modeQ().filter(q=>!m||q.mon===m).map(q=>q.chude));$("#sTop").innerHTML=`<option value="">Tất cả</option>`+tops.map(t=>`<option>${esc(t)}</option>`).join("");["sTop","sNew","sSelf","sYear"].forEach(i=>{const e=document.querySelector("#"+i);if(e)e.onchange=()=>$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`});$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`}
-function startSetup(){let p=shuffle(pool().filter(q=>setupMode!=="exam"||hasAns(q)));if((($("#sOrd")||{}).value||"moi")==="moi")p=byYear(p);if(!p.length){toast("Không có câu nào phù hợp.");return}const n=Math.max(1,Math.min(+$("#sN").value||10,p.length));const qs=p.slice(0,n);if(setupMode==="exam")startQuiz(qs,"exam",(+$("#sT").value||n)*60);else startQuiz(qs,"practice")}
+function startSetup(){let p=shuffle(pool().filter(q=>setupMode!=="exam"||hasAns(q)));const od=($("#sOrd")||{}).value||"bai";if(od==="bai")p=byLesson(p);else if(od==="moi")p=byYear(p);if(!p.length){toast("Không có câu nào phù hợp.");return}const n=Math.max(1,Math.min(+$("#sN").value||10,p.length));const qs=p.slice(0,n);if(setupMode==="exam")startQuiz(qs,"exam",(+$("#sT").value||n)*60);else startQuiz(qs,"practice")}
 function hasAns(q){return q.da!==null&&q.da!==undefined&&q.da>=0}
 function startList(kind){const qs=allQ().filter(q=>kind==="wrong"?(S.ans[q.id]&&S.ans[q.id].wrong):isMarked(q.id));if(!qs.length){toast(kind==="wrong"?"Chưa có câu sai nào.":"Chưa đánh dấu câu nào.");return}startQuiz(shuffle(qs),"practice")}
 
@@ -390,7 +393,7 @@ function planCard(){
   ${td.length?`<div style="margin-top:8px;text-align:left"><b>Hôm nay ôn:</b> ${td.map(r=>esc(r.mon+" · "+r.chude)).join("; ")}</div>`:""}</div>`;
 }
 function savePlan(){const e=$("#pExam").value;if(!e){toast("Anh/chị chọn ngày thi trước.");return}S.plan={exam:e,start:$("#pStart").value||ymd(new Date()),review:+$("#pRv").value||0};save();V.plan();toast("Đã xếp lịch.")}
-function studyTopic(mon,chude){setupMode="practice";const qs=byYear(shuffle(allQ().filter(q=>hasAns(q)&&q.mon===mon&&q.chude===chude)));if(qs.length)startQuiz(qs,"practice");else{F.list=CARDS.filter(c=>c.mon===mon&&c.chude===chude);F.i=0;F.flip=false;if(F.list.length)go("flash");else toast("Chủ đề này chưa có câu hỏi.")}}
+function studyTopic(mon,chude){setupMode="practice";const qs=byLesson(shuffle(allQ().filter(q=>hasAns(q)&&q.mon===mon&&q.chude===chude)));if(qs.length)startQuiz(qs,"practice");else{F.list=CARDS.filter(c=>c.mon===mon&&c.chude===chude);F.i=0;F.flip=false;if(F.list.length)go("flash");else toast("Chủ đề này chưa có câu hỏi.")}}
 V.plan=()=>{
  setHeader("Lịch ôn tập",true);
  const P=Object.assign({},S.plan||{});if(!P.exam)P.exam=examDate();const pl=buildPlan();const t=pd(ymd(new Date()));
