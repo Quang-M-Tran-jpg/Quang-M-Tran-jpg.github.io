@@ -67,6 +67,7 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-siz
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
 #modal .card{max-width:420px;width:100%}
 @media (prefers-reduced-motion:no-preference){.opt,.tile{transition:background .15s}}
+.selfbox{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 </style>
 </head>
 <body>
@@ -132,31 +133,72 @@ const SAMPLE_CARDS = [
    API_URL: link /exec của Apps Script (Sheet riêng). Để trống = chế độ xem thử với câu mẫu. */
 const API_URL = "https://script.google.com/macros/s/AKfycbxhe65YxJf216wznQH7AEVJcAsupVduWtnmabNBUq1cVHfgZBTwJbfcmrr2ClW2duYS/exec";
 const DKEY = "onthi_bsnt_data";
-let BANK = SAMPLE_BANK, CARDS = SAMPLE_CARDS, USER = null;
-if (API_URL) { try { const d = JSON.parse(localStorage.getItem(DKEY) || "null"); if (d && d.code) { BANK = d.q; CARDS = d.c; USER = d } } catch (e) {} }
-async function api(code) {
-  const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", code }) });
+let BANK = SAMPLE_BANK, CARDS = SAMPLE_CARDS, USER = null, LOADING = null;
+/* Câu hỏi lưu trong IndexedDB (không giới hạn 5 MB như localStorage); USER (mã, tên, thẻ, cài đặt) vẫn ở localStorage. */
+const IDB = { db: null,
+  open() { return this.db ? Promise.resolve(this.db) : new Promise((ok, no) => { const r = indexedDB.open("onthi_bsnt", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("phan"); r.onsuccess = () => ok(this.db = r.result); r.onerror = () => no(r.error) }) },
+  async all() { const db = await this.open(); return new Promise((ok, no) => { const out = []; const c = db.transaction("phan").objectStore("phan").openCursor();
+    c.onsuccess = () => { const x = c.result; if (x) { out.push(x.value); x.continue() } else ok(out) }; c.onerror = () => no(c.error) }) },
+  async put(k, v) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction("phan", "readwrite"); t.objectStore("phan").put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error) }) },
+  async clear() { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction("phan", "readwrite"); t.objectStore("phan").clear(); t.oncomplete = ok; t.onerror = () => no(t.error) }) }
+};
+function sortBank(a) { return a.sort((x, y) => (hasAns(y) - hasAns(x))) }
+async function loadLocal() { try { const parts = await IDB.all(); BANK = sortBank(parts.flatMap(p => p.q || [])) } catch (e) { BANK = (USER && USER.q) || [] } }
+if (API_URL) { try { const d = JSON.parse(localStorage.getItem(DKEY) || "null"); if (d && d.code) { USER = d; CARDS = d.c || []; BANK = d.q || [] } } catch (e) {} }
+async function post(body) {
+  const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
   return r.json();
 }
 async function doLogin(code, silent) {
   code = String(code || "").trim().toUpperCase();
   if (!code) { toast("Anh/chị nhập mã truy cập trước."); return }
+  if (LOADING) { toast("Đang tải câu hỏi, chờ một chút."); return }
   const b = document.querySelector("#loginBtn"); if (b) { b.disabled = true; b.textContent = "Đang kiểm tra..." }
   try {
-    const d = await api(code);
+    const d = await post({ action: "login", code });
     if (!d.ok) { toast(d.msg || "Mã không đúng."); if (silent) logout(); return }
-    USER = { code, ten: d.ten, q: d.questions, c: d.cards, cfg: d.cfg || {}, t: d.t }; BANK = USER.q; CARDS = USER.c;
+    USER = { code, ten: d.ten, c: d.cards || [], cfg: d.cfg || {}, t: d.t, mons: d.mons || [] }; CARDS = USER.c;
+    if (!d.questions && (BANK === SAMPLE_BANK || !USER.mons.length)) BANK = [];
+    if (d.questions) { USER.q = d.questions; BANK = sortBank(d.questions.slice()) } /* máy chủ bản 1: câu hỏi đi kèm khi đăng nhập */
     try { localStorage.setItem(DKEY, JSON.stringify(USER)) } catch (e) {}
-    go("home"); toast(`Đã tải ${BANK.length} câu hỏi, ${CARDS.length} thẻ.`);
+    go("home");
+    if (!d.questions) await download();
+    else toast(`Đã tải ${BANK.length} câu hỏi, ${CARDS.length} thẻ.`);
   } catch (e) { toast("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.") }
   finally { if (b) { b.disabled = false; b.textContent = "Vào ôn tập" } }
 }
-function logout() { try { localStorage.removeItem(DKEY) } catch (e) {} USER = null; BANK = SAMPLE_BANK; CARDS = SAMPLE_CARDS; go("login") }
+/* Tải từng môn: mọi môn phần có đáp án trước, rồi mới tới phần chưa có đáp án. */
+async function download() {
+  const mons = USER.mons || [], jobs = [];
+  mons.forEach(m => { if (m.n_da) jobs.push([m.mon, "co"]) });
+  mons.forEach(m => { if (m.n - m.n_da) jobs.push([m.mon, "chua"]) });
+  const got = {}; LOADING = { i: 0, n: jobs.length, txt: "" };
+  try {
+    for (const [mon, phan] of jobs) {
+      LOADING.i++; LOADING.txt = `${mon}: ${phan === "co" ? "câu có đáp án" : "câu chưa có đáp án"}`; showLoading();
+      let p = 0, q = [];
+      for (;;) { const r = await post({ action: "tai", code: USER.code, mon, phan, trang: p });
+        if (!r.ok) throw new Error(r.msg || "Lỗi tải"); q = q.concat(r.questions || []); if (r.het) break; p++ }
+      got[mon + "|" + phan] = q;
+      if (phan === "co") { BANK = sortBank(BANK.filter(x => !(x.mon === mon && hasAns(x))).concat(q)); }
+    }
+    await IDB.clear(); for (const k in got) await IDB.put(k, { k, q: got[k] });
+    delete USER.q; try { localStorage.setItem(DKEY, JSON.stringify(USER)) } catch (e) {}
+    await loadLocal(); LOADING = null; go("home");
+    toast(`Đã tải ${BANK.filter(hasAns).length} câu có đáp án và ${BANK.filter(q => !hasAns(q)).length} câu chưa có đáp án.`);
+  } catch (e) { LOADING = null; await loadLocal(); go("home"); toast("Tải chưa xong: " + (e.message || "mất mạng") + ". Bấm Cập nhật câu hỏi để thử lại.") }
+}
+function showLoading() { const e = document.querySelector("#loadBox"); if (e && LOADING) e.innerHTML = `Đang tải ${LOADING.i}/${LOADING.n}: ${esc(LOADING.txt)}…`; }
+function logout() { try { localStorage.removeItem(DKEY) } catch (e) {} IDB.clear().catch(() => {}); USER = null; BANK = SAMPLE_BANK; CARDS = SAMPLE_CARDS; go("login") }
 
 /* ================= LƯU TIẾN ĐỘ ================= */
 const KEY="onthi_bsnt_v1";
 let S=load();
-function load(){try{return Object.assign({ans:{},mark:[],exams:[],custom:[]},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return{ans:{},mark:[],exams:[],custom:[]}}}
+function load(){try{return Object.assign({ans:{},mark:[],exams:[],custom:[],self:{}},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return{ans:{},mark:[],exams:[],custom:[],self:{}}}}
+/* Đáp án người học tự đánh dấu cho câu chưa có đáp án trong nguồn: lưu riêng trên máy, không ghi đè đáp án nguồn, không tính điểm. */
+function selfAns(q){const v=S.self&&S.self[q.id];return v===undefined?null:v}
+function markSelf(k){const q=Q.qs[Q.i];S.self=S.self||{};if(k===null)delete S.self[q.id];else S.self[q.id]=k;save();V.quiz();toast(k===null?"Đã bỏ đáp án tự đánh dấu.":`Đã ghi nhớ ${L[k]} là đáp án anh/chị tự đánh dấu.`)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function allQ(){return BANK.concat(S.custom||[])}
 function record(q,choice){const a=S.ans[q.id]||{n:0,ok:0,wrong:false};a.n++;const ok=choice===q.da;if(ok)a.ok++;a.wrong=!ok;a.last=Date.now();S.ans[q.id]=a;save();return ok}
@@ -169,7 +211,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const L="ABCDEFGH";
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function uniq(a){return[...new Set(a)]}
-function statusTag(t){return t==="chua_co_dap_an"?'<span class="tag warn">Chưa có đáp án</span>':t==="da_duyet"?'<span class="tag">Đã duyệt</span>':t==="cho_duyet"?'<span class="tag warn">Chờ duyệt</span>':'<span class="tag warn">Câu mẫu · chưa duyệt</span>'}
+function statusTag(t){return t==="chua_co_dap_an"?'<span class="tag warn">Chưa có đáp án</span>':t==="da_duyet"?'<span class="tag">Đã duyệt</span>':t==="cho_duyet"?'<span class="tag warn">Chờ duyệt</span>':t==="theo_tai_lieu"?'<span class="tag warn">Đáp án theo tài liệu, chưa duyệt</span>':'<span class="tag warn">Câu mẫu · chưa duyệt</span>'}
 let timerId=null;
 function setHeader(t,back,right=""){$("#title").textContent=t;$("#backBtn").classList.toggle("hide",!back);$("#hdrRight").innerHTML=right}
 function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3000)}
@@ -188,22 +230,24 @@ V.login=()=>{
 };
 V.home=()=>{
  setHeader("Ôn thi BSNT",false);
- const qs=allQ(),done=qs.filter(q=>S.ans[q.id]).length,okN=qs.filter(q=>S.ans[q.id]&&!S.ans[q.id].wrong).length,wrong=qs.filter(q=>S.ans[q.id]&&S.ans[q.id].wrong).length;
+ const qs=allQ().filter(hasAns),done=qs.filter(q=>S.ans[q.id]).length,okN=qs.filter(q=>S.ans[q.id]&&!S.ans[q.id].wrong).length,wrong=qs.filter(q=>S.ans[q.id]&&S.ans[q.id].wrong).length;
  const pct=done?Math.round(okN/done*100):0;
  $("#app").innerHTML=`
- ${USER?`<div class="card"><b>Xin chào ${esc(USER.ten||"")}</b><div class="muted">${BANK.length} câu hỏi, ${CARDS.length} thẻ · tải lúc ${new Date(USER.t).toLocaleString("vi-VN")}</div>
+ ${USER?`<div class="card"><b>Xin chào ${esc(USER.ten||"")}</b><div class="muted">${BANK.filter(hasAns).length} câu có đáp án · ${BANK.filter(q=>!hasAns(q)).length} câu chưa có đáp án (để đọc sau) · ${CARDS.length} thẻ · cập nhật ${new Date(USER.t).toLocaleString("vi-VN")}</div>
+  <div class="muted" id="loadBox">${LOADING?`Đang tải ${LOADING.i}/${LOADING.n}: ${esc(LOADING.txt)}…`:""}</div>
   <div class="btnrow"><button class="btn sec" onclick="doLogin(USER.code,true)">Cập nhật câu hỏi</button><button class="btn sec" onclick="ask('Đăng xuất khỏi máy này? Tiến độ vẫn giữ.',logout)">Đăng xuất</button></div></div>`:
   `<div class="banner">Bản chạy thử. Các câu hiện có là <b>câu mẫu</b> để xem giao diện, chưa được duyệt, chưa dùng để học.</div>`}
  ${planCard()}
  <div class="card"><div class="stats">
   <div><b>${done}/${qs.length}</b>Đã làm</div><div><b>${pct}%</b>Đúng</div><div><b>${wrong}</b>Câu sai</div></div></div>
  <div class="grid">
-  <button class="tile" onclick="go('setup','practice')"><b>Ôn theo chủ đề</b><span class="muted">Xem đáp án ngay</span></button>
+  <button class="tile" onclick="go('setup','practice')"><b>Ôn theo chủ đề</b><span class="muted">Câu có đáp án, chấm ngay</span></button>
   <button class="tile" onclick="go('setup','exam')"><b>Thi thử</b><span class="muted">Tính giờ, chấm cuối</span></button>
   <button class="tile" onclick="startList('wrong')"><b>Ôn câu sai</b><span class="muted">${wrong} câu</span></button>
   <button class="tile" onclick="startList('mark')"><b>Câu đánh dấu</b><span class="muted">${S.mark.length} câu</span></button>
   <button class="tile" onclick="F.list=CARDS;F.i=0;F.flip=false;go('flash')"><b>Thẻ ôn nội dung</b><span class="muted">${CARDS.length} thẻ</span></button>
   <button class="tile" onclick="go('stats')"><b>Thống kê</b><span class="muted">Theo môn, lịch sử thi</span></button>
+  <button class="tile" onclick="go('setup','read')"><b>Đọc câu chưa có đáp án</b><span class="muted">${BANK.filter(q=>!hasAns(q)).length} câu, không chấm · ${Object.keys(S.self||{}).length} câu tự đánh dấu</span></button>
   <button class="tile" onclick="go('plan')"><b>Lịch ôn tập</b><span class="muted">${examDate()?"Xem lịch theo ngày":"Nhập ngày thi để xếp lịch"}</span></button>
  </div>
  <button class="btn sec" onclick="go('data')">Dữ liệu: nhập câu hỏi, sao lưu</button>`;
@@ -212,20 +256,21 @@ V.home=()=>{
 let setupMode="practice";
 V.setup=(mode)=>{
  setupMode=mode;
- setHeader(mode==="exam"?"Thi thử":"Ôn theo chủ đề",true);
- const qs=allQ(),mons=uniq(qs.map(q=>q.mon));
+ setHeader(mode==="exam"?"Thi thử":mode==="read"?"Đọc câu chưa có đáp án":"Ôn theo chủ đề",true);
+ const qs=modeQ(),mons=uniq(qs.map(q=>q.mon));
  $("#app").innerHTML=`<div class="card">
   <label class="row"><span>Môn</span><select id="sMon" onchange="fillTopics()"><option value="">Tất cả</option>${mons.map(m=>`<option>${esc(m)}</option>`).join("")}</select></label>
   <label class="row"><span>Chủ đề</span><select id="sTop"></select></label>
   <label class="row"><span>Số câu</span><input type="number" id="sN" min="1" value="${mode==="exam"?Math.min(40,qs.length):10}" style="width:90px"></label>
   ${mode==="exam"?`<label class="row"><span>Thời gian (phút)</span><input type="number" id="sT" min="1" value="${Math.max(1,Math.round(Math.min(40,qs.length)*1.2))}" style="width:90px"></label>`:""}
-  <label class="row"><span>Chỉ câu chưa làm</span><input type="checkbox" id="sNew"></label>
+  ${mode==="read"?`<p class="muted">Các câu này chưa có đáp án trong tài liệu nguồn nên không chấm điểm. Nên ôn hết câu có đáp án trước. Sau khi bấm Kiểm tra, anh/chị có thể tự đánh dấu đáp án đúng, app sẽ nhớ cho lần ôn sau.</p><label class="row"><span>Lọc</span><select id="sSelf"><option value="">Tất cả</option><option value="chua">Chưa tự đánh dấu</option><option value="co">Đã tự đánh dấu (${Object.keys(S.self||{}).length})</option></select></label><input type="checkbox" id="sNew" class="hide">`:`<label class="row"><span>Chỉ câu chưa làm</span><input type="checkbox" id="sNew"></label>`}
   <p class="muted" id="sCount"></p>
   <button class="btn" onclick="startSetup()">Bắt đầu</button></div>`;
  fillTopics();
 };
-function pool(){const m=$("#sMon").value,t=$("#sTop").value,nw=$("#sNew").checked;return allQ().filter(q=>(!m||q.mon===m)&&(!t||q.chude===t)&&(!nw||!S.ans[q.id]))}
-function fillTopics(){const m=$("#sMon").value;const tops=uniq(allQ().filter(q=>!m||q.mon===m).map(q=>q.chude));$("#sTop").innerHTML=`<option value="">Tất cả</option>`+tops.map(t=>`<option>${esc(t)}</option>`).join("");["sTop","sNew"].forEach(i=>$("#"+i).onchange=()=>$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`);$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`}
+function modeQ(){return allQ().filter(q=>setupMode==="read"?!hasAns(q):hasAns(q))}
+function pool(){const m=$("#sMon").value,t=$("#sTop").value,nw=$("#sNew").checked,sf=($("#sSelf")||{}).value||"";return modeQ().filter(q=>!sf||(sf==="co")===(selfAns(q)!==null)).filter(q=>(!m||q.mon===m)&&(!t||q.chude===t)&&(!nw||!S.ans[q.id]))}
+function fillTopics(){const m=$("#sMon").value;const tops=uniq(modeQ().filter(q=>!m||q.mon===m).map(q=>q.chude));$("#sTop").innerHTML=`<option value="">Tất cả</option>`+tops.map(t=>`<option>${esc(t)}</option>`).join("");["sTop","sNew","sSelf"].forEach(i=>{const e=document.querySelector("#"+i);if(e)e.onchange=()=>$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`});$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`}
 function startSetup(){const p=shuffle(pool().filter(q=>setupMode!=="exam"||hasAns(q)));if(!p.length){toast("Không có câu nào phù hợp.");return}const n=Math.max(1,Math.min(+$("#sN").value||10,p.length));const qs=p.slice(0,n);if(setupMode==="exam")startQuiz(qs,"exam",(+$("#sT").value||n)*60);else startQuiz(qs,"practice")}
 function hasAns(q){return q.da!==null&&q.da!==undefined&&q.da>=0}
 function startList(kind){const qs=allQ().filter(q=>kind==="wrong"?(S.ans[q.id]&&S.ans[q.id].wrong):isMarked(q.id));if(!qs.length){toast(kind==="wrong"?"Chưa có câu sai nào.":"Chưa đánh dấu câu nào.");return}startQuiz(shuffle(qs),"practice")}
@@ -234,17 +279,18 @@ function startList(kind){const qs=allQ().filter(q=>kind==="wrong"?(S.ans[q.id]&&
 let Q=null;
 function startQuiz(qs,mode,secs){Q={qs,mode,i:0,pick:{},shown:{},end:mode==="exam"?Date.now()+secs*1000:0,secs,start:Date.now()};V.quiz()}
 V.quiz=()=>{
+ if(!Q.qs.length){go("home");return}
  const q=Q.qs[Q.i],exam=Q.mode==="exam",pk=Q.pick[q.id],shown=!exam&&Q.shown[q.id];
  setHeader(exam?"Thi thử":"Ôn tập",true,exam?`<span class="timer" id="tm"></span>`:"");
- const opts=q.lc.map((t,k)=>{let c="opt";if(shown){if(!hasAns(q)){if(k===pk)c+=" sel"}else if(k===q.da)c+=" ok";else if(k===pk)c+=" bad"}else if(k===pk)c+=" sel";return`<button class="${c}" onclick="pick(${k})" ${shown?"disabled":""}><span class="k">${L[k]}.</span><span>${esc(t)}</span></button>`}).join("");
+ const opts=q.lc.map((t,k)=>{let c="opt";if(shown){if(!hasAns(q)){const sa=selfAns(q);if(sa!==null){if(k===sa)c+=" ok";else if(k===pk)c+=" bad"}else if(k===pk)c+=" sel"}else if(k===q.da)c+=" ok";else if(k===pk)c+=" bad"}else if(k===pk)c+=" sel";return`<button class="${c}" onclick="pick(${k})" ${shown?"disabled":""}><span class="k">${L[k]}.</span><span>${esc(t)}</span></button>`}).join("");
  $("#app").innerHTML=`
  <div class="bar"><i style="width:${(Q.i+1)/Q.qs.length*100}%"></i></div>
  <div class="card">
   <div class="qmeta"><span>Câu ${Q.i+1}/${Q.qs.length} · ${esc(q.mon)} · ${esc(q.chude)}</span>
    <button class="markbtn ${isMarked(q.id)?"on":""}" onclick="toggleMark('${q.id}');V.quiz()">${isMarked(q.id)?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div>
-  <div>${statusTag(q.trang_thai)}</div>
+  <div>${statusTag(q.trang_thai)}${!hasAns(q)&&selfAns(q)!==null?' <span class="tag">Đáp án tự đánh dấu</span>':""}</div>
   <div class="stem">${esc(q.cau)}</div>${opts}
-  ${shown?`<div class="expl">${hasAns(q)?`<b>${pk===q.da?"Đúng.":"Chưa đúng."} Đáp án ${q.trang_thai==="cho_duyet"?"đề xuất (chờ duyệt)":""} ${L[q.da]}.</b>`:`<b>Câu này chưa có đáp án trong nguồn, nên không chấm.</b>`}\n${esc(q.giai)}</div><div class="src">Nguồn: ${esc(q.nguon||"chưa ghi")}</div>`:""}
+  ${shown?`<div class="expl">${hasAns(q)?`<b>${pk===q.da?"Đúng.":"Chưa đúng."} Đáp án ${q.trang_thai==="cho_duyet"?"đề xuất (chờ duyệt)":q.trang_thai==="theo_tai_lieu"?"theo tài liệu":""} ${L[q.da]}.</b>`:selfAns(q)!==null?`<b>${pk===selfAns(q)?"Khớp":"Không khớp"} với đáp án anh/chị tự đánh dấu: ${L[selfAns(q)]}.</b> Nguồn chưa có đáp án, nên câu này không tính điểm.`:`<b>Câu này chưa có đáp án trong nguồn, nên không chấm.</b> Anh/chị có thể tự đánh dấu đáp án đúng bên dưới để lần sau ôn lại.`}\n${esc(q.giai)}</div><div class="src">Nguồn: ${esc(q.nguon||"chưa ghi")}</div>${!hasAns(q)?`<div class="selfbox"><div class="muted">Tự đánh dấu đáp án đúng (chỉ lưu trên máy này, không tính điểm):</div><div class="btnrow">${q.lc.map((t,k)=>`<button class="btn ${selfAns(q)===k?"":"sec"}" onclick="markSelf(${k})">${L[k]}</button>`).join("")}${selfAns(q)!==null?`<button class="btn sec" onclick="markSelf(null)">Bỏ</button>`:""}</div></div>`:""}`:""}
  </div>
  <div class="btnrow">
   <button class="btn sec" onclick="mv(-1)" ${Q.i===0?"disabled":""}>‹ Trước</button>
@@ -299,7 +345,7 @@ function pd(s){const [y,m,d]=String(s).split("-").map(Number);return new Date(y,
 function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function dDiff(a,b){return Math.round((pd(ymd(b))-pd(ymd(a)))/864e5)}
 function fmt(d){return d.toLocaleDateString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit"})}
-function topics(){const m=new Map();allQ().forEach(q=>{const k=q.mon+"|"+q.chude;m.set(k,(m.get(k)||0)+1)});CARDS.forEach(c=>{const k=c.mon+"|"+c.chude;m.set(k,(m.get(k)||0)+0.5)});return[...m].map(([k,n])=>{const[mon,chude]=k.split("|");return{mon,chude,n}})}
+function topics(){const m=new Map();allQ().filter(hasAns).forEach(q=>{const k=q.mon+"|"+q.chude;m.set(k,(m.get(k)||0)+1)});CARDS.forEach(c=>{const k=c.mon+"|"+c.chude;m.set(k,(m.get(k)||0)+0.5)});return[...m].map(([k,n])=>{const[mon,chude]=k.split("|");return{mon,chude,n}})}
 function examDate(){return (S.plan&&S.plan.exam)||(USER&&USER.cfg&&/^\d{4}-\d{2}-\d{2}$/.test(USER.cfg.ngay_thi||"")?USER.cfg.ngay_thi:"")}
 function buildPlan(){
  const P=Object.assign({},S.plan||{},{exam:examDate()});if(!P.exam)return null;
@@ -322,7 +368,7 @@ function planCard(){
   ${td.length?`<div style="margin-top:8px;text-align:left"><b>Hôm nay ôn:</b> ${td.map(r=>esc(r.mon+" · "+r.chude)).join("; ")}</div>`:""}</div>`;
 }
 function savePlan(){const e=$("#pExam").value;if(!e){toast("Anh/chị chọn ngày thi trước.");return}S.plan={exam:e,start:$("#pStart").value||ymd(new Date()),review:+$("#pRv").value||0};save();V.plan();toast("Đã xếp lịch.")}
-function studyTopic(mon,chude){setupMode="practice";const qs=shuffle(allQ().filter(q=>q.mon===mon&&q.chude===chude));if(qs.length)startQuiz(qs,"practice");else{F.list=CARDS.filter(c=>c.mon===mon&&c.chude===chude);F.i=0;F.flip=false;if(F.list.length)go("flash");else toast("Chủ đề này chưa có câu hỏi.")}}
+function studyTopic(mon,chude){setupMode="practice";const qs=shuffle(allQ().filter(q=>hasAns(q)&&q.mon===mon&&q.chude===chude));if(qs.length)startQuiz(qs,"practice");else{F.list=CARDS.filter(c=>c.mon===mon&&c.chude===chude);F.i=0;F.flip=false;if(F.list.length)go("flash");else toast("Chủ đề này chưa có câu hỏi.")}}
 V.plan=()=>{
  setHeader("Lịch ôn tập",true);
  const P=Object.assign({},S.plan||{});if(!P.exam)P.exam=examDate();const pl=buildPlan();const t=pd(ymd(new Date()));
@@ -330,7 +376,7 @@ V.plan=()=>{
   <label class="row"><span>Ngày thi</span><input type="date" id="pExam" value="${esc(P.exam||"")}"></label>
   <label class="row"><span>Bắt đầu ôn từ</span><input type="date" id="pStart" value="${esc(P.start||ymd(new Date()))}"></label>
   <label class="row"><span>Số ngày cuối để ôn tổng hợp, thi thử</span><input type="number" id="pRv" min="0" value="${P.rv??P.review??7}" style="width:80px"></label>
-  <p class="muted">Lịch chia các chủ đề theo số câu hỏi của từng chủ đề. Khi bộ câu hỏi cập nhật, lịch tự chia lại.</p>
+  <p class="muted">Lịch chia các chủ đề theo số câu có đáp án của từng chủ đề. Câu chưa có đáp án để đọc thêm khi còn thời gian. Khi bộ câu hỏi cập nhật, lịch tự chia lại.</p>
   <button class="btn" onclick="savePlan()">Xếp lịch</button></div>
   ${pl&&pl.err?`<div class="banner">${esc(pl.err)}</div>`:""}
   ${pl&&!pl.err?`<div class="card"><h3>Lịch theo chủ đề (${pl.days} ngày ôn${pl.rv?` + ${pl.rv} ngày tổng hợp`:""})</h3>
@@ -340,7 +386,7 @@ V.plan=()=>{
 /* ---------- Thống kê ---------- */
 V.stats=()=>{
  setHeader("Thống kê",true);
- const qs=allQ(),mons=uniq(qs.map(q=>q.mon));
+ const qs=allQ().filter(hasAns),mons=uniq(qs.map(q=>q.mon));
  const rows=mons.map(m=>{const g=qs.filter(q=>q.mon===m),d=g.filter(q=>S.ans[q.id]),o=d.filter(q=>!S.ans[q.id].wrong);return`<tr><td>${esc(m)}</td><td>${d.length}/${g.length}</td><td>${d.length?Math.round(o.length/d.length*100)+"%":"–"}</td></tr>`}).join("");
  $("#app").innerHTML=`<div class="card"><h3>Theo môn</h3><table><tr><th>Môn</th><th>Đã làm</th><th>Đúng (lần gần nhất)</th></tr>${rows}</table></div>
  <div class="card"><h3>Lịch sử thi thử</h3>${S.exams.length?`<table><tr><th>Ngày</th><th>Kết quả</th><th>Điểm</th></tr>${S.exams.map(e=>`<tr><td>${new Date(e.d).toLocaleDateString("vi-VN")}</td><td>${e.ok}/${e.n}</td><td>${(e.ok/e.n*10).toFixed(1)}</td></tr>`).join("")}</table>`:`<p class="muted">Chưa có lần thi thử nào.</p>`}</div>
@@ -367,9 +413,9 @@ function dl(name,text){try{const a=document.createElement("a");a.href=URL.create
 function copyDl(){const v=$("#dlBox textarea").value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Đã chép."),()=>{$("#dlBox textarea").select();toast("Chọn sẵn nội dung, anh bấm Chép.")})}
 function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>y.trim()))}
 function importCSV(){const f=$("#csvF").files[0];if(!f)return toast("Chọn file CSV trước.");const rd=new FileReader();rd.onload=()=>{const rows=parseCSV(rd.result.replace(/^\ufeff/,""));const h=rows.shift().map(x=>x.trim().toLowerCase());const ix=k=>h.indexOf(k);let added=0,bad=0;rows.forEach((r,n)=>{const lc=["a","b","c","d","e"].map(k=>(r[ix(k)]||"").trim()).filter(Boolean);const dr=(r[ix("dap_an")]||"").trim().toUpperCase();let da=dr?L.indexOf(dr):null;if(!r[ix("cau")]||lc.length<2||(da!==null&&(da<0||da>=lc.length))){bad++;return}S.custom.push({id:"U"+Date.now().toString(36)+n,mon:r[ix("mon")]||"Chưa phân môn",chude:r[ix("chude")]||"Chung",cau:r[ix("cau")],lc,da,giai:r[ix("giai_thich")]||"",nguon:r[ix("nguon")]||"",trang_thai:da===null?"chua_co_dap_an":(r[ix("trang_thai")]||"cho_duyet").trim()});added++});save();go("data");toast(`Đã nhập ${added} câu${bad?`, bỏ qua ${bad} dòng thiếu thông tin`:""}.`)};rd.readAsText(f,"utf-8")}
-function restore(){const f=$("#bkF").files[0];if(!f)return toast("Chọn file sao lưu trước.");const rd=new FileReader();rd.onload=()=>{try{S=Object.assign({ans:{},mark:[],exams:[],custom:[]},JSON.parse(rd.result));save();go("home");toast("Đã khôi phục.")}catch(e){toast("File không đúng định dạng.")}};rd.readAsText(f)}
+function restore(){const f=$("#bkF").files[0];if(!f)return toast("Chọn file sao lưu trước.");const rd=new FileReader();rd.onload=()=>{try{S=Object.assign({ans:{},mark:[],exams:[],custom:[],self:{}},JSON.parse(rd.result));save();go("home");toast("Đã khôi phục.")}catch(e){toast("File không đúng định dạng.")}};rd.readAsText(f)}
 
-go(API_URL&&!USER?"login":"home");
+if(API_URL&&USER){loadLocal().then(()=>go("home"))}else go(API_URL&&!USER?"login":"home");
 </script>
 </body>
 </html>
