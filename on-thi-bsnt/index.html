@@ -68,6 +68,15 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-siz
 #modal .card{max-width:420px;width:100%}
 @media (prefers-reduced-motion:no-preference){.opt,.tile{transition:background .15s}}
 .selfbox{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+
+.opt.ref{border:2px dashed var(--pri)}
+.lrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.lrow input{width:22px;height:22px;margin-top:2px;flex:none}
+.lrow.done .lt{text-decoration:line-through;color:var(--mut)}
+.lt small{display:block;color:var(--mut)}
+.pbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.pbar i{display:block;height:100%;background:var(--pri)}
+details.wk{margin-top:8px}details.wk summary{cursor:pointer;font-weight:600;padding:6px 0}
+.tkbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--pri2);font-size:14px;white-space:pre-wrap}
 textarea.dyMc{font-family:inherit;font-size:15px;min-height:80px;margin:8px 0}
 </style>
 </head>
@@ -185,7 +194,7 @@ async function doLogin(code, silent) {
   try {
     const d = await post({ action: "login", code });
     if (!d.ok) { toast(d.msg || "Mã không đúng."); if (silent) logout(); return }
-    USER = { code, ten: d.ten, c: d.cards || [], cfg: d.cfg || {}, t: d.t, mons: d.mons || [], duyet: d.duyet || {} }; CARDS = USER.c;
+    USER = { code, ten: d.ten, c: d.cards || [], cfg: d.cfg || {}, t: d.t, mons: d.mons || [], duyet: d.duyet || {}, lich: d.lich || null, xong: d.xong || {} }; CARDS = USER.c;
     keepPending();
     if (!d.questions && (BANK === SAMPLE_BANK || !USER.mons.length)) BANK = [];
     if (d.questions) { USER.q = d.questions; BANK = sortBank(d.questions.slice()) } /* máy chủ bản 1: câu hỏi đi kèm khi đăng nhập */
@@ -276,8 +285,8 @@ V.home=()=>{
   <button class="tile" onclick="startList('mark')"><b>Câu đánh dấu</b><span class="muted">${S.mark.length} câu</span></button>
   <button class="tile" onclick="F.list=CARDS;F.i=0;F.flip=false;go('flash')"><b>Thẻ ôn nội dung</b><span class="muted">${CARDS.length} thẻ</span></button>
   <button class="tile" onclick="go('stats')"><b>Thống kê</b><span class="muted">Theo môn, lịch sử thi</span></button>
-  <button class="tile" onclick="go('setup','read')"><b>Đọc câu chưa có đáp án</b><span class="muted">${BANK.filter(q=>!hasAns(q)).length} câu, không chấm · ${BANK.filter(q=>q.da0===null&&hasAns(q)).length} câu đã được ghi đáp án</span></button>
-  <button class="tile" onclick="go('plan')"><b>Lịch ôn tập</b><span class="muted">${examDate()?"Xem lịch theo ngày":"Nhập ngày thi để xếp lịch"}</span></button>
+  <button class="tile" onclick="go('setup','read')"><b>Đọc câu chưa có đáp án</b><span class="muted">${BANK.filter(q=>!hasAns(q)).length} câu, không chấm · ${BANK.filter(q=>q.da0===null&&hasAns(q)).length} câu đã được ghi đáp án · ${BANK.filter(q=>!hasAns(q)&&q.tk).length} câu có đáp án tham khảo</span></button>
+  ${lrows()?`<button class="tile" onclick="go('lotrinh')"><b>Lộ trình ôn</b><span class="muted">Cả lịch theo tuần, tích việc đã xong</span></button>`:`<button class="tile" onclick="go('plan')"><b>Lịch ôn tập</b><span class="muted">${examDate()?"Xem lịch theo ngày":"Nhập ngày thi để xếp lịch"}</span></button>`}
  </div>
  <button class="btn sec" onclick="go('data')">Dữ liệu: nhập câu hỏi, sao lưu</button>`;
 };
@@ -294,13 +303,13 @@ V.setup=(mode)=>{
   <label class="row"><span>Thứ tự</span><select id="sOrd"><option value="bai">Theo bài: đề mới đến cũ, câu không năm ngay sau</option><option value="moi">Đề gần nhất trước (mọi bài)</option><option value="ngau">Ngẫu nhiên</option></select></label>
   <label class="row"><span>Số câu</span><input type="number" id="sN" min="1" value="${mode==="exam"?Math.min(40,qs.length):10}" style="width:90px"></label>
   ${mode==="exam"?`<label class="row"><span>Thời gian (phút)</span><input type="number" id="sT" min="1" value="${Math.max(1,Math.round(Math.min(40,qs.length)*1.2))}" style="width:90px"></label>`:""}
-  ${mode==="read"?`<p class="muted">Các câu này chưa có đáp án trong tài liệu nguồn nên không chấm điểm. Nên ôn hết câu có đáp án trước. Sau khi bấm Kiểm tra, anh/chị bấm Ghi đáp án đúng, chọn đáp án và ghi minh chứng. Đáp án lưu lên Sheet, câu đó chuyển sang phần có đáp án và được chấm ở các lần ôn sau.</p><label class="row"><span>Lọc</span><select id="sSelf"><option value="">Tất cả</option><option value="chua">Chưa tự đánh dấu</option><option value="co">Đã tự đánh dấu trên máy (${Object.keys(S.self||{}).length})</option></select></label><input type="checkbox" id="sNew" class="hide">`:`<label class="row"><span>Chỉ câu chưa làm</span><input type="checkbox" id="sNew"></label>`}
+  ${mode==="read"?`<p class="muted">Các câu này chưa có đáp án trong tài liệu nguồn nên không chấm điểm. Nên ôn hết câu có đáp án trước. Sau khi bấm Kiểm tra, anh/chị bấm Ghi đáp án đúng, chọn đáp án và ghi minh chứng. Đáp án lưu lên Sheet, câu đó chuyển sang phần có đáp án và được chấm ở các lần ôn sau.</p><label class="row"><span>Lọc</span><select id="sSelf"><option value="">Tất cả</option><option value="chua">Chưa tự đánh dấu</option><option value="co">Đã tự đánh dấu trên máy (${Object.keys(S.self||{}).length})</option><option value="tk">Có đáp án tham khảo (${modeQ().filter(q=>q.tk).length})</option><option value="notk">Chưa có đáp án tham khảo</option></select></label><input type="checkbox" id="sNew" class="hide">`:`<label class="row"><span>Chỉ câu chưa làm</span><input type="checkbox" id="sNew"></label>`}
   <p class="muted" id="sCount"></p>
   <button class="btn" onclick="startSetup()">Bắt đầu</button></div>`;
  fillTopics();
 };
 function modeQ(){return allQ().filter(q=>setupMode==="read"?!hasAns(q):hasAns(q))}
-function pool(){const m=$("#sMon").value,t=$("#sTop").value,nw=$("#sNew").checked,sf=($("#sSelf")||{}).value||"",yv=($("#sYear")||{}).value||"";return modeQ().filter(q=>yv===""||yr(q)===+yv).filter(q=>!sf||(sf==="co")===(selfAns(q)!==null)).filter(q=>(!m||q.mon===m)&&(!t||q.chude===t)&&(!nw||!S.ans[q.id]))}
+function pool(){const m=$("#sMon").value,t=$("#sTop").value,nw=$("#sNew").checked,sf=($("#sSelf")||{}).value||"",yv=($("#sYear")||{}).value||"";return modeQ().filter(q=>yv===""||yr(q)===+yv).filter(q=>!sf||(sf==="tk"?!!q.tk:sf==="notk"?!q.tk:(sf==="co")===(selfAns(q)!==null))).filter(q=>(!m||q.mon===m)&&(!t||q.chude===t)&&(!nw||!S.ans[q.id]))}
 function fillTopics(){const m=$("#sMon").value;const tops=uniq(modeQ().filter(q=>!m||q.mon===m).map(q=>q.chude));$("#sTop").innerHTML=`<option value="">Tất cả</option>`+tops.map(t=>`<option>${esc(t)}</option>`).join("");["sTop","sNew","sSelf","sYear"].forEach(i=>{const e=document.querySelector("#"+i);if(e)e.onchange=()=>$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`});$("#sCount").textContent=`Có ${pool().length} câu phù hợp.`}
 function startSetup(){let p=shuffle(pool().filter(q=>setupMode!=="exam"||hasAns(q)));const od=($("#sOrd")||{}).value||"bai";if(od==="bai")p=byLesson(p);else if(od==="moi")p=byYear(p);if(!p.length){toast("Không có câu nào phù hợp.");return}const n=Math.max(1,Math.min(+$("#sN").value||10,p.length));const qs=p.slice(0,n);if(setupMode==="exam")startQuiz(qs,"exam",(+$("#sT").value||n)*60);else startQuiz(qs,"practice")}
 function hasAns(q){return q.da!==null&&q.da!==undefined&&q.da>=0}
@@ -313,15 +322,15 @@ V.quiz=()=>{
  if(!Q.qs.length){go("home");return}
  const q=Q.qs[Q.i],exam=Q.mode==="exam",pk=Q.pick[q.id],shown=!exam&&Q.shown[q.id];
  setHeader(exam?"Thi thử":"Ôn tập",true,exam?`<span class="timer" id="tm"></span>`:"");
- const opts=q.lc.map((t,k)=>{let c="opt";if(shown){if(!hasAns(q)){const sa=selfAns(q);if(sa!==null){if(k===sa)c+=" ok";else if(k===pk)c+=" bad"}else if(k===pk)c+=" sel"}else if(k===q.da)c+=" ok";else if(k===pk)c+=" bad"}else if(k===pk)c+=" sel";return`<button class="${c}" onclick="pick(${k})" ${shown?"disabled":""}><span class="k">${L[k]}.</span><span>${esc(t)}</span></button>`}).join("");
+ const opts=q.lc.map((t,k)=>{let c="opt";if(shown){if(!hasAns(q)){const sa=selfAns(q);if(sa!==null){if(k===sa)c+=" ok";else if(k===pk)c+=" bad"}else{if(k===pk)c+=" sel";if(q.tk&&k===q.tk.da)c+=" ref"}}else if(k===q.da)c+=" ok";else if(k===pk)c+=" bad"}else if(k===pk)c+=" sel";return`<button class="${c}" onclick="pick(${k})" ${shown?"disabled":""}><span class="k">${L[k]}.</span><span>${esc(t)}</span></button>`}).join("");
  $("#app").innerHTML=`
  <div class="bar"><i style="width:${(Q.i+1)/Q.qs.length*100}%"></i></div>
  <div class="card">
   <div class="qmeta"><span>Câu ${Q.i+1}/${Q.qs.length} · ${esc(q.mon)} · ${esc(q.chude)}${yr(q)?` · Đề ${yr(q)}`:""}</span>
    <button class="markbtn ${isMarked(q.id)?"on":""}" onclick="toggleMark('${q.id}');V.quiz()">${isMarked(q.id)?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div>
-  <div>${statusTag(q.trang_thai)}${!hasAns(q)&&selfAns(q)!==null?' <span class="tag">Đáp án tự đánh dấu</span>':""}</div>
+  <div>${statusTag(q.trang_thai)}${!hasAns(q)&&selfAns(q)!==null?' <span class="tag">Đáp án tự đánh dấu</span>':""}${!hasAns(q)&&q.tk?' <span class="tag warn">Có đáp án tham khảo</span>':""}</div>
   <div class="stem">${esc(q.cau)}</div>${opts}
-  ${shown?`<div class="expl">${hasAns(q)?`<b>${pk===q.da?"Đúng.":"Chưa đúng."} Đáp án ${q.trang_thai==="cho_duyet"?"đề xuất (chờ duyệt)":q.trang_thai==="theo_tai_lieu"?"theo tài liệu":q.trang_thai==="cap_nhat"?"đã cập nhật":q.trang_thai==="dong_y"?"đã đồng ý":""} ${L[q.da]}.</b>`:selfAns(q)!==null?`<b>${pk===selfAns(q)?"Khớp":"Không khớp"} với đáp án anh/chị tự đánh dấu: ${L[selfAns(q)]}.</b> Nguồn chưa có đáp án, nên câu này không tính điểm.`:`<b>Câu này chưa có đáp án trong nguồn, nên không chấm.</b> Anh/chị có thể ghi đáp án đúng kèm minh chứng bên dưới.`}\n${esc(q.giai)}</div><div class="src">Nguồn: ${esc(q.nguon||"chưa ghi")}</div>${exam?"":dyBox(q)}`:""}
+  ${shown?`<div class="expl">${hasAns(q)?`<b>${pk===q.da?"Đúng.":"Chưa đúng."} Đáp án ${q.trang_thai==="cho_duyet"?"đề xuất (chờ duyệt)":q.trang_thai==="theo_tai_lieu"?"theo tài liệu":q.trang_thai==="cap_nhat"?"đã cập nhật":q.trang_thai==="dong_y"?"đã đồng ý":""} ${L[q.da]}.</b>`:selfAns(q)!==null?`<b>${pk===selfAns(q)?"Khớp":"Không khớp"} với đáp án anh/chị tự đánh dấu: ${L[selfAns(q)]}.</b> Nguồn chưa có đáp án, nên câu này không tính điểm.`:(q.tk?`<b>Đáp án tham khảo (chưa duyệt): ${L[q.tk.da]}</b>${q.tk.tc?` · độ tin cậy ${esc(q.tk.tc)}`:""}. ${pk===q.tk.da?"Anh/chị chọn trùng đáp án tham khảo.":"Anh/chị chọn khác đáp án tham khảo."} Chưa tính điểm cho tới khi được đồng ý.`:`<b>Câu này chưa có đáp án trong nguồn, nên không chấm.</b> Anh/chị có thể ghi đáp án đúng kèm minh chứng bên dưới.`)}\n${esc(q.giai)}</div><div class="src">Nguồn: ${esc(q.nguon||"chưa ghi")}</div>${exam?"":dyBox(q)}`:""}
  </div>
  <div class="btnrow">
   <button class="btn sec" onclick="mv(-1)" ${Q.i===0?"disabled":""}>‹ Trước</button>
@@ -336,12 +345,13 @@ let DY=null; /* biểu mẫu cập nhật đáp án đang mở: {id,k,mc} */
 function dyBox(q){
  const r=q.dy,f=DY&&DY.id===q.id?DY:null;
  let h='<div class="selfbox">';
+ if(!r&&!hasAns(q)&&q.tk)h+=`<div class="tkbox"><b>Căn cứ của đáp án tham khảo</b> (Claude soạn từ tài liệu, cần duyệt)${q.tk.tr?`\n“${esc(q.tk.tr)}”`:""}${q.tk.ng?`\nNguồn: ${esc(q.tk.ng)}`:""}${q.tk.gc?`\nGhi chú: ${esc(q.tk.gc)}`:""}</div>`;
  if(r)h+=`<div class="muted"><b>${r.qd==="cap_nhat"?"Đáp án đã cập nhật":"Đã đồng ý đáp án"}: ${L[r.da]}</b>${r.ten?` · ${esc(r.ten)}`:""}${r.t?` · ${esc(r.t)}`:""}${r.cho?" · chưa gửi được, app sẽ gửi lại":""}</div>${r.mc?`<div class="muted">Minh chứng: ${esc(r.mc)}</div>`:""}${q.da0!==q.da?`<div class="muted">Đáp án trong tài liệu nguồn: ${q.da0===null||q.da0===undefined?"chưa có":L[q.da0]}</div>`:""}`;
  if(!r&&!hasAns(q)&&selfAns(q)!==null&&!f)h+=`<div class="muted">Anh/chị đã tự đánh dấu ${L[selfAns(q)]} trên máy này, chưa ghi lên Sheet.</div>`;
  if(f)h+=`<div class="muted">Chọn đáp án đúng:</div><div class="btnrow">${q.lc.map((t,k)=>`<button class="btn ${f.k===k?"":"sec"}" onclick="dyPick(${k})">${L[k]}</button>`).join("")}</div>
   <textarea class="dyMc" id="dyMc" placeholder="Minh chứng: tên sách hoặc guideline, trang, năm, đường link...">${esc(f.mc||"")}</textarea>
   <div class="btnrow"><button class="btn" onclick="dySave()">Lưu đáp án</button><button class="btn sec" onclick="dyCancel()">Huỷ</button></div>`;
- else h+=`<div class="btnrow">${hasAns(q)&&!(r&&r.qd==="dong_y")?`<button class="btn sec" onclick="dyAgree()">Đồng ý đáp án ${L[q.da]}</button>`:""}<button class="btn sec" onclick="dyStart()">${hasAns(q)?"Cập nhật đáp án":"Ghi đáp án đúng"}</button></div>`;
+ else h+=`<div class="btnrow">${hasAns(q)&&!(r&&r.qd==="dong_y")?`<button class="btn sec" onclick="dyAgree()">Đồng ý đáp án ${L[q.da]}</button>`:""}${!hasAns(q)&&q.tk?`<button class="btn sec" onclick="dyAgreeTk()">Đồng ý đáp án tham khảo ${L[q.tk.da]}</button>`:""}<button class="btn sec" onclick="dyStart()">${hasAns(q)?"Cập nhật đáp án":"Ghi đáp án đúng"}</button></div>`;
  return h+'</div>';
 }
 function dyStart(){const q=Q.qs[Q.i];const sa=selfAns(q),pk=Q.pick[q.id];DY={id:q.id,k:hasAns(q)?q.da:sa!==null?sa:pk!==undefined?pk:null,mc:""};V.quiz();const t=$("#dyMc");if(t&&t.focus)t.focus()}
@@ -351,6 +361,7 @@ function dySave(){const q=Q.qs[Q.i],t=$("#dyMc"),mc=(t?t.value:"").trim();if(t)D
  if(DY.k===null||DY.k===undefined){toast("Anh/chị chọn đáp án đúng trước.");return}
  if(mc.length<3){toast("Anh/chị ghi minh chứng (nguồn, trang, guideline hoặc link) trước khi lưu.");return}
  sendD({id:q.id,qd:"cap_nhat",da:L[DY.k],mc})}
+function dyAgreeTk(){const q=Q.qs[Q.i];if(hasAns(q)||!q.tk)return;sendD({id:q.id,qd:"dong_y",da:L[q.tk.da],mc:"Đồng ý đáp án tham khảo"+(q.tk.ng?" ("+q.tk.ng+")":"")})}
 function dyAgree(){const q=Q.qs[Q.i];if(!hasAns(q))return;sendD({id:q.id,qd:"dong_y",da:L[q.da],mc:""})}
 function saveUser(){try{localStorage.setItem(DKEY,JSON.stringify(USER))}catch(e){}}
 function keepPending(){(S.dyCho||[]).forEach(it=>{USER.duyet[it.id]={qd:it.qd,da:L.indexOf(it.da),mc:it.mc,ten:USER.ten||"",t:"",cho:true}})}
@@ -431,7 +442,37 @@ function buildPlan(){
  return{rows,start,exam,days,rv};
 }
 function todayRows(pl){const t=pd(ymd(new Date()));return pl.rows.filter(r=>r.from<=t&&t<=r.to)}
+/* ---------- Lịch ôn từ Sheet kế hoạch ---------- */
+function lkey(r){return r.mon+"|"+r.loai+"|"+r.viec}
+function lrows(){const L=USER&&USER.lich;if(!L||!L.rows||!L.rows.length)return null;return L.rows.map(a=>{const m=String(a[0]).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);const r={d:m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:"",thu:a[1],tuan:a[2],mon:a[3],viec:a[4],loai:a[5],gio:a[6],sheet:String(a[8]).toUpperCase()==="TRUE"};r.key=lkey(r);return r})}
+function isXong(r){const x=S.xong||{};if(r.key in x)return x[r.key];const u=(USER&&USER.xong)||{};if(r.key in u)return u[r.key];return r.sheet}
+function lItem(r,showDate){const dn=isXong(r);return`<label class="lrow ${dn?"done":""}"><input type="checkbox" ${dn?"checked":""} onchange="toggleXong(this.dataset.k,this.checked)" data-k="${esc(r.key)}"><span class="lt">${esc(r.viec)}<small>${showDate?esc(r.thu+" "+r.d.split("-").reverse().join("/")+" · "):""}${esc(r.mon)} · ${esc(r.loai)}${r.gio?" · "+esc(r.gio)+" giờ":""}</small></span></label>`}
+function lProgress(R){const hm={};R.filter(r=>/học mới/i.test(r.loai)).forEach(r=>{hm[r.key]=hm[r.key]||isXong(r)});const N=Object.keys(hm).length,x=Object.values(hm).filter(Boolean).length;return{N,x}}
+function lichCard(){
+ const R=lrows();if(!R)return"";
+ const t=ymd(new Date()),td=R.filter(r=>r.d===t);
+ const wk=(R.find(r=>r.d===t)||R.find(r=>r.d>t)||{}).tuan;const week=R.filter(r=>r.tuan===wk&&r.d!==t);
+ const pg=lProgress(R),ex=examDate(),left=ex?dDiff(new Date(),pd(ex)):null;
+ return`<div class="card">${ex?`<div style="text-align:center"><span style="font-size:32px;font-weight:800;color:var(--pri)">${left>0?left+" ngày":left===0?"Hôm nay thi":"Đã qua ngày thi"}</span><div class="muted">đến ${esc((USER.cfg&&USER.cfg.ten_ky_thi)||"ngày thi")} (${pd(ex).toLocaleDateString("vi-VN")})</div></div>`:`<div class="muted" style="text-align:center">Chưa có ngày thi</div>`}
+  <div style="margin-top:8px"><b>Đã học ${pg.x}/${pg.N} bài</b><div class="pbar"><i style="width:${pg.N?Math.round(pg.x/pg.N*100):0}%"></i></div></div>
+  <h3 style="margin:10px 0 4px">Hôm nay ${new Date().toLocaleDateString("vi-VN")}</h3>
+  ${td.length?td.map(r=>lItem(r,false)).join(""):`<div class="muted">Hôm nay không có việc trong lịch.</div>`}
+  ${week.length?`<details class="wk"><summary>Tuần ${esc(wk)}: ${week.filter(isXong).length}/${week.length} việc khác đã xong</summary>${week.map(r=>lItem(r,true)).join("")}</details>`:""}
+  <div class="btnrow"><button class="btn sec" onclick="go('lotrinh')">Xem cả lộ trình</button></div></div>`;
+}
+V.lotrinh=()=>{
+ setHeader("Lộ trình ôn",true);const R=lrows();if(!R){$("#app").innerHTML=`<div class="card muted">Chưa tải được lịch ôn. Bấm Cập nhật câu hỏi ở màn hình chính.</div>`;return}
+ const t=ymd(new Date()),wks=uniq(R.map(r=>r.tuan)),cur=(R.find(r=>r.d>=t)||{}).tuan;
+ $("#app").innerHTML=`<div class="card"><div class="muted">Lịch đọc từ Sheet kế hoạch, sửa ngày ở tab "Lịch theo ngày" thì app đổi theo. Việc đã tích được giữ theo tên bài, kể cả khi lịch dàn lại.</div>
+ ${wks.map(w=>{const rs=R.filter(r=>r.tuan===w);const a=rs[0].d.split("-").reverse().join("/"),b=rs[rs.length-1].d.split("-").reverse().join("/");return`<details class="wk" ${w===cur?"open":""}><summary>Tuần ${esc(w)} (${a} đến ${b}): ${rs.filter(isXong).length}/${rs.length} việc</summary>${rs.map(r=>lItem(r,true)).join("")}</details>`}).join("")}</div>`;
+};
+async function toggleXong(key,val){S.xong=S.xong||{};S.xong[key]=val;S.xongCho=(S.xongCho||[]).filter(x=>x.key!==key).concat({key,xong:val});save();
+ const cur=document.querySelector("#title")&&document.querySelector("#title").textContent;if(cur==="Lộ trình ôn")V.lotrinh();else V.home();flushXong()}
+async function flushXong(){if(!USER||!USER.code||!(S.xongCho||[]).length)return;for(const it of S.xongCho.slice()){let r;try{r=await post({action:"xong",code:USER.code,key:it.key,xong:it.xong})}catch(e){return}
+ S.xongCho=S.xongCho.filter(x=>x!==it);if(r&&r.ok){USER.xong=USER.xong||{};USER.xong[it.key]=it.xong}save();saveUser()}}
+async function refreshLich(){if(!USER||!USER.code)return;try{const r=await post({action:"lich",code:USER.code});if(r&&r.ok){USER.lich=r.lich;USER.xong=r.xong||{};if(r.cfg)USER.cfg=r.cfg;saveUser();flushXong();const h=document.querySelector("#title");if(h&&h.textContent==="Ôn thi BSNT"&&document.querySelector(".stats"))V.home()}}catch(e){}}
 function planCard(){
+ if(lrows())return lichCard();
  const ex=examDate();if(!ex)return"";
  const left=dDiff(new Date(),pd(ex));const pl=buildPlan();
  const td=pl&&!pl.err?todayRows(pl):[];
@@ -488,7 +529,7 @@ function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;
 function importCSV(){const f=$("#csvF").files[0];if(!f)return toast("Chọn file CSV trước.");const rd=new FileReader();rd.onload=()=>{const rows=parseCSV(rd.result.replace(/^\ufeff/,""));const h=rows.shift().map(x=>x.trim().toLowerCase());const ix=k=>h.indexOf(k);let added=0,bad=0;rows.forEach((r,n)=>{const lc=["a","b","c","d","e"].map(k=>(r[ix(k)]||"").trim()).filter(Boolean);const dr=(r[ix("dap_an")]||"").trim().toUpperCase();let da=dr?L.indexOf(dr):null;if(!r[ix("cau")]||lc.length<2||(da!==null&&(da<0||da>=lc.length))){bad++;return}S.custom.push({id:"U"+Date.now().toString(36)+n,mon:r[ix("mon")]||"Chưa phân môn",chude:r[ix("chude")]||"Chung",cau:r[ix("cau")],lc,da,giai:r[ix("giai_thich")]||"",nguon:r[ix("nguon")]||"",trang_thai:da===null?"chua_co_dap_an":(r[ix("trang_thai")]||"cho_duyet").trim()});added++});save();go("data");toast(`Đã nhập ${added} câu${bad?`, bỏ qua ${bad} dòng thiếu thông tin`:""}.`)};rd.readAsText(f,"utf-8")}
 function restore(){const f=$("#bkF").files[0];if(!f)return toast("Chọn file sao lưu trước.");const rd=new FileReader();rd.onload=()=>{try{S=Object.assign({ans:{},mark:[],exams:[],custom:[],self:{}},JSON.parse(rd.result));save();go("home");toast("Đã khôi phục.")}catch(e){toast("File không đúng định dạng.")}};rd.readAsText(f)}
 
-if(API_URL&&USER){loadLocal().then(()=>go("home"))}else go(API_URL&&!USER?"login":"home");
+if(API_URL&&USER){loadLocal().then(()=>{go("home");refreshLich()})}else go(API_URL&&!USER?"login":"home");
 </script>
 </body>
 </html>
